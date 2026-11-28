@@ -91,6 +91,35 @@ final class WebhookTest extends \PHPUnit\Framework\TestCase
         $wh->verify($testPayload->payload, $testPayload->header);
     }
 
+    public function testPsr7HeaderArraysAreValid()
+    {
+        $testPayload = new TestPayload(time());
+        $request = new \GuzzleHttp\Psr7\Request('POST', 'https://example.com/webhook', array(
+            "Svix-Id" => $testPayload->header['svix-id'],
+            "Svix-Signature" => $testPayload->header['svix-signature'],
+            "Svix-Timestamp" => (string) $testPayload->header['svix-timestamp'],
+        ));
+
+        $wh = new \Svix\Webhook($testPayload->secret);
+        $this->assertNull(
+            $wh->verify($testPayload->payload, $request->getHeaders()),
+            "verify() should accept the headers and return nothing"
+        );
+    }
+
+    public function testRepeatedHeaderThrowsException()
+    {
+        $this->expectException(\Svix\Exception\WebhookVerificationException::class);
+        $this->expectExceptionMessage("Invalid Signature Headers");
+
+        $testPayload = new TestPayload(time());
+        $signature = $testPayload->header['svix-signature'];
+        $testPayload->header['svix-signature'] = array($signature, $signature);
+
+        $wh = new \Svix\Webhook($testPayload->secret);
+        $wh->verify($testPayload->payload, $testPayload->header);
+    }
+
     public function testInvalidSignatureThrowsException()
     {
         $this->expectException(\Svix\Exception\WebhookVerificationException::class);
