@@ -157,13 +157,30 @@ class Webhook
                 && isset($headers["{$prefix}-signature"])
             ) {
                 return [
-                    $headers["{$prefix}-id"],
-                    $headers["{$prefix}-timestamp"],
-                    $headers["{$prefix}-signature"],
+                    self::headerValue($headers["{$prefix}-id"]),
+                    self::headerValue($headers["{$prefix}-timestamp"]),
+                    self::headerValue($headers["{$prefix}-signature"]),
                 ];
             }
         }
 
         return null;
+    }
+
+    /**
+     * PSR-7 `getHeaders()` hands back every value as a list of strings.
+     *
+     * @throws Exception\WebhookVerificationException
+     */
+    private static function headerValue($value)
+    {
+        if (!is_array($value)) {
+            return $value;
+        }
+        if (count($value) !== 1) {
+            throw new Exception\WebhookVerificationException("Invalid Signature Headers");
+        }
+
+        return reset($value);
     }
 }

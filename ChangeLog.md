@@ -6,6 +6,9 @@ The Svix Server changelog has moved to [server/ChangeLog.md](./server/ChangeLog.
 The Svix Bridge changelog has moved to [bridge/ChangeLog.md](./bridge/ChangeLog.md).
 
 ## Unreleased
+* Libs/PHP: Webhook verification accepts header values given as single-item
+  arrays (PSR-7 `getHeaders()`) instead of failing with "Message timestamp too
+  old"
 
 ## Version 2.11.1
 * Attempt to fix Java release
