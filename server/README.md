@@ -125,7 +125,7 @@ By default, `cargo test` will run the full test suite which assumes a running Po
 These databases are configured with the same environment variables as with running the actual server.
 
 The easiest way to get these tests to pass is to:
-    1. Use the `testing-docker-compose.yml` file with `docker-compose` to launch the databases on their default ports. You can
+    1. Use the `testing-docker-compose.yml` file with `docker-compose` to launch the databases on their default ports.
     2. Create a `.env` file as you would when running the server for real.
     3. Migrate the database with `just run migrate`.
     4. Run `cargo test --all-targets`
