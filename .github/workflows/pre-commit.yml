@@ -12,7 +12,7 @@ jobs:
       - uses: actions/setup-python@v7.1.0
       - uses: pre-commit/action@v3.0.1
       - name: Verify the workflow lockfile
-        uses: j178/prek-action@v3.1.0
+        uses: j178/prek-action@v3.1.2
         env:
           GH_TOKEN: ${{ github.token }}
         with:
