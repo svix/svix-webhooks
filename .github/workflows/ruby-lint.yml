@@ -20,7 +20,7 @@ jobs:
         working-directory: ./client-integration-tests
 
       - name: Setup Ruby
-        uses: ruby/setup-ruby@v1.335.0
+        uses: ruby/setup-ruby@v1.345.0
         with:
           ruby-version: ${{ matrix.ruby-version }}
 
