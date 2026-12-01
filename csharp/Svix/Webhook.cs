@@ -75,28 +75,18 @@ namespace Svix
             string? msgSignature = headersProvider(SVIX_SIGNATURE_HEADER_KEY);
             string? msgTimestamp = headersProvider(SVIX_TIMESTAMP_HEADER_KEY);
 
-            if (
+            // Prefer the svix-* headers when they're all present, otherwise let the library read
+            // the unbranded webhook-* ones directly.
+            var standardHeaders =
                 string.IsNullOrEmpty(msgId)
                 || string.IsNullOrEmpty(msgSignature)
                 || string.IsNullOrEmpty(msgTimestamp)
-            )
-            {
-                msgId = headersProvider(UNBRANDED_ID_HEADER_KEY);
-                msgSignature = headersProvider(UNBRANDED_SIGNATURE_HEADER_KEY);
-                msgTimestamp = headersProvider(UNBRANDED_TIMESTAMP_HEADER_KEY);
-            }
-
-            var standardHeaders = new WebHeaderCollection();
-            if (!string.IsNullOrEmpty(msgId))
-                standardHeaders.Set(UNBRANDED_ID_HEADER_KEY, msgId);
-            if (!string.IsNullOrEmpty(msgSignature))
-                standardHeaders.Set(UNBRANDED_SIGNATURE_HEADER_KEY, msgSignature);
-            if (!string.IsNullOrEmpty(msgTimestamp))
-                standardHeaders.Set(UNBRANDED_TIMESTAMP_HEADER_KEY, msgTimestamp);
+                    ? headersProvider
+                    : SvixHeadersAsUnbranded(msgId, msgSignature, msgTimestamp);
 
             try
             {
-                this.inner.Verify(payload.ToString(), standardHeaders);
+                this.inner.Verify(payload, standardHeaders);
             }
             catch (StdWebhookVerificationException e)
             {
@@ -110,7 +100,24 @@ namespace Svix
             ReadOnlySpan<char> payload
         )
         {
-            return this.inner.Sign(msgId.ToString(), timestamp, payload.ToString());
+            return this.inner.Sign(msgId, timestamp, payload);
+        }
+
+        // In its own method so the closure is only allocated when the svix-* headers are used.
+        private static Func<string?, string?> SvixHeadersAsUnbranded(
+            string msgId,
+            string msgSignature,
+            string msgTimestamp
+        )
+        {
+            return name =>
+                name switch
+                {
+                    UNBRANDED_ID_HEADER_KEY => msgId,
+                    UNBRANDED_SIGNATURE_HEADER_KEY => msgSignature,
+                    UNBRANDED_TIMESTAMP_HEADER_KEY => msgTimestamp,
+                    _ => null,
+                };
         }
     }
 }
