@@ -35,7 +35,7 @@ jobs:
         name: Checkout
 
       - name: Install cargo sort
-        uses: taiki-e/install-action@v2.88.0
+        uses: taiki-e/install-action@v2.90.11
         with:
           tool: cargo-sort@2.1.3
 
@@ -48,7 +48,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7.0.1
 
-      - uses: taiki-e/install-action@v2.88.0
+      - uses: taiki-e/install-action@v2.90.11
         with:
           tool: cargo-machete
 
@@ -87,7 +87,7 @@ jobs:
           # include relevant information in the cache name
           prefix-key: "bridge-${{ matrix.rust }}"
 
-      - uses: taiki-e/install-action@v2.88.0
+      - uses: taiki-e/install-action@v2.90.11
         with:
           tool: nextest
 
