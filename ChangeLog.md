@@ -6,6 +6,7 @@ The Svix Server changelog has moved to [server/ChangeLog.md](./server/ChangeLog.
 The Svix Bridge changelog has moved to [bridge/ChangeLog.md](./bridge/ChangeLog.md).
 
 ## Unreleased
+* Libs/Ruby: Drop support for Ruby 3.2, which is EOL upstream
 
 ## Version 2.11.2
 * Libs/Javascript: Add Bun compatibility regression tests
