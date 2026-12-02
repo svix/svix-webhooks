@@ -78,7 +78,7 @@ jobs:
           tool: nextest
 
       - name: Clippy
-        run: cargo clippy --frozen --all-targets --all-features -- -D warnings
+        run: cargo clippy --locked --all-targets --all-features -- -D warnings
 
       - name: Run tests
         run: cargo nextest run
