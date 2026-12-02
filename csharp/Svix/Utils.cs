@@ -24,6 +24,25 @@ namespace Svix
             return result == 0;
         }
 
+        internal static string? ValidateServerUrl(string? serverUrl)
+        {
+            if (string.IsNullOrWhiteSpace(serverUrl))
+            {
+                return null;
+            }
+            if (
+                !Uri.TryCreate(serverUrl, UriKind.Absolute, out var uri)
+                || (uri.Scheme != Uri.UriSchemeHttp && uri.Scheme != Uri.UriSchemeHttps)
+            )
+            {
+                throw new ArgumentException(
+                    $"serverUrl must be an absolute URL starting with http:// or https://, got '{serverUrl}'",
+                    nameof(serverUrl)
+                );
+            }
+            return serverUrl;
+        }
+
         internal static string DefaultServerUrlFromToken(string token)
         {
             string[] tokenParts = token.Split('.');

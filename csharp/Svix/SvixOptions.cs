@@ -21,7 +21,7 @@ namespace Svix
             string? baseUrl = null
         )
         {
-            ServerUrl = serverUrl ?? baseUrl;
+            ServerUrl = Utils.ValidateServerUrl(serverUrl ?? baseUrl);
             TimeoutMilliseconds = timeoutMilliseconds;
             retryScheduleMilliseconds ??= [50, 100, 200];
             if (retryScheduleMilliseconds.Count > 5)
