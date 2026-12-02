@@ -82,13 +82,6 @@ jobs:
         with:
           tool: nextest
 
-      - name: Update lockfile
-        # If it's the MSRV job, rather than stable or beta
-        if: ${{ startsWith(matrix.rust, '1.') }}
-        run: cargo update
-        env:
-          CARGO_RESOLVER_INCOMPATIBLE_RUST_VERSIONS: fallback
-
       - name: Build
         run: cargo test --all-features --no-run --locked
 
