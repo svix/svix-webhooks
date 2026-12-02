@@ -1,6 +1,6 @@
 {
   "name": "svix",
-  "version": "2.11.0",
+  "version": "2.11.2",
   "description": "Svix webhooks API client and webhook verification library",
   "author": "svix",
   "repository": "https://github.com/svix/svix-webhooks",
@@ -29,13 +29,14 @@
     "build": "npm run typecheck && tsdown",
     "prepare": "npm run build",
     "test": "tsc -p tsconfig.test.json && printf '%s\\n' '{\"type\":\"commonjs\"}' > test_build/package.json && node --enable-source-maps test_build/src/index.test.js",
+    "test:bun": "bun test src/bun_compat.test.ts src/mockttp.test.ts src/webhook.test.ts src/request.test.ts",
     "prepublishOnly": "biome check",
     "check": "biome check",
     "check:fix": "biome check --write",
     "fmt": "biome format --write"
   },
   "dependencies": {
-    "standardwebhooks": "^1.1.1"
+    "standardwebhooks": "^1.3.0"
   },
   "devDependencies": {
     "@biomejs/biome": "2.2.4",

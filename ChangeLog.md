@@ -7,6 +7,16 @@ The Svix Bridge changelog has moved to [bridge/ChangeLog.md](./bridge/ChangeLog.
 
 ## Unreleased
 * Libs/C#: Skip malformed signature entries in `Webhook.Verify` instead of rejecting the whole header, like the other SDKs
+* Libs/Ruby: Drop support for Ruby 3.2, which is EOL upstream
+
+## Version 2.11.2
+* Libs/Javascript: Add Bun compatibility regression tests
+* Attempt to fix Java release again
+* Bump standardwebhooks to 1.3.0 in JavaScript and Python libs
+* Replace syntect and tui-syntax-highlight with arborium
+
+## Version 2.11.1
+* Attempt to fix Java release
 
 ## Version 2.11.0
 * Libs/C#: Improve retry logic (retry on HTTP 423)

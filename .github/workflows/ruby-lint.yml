@@ -10,7 +10,7 @@ jobs:
 
     strategy:
       matrix:
-        ruby-version: [3.2.10, 3.3.10, 3.4.9, 4.0.2]
+        ruby-version: [3.3.14, 3.4.13, 4.0.10]
 
     steps:
       - uses: actions/checkout@v7.0.1
@@ -20,7 +20,7 @@ jobs:
         working-directory: ./client-integration-tests
 
       - name: Setup Ruby
-        uses: ruby/setup-ruby@v1.335.0
+        uses: ruby/setup-ruby@v1.345.0
         with:
           ruby-version: ${{ matrix.ruby-version }}
 
