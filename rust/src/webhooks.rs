@@ -1,8 +1,16 @@
 // SPDX-FileCopyrightText: © 2022 Svix Authors
 // SPDX-License-Identifier: MIT
 
+//! Webhook verification, built on the [Standard Webhooks] library.
+//!
+//! [Standard Webhooks]: https://github.com/standard-webhooks/standard-webhooks
+
 use base64::{engine::general_purpose::STANDARD as BASE64_STANDARD, Engine};
-use http::HeaderMap;
+use http::{HeaderMap, HeaderName};
+use standardwebhooks::{
+    WebhookError as StdWebhookError, HEADER_WEBHOOK_ID, HEADER_WEBHOOK_SIGNATURE,
+    HEADER_WEBHOOK_TIMESTAMP,
+};
 
 #[derive(thiserror::Error, Debug)]
 pub enum WebhookError {
@@ -34,8 +42,29 @@ pub enum WebhookError {
     InvalidPayload,
 }
 
+impl From<StdWebhookError> for WebhookError {
+    fn from(err: StdWebhookError) -> Self {
+        match err {
+            StdWebhookError::InvalidTimestamp => Self::InvalidTimestamp,
+            // Secrets are decoded here (with our own `base64` version, which is
+            // part of our public API) and passed on as raw bytes, so this is
+            // never returned in practice.
+            StdWebhookError::InvalidSecret(_) => {
+                Self::InvalidSecret(base64::DecodeError::InvalidPadding)
+            }
+            StdWebhookError::EmptySecret => Self::EmptySecret,
+            StdWebhookError::InvalidHeader(name) => Self::InvalidHeader(name),
+            StdWebhookError::TimestampTooOldError => Self::TimestampTooOldError,
+            StdWebhookError::FutureTimestampError => Self::FutureTimestampError,
+            StdWebhookError::MissingHeader(name) => Self::MissingHeader(name),
+            StdWebhookError::InvalidSignature => Self::InvalidSignature,
+            StdWebhookError::InvalidPayload => Self::InvalidPayload,
+        }
+    }
+}
+
 pub struct Webhook {
-    key: Box<[u8]>,
+    inner: standardwebhooks::Webhook,
 }
 
 impl std::fmt::Debug for Webhook {
@@ -48,37 +77,29 @@ const PREFIX: &str = "whsec_";
 const SVIX_MSG_ID_KEY: &str = "svix-id";
 const SVIX_MSG_SIGNATURE_KEY: &str = "svix-signature";
 const SVIX_MSG_TIMESTAMP_KEY: &str = "svix-timestamp";
-const UNBRANDED_MSG_ID_KEY: &str = "webhook-id";
-const UNBRANDED_MSG_SIGNATURE_KEY: &str = "webhook-signature";
-const UNBRANDED_MSG_TIMESTAMP_KEY: &str = "webhook-timestamp";
+const UNBRANDED_MSG_ID_KEY: &str = HEADER_WEBHOOK_ID;
+const UNBRANDED_MSG_SIGNATURE_KEY: &str = HEADER_WEBHOOK_SIGNATURE;
+const UNBRANDED_MSG_TIMESTAMP_KEY: &str = HEADER_WEBHOOK_TIMESTAMP;
+#[cfg(test)]
 const TOLERANCE_IN_SECONDS: u64 = 5 * 60;
-const SIGNATURE_VERSION: &str = "v1";
 
 impl Webhook {
     pub fn new(secret: &str) -> Result<Self, WebhookError> {
         let secret = secret.strip_prefix(PREFIX).unwrap_or(secret);
         let key = BASE64_STANDARD.decode(secret)?;
-
-        if key.is_empty() {
-            return Err(WebhookError::EmptySecret);
-        }
-
-        Ok(Webhook {
-            key: key.into_boxed_slice(),
-        })
+        Self::from_bytes(key)
     }
 
     pub fn from_bytes(secret: Vec<u8>) -> Result<Self, WebhookError> {
-        if secret.is_empty() {
-            return Err(WebhookError::EmptySecret);
-        }
         Ok(Webhook {
-            key: secret.into_boxed_slice(),
+            inner: standardwebhooks::Webhook::from_bytes(secret)?,
         })
     }
 
     pub fn verify(&self, payload: &[u8], headers: &HeaderMap) -> Result<(), WebhookError> {
-        self.verify_inner(payload, headers, /* enforce_tolerance */ true)
+        Ok(self
+            .inner
+            .verify(payload, &Self::standard_headers(headers))?)
     }
 
     pub fn verify_ignoring_timestamp(
@@ -86,55 +107,16 @@ impl Webhook {
         payload: &[u8],
         headers: &HeaderMap,
     ) -> Result<(), WebhookError> {
-        self.verify_inner(payload, headers, /* enforce_tolerance */ false)
-    }
-
-    fn verify_inner(
-        &self,
-        payload: &[u8],
-        headers: &HeaderMap,
-        enforce_tolerance: bool,
-    ) -> Result<(), WebhookError> {
-        let msg_id = Self::get_header(headers, SVIX_MSG_ID_KEY, UNBRANDED_MSG_ID_KEY, "id")?;
-        let msg_signature = Self::get_header(
-            headers,
-            SVIX_MSG_SIGNATURE_KEY,
-            UNBRANDED_MSG_SIGNATURE_KEY,
-            "signature",
-        )?;
-        let msg_ts = Self::get_header(
-            headers,
-            SVIX_MSG_TIMESTAMP_KEY,
-            UNBRANDED_MSG_TIMESTAMP_KEY,
-            "timestamp",
-        )
-        .and_then(Self::parse_timestamp)?;
-
-        if enforce_tolerance {
-            Self::verify_timestamp(msg_ts)?;
-        }
-
-        let versioned_signature = self.sign(msg_id, msg_ts, payload)?;
-        let expected_signature = versioned_signature
-            .split_once(',')
-            .map(|x| x.1)
-            .ok_or(WebhookError::InvalidSignature)?;
-
-        msg_signature
-            .split(' ')
-            .filter_map(|x| x.split_once(','))
-            .filter(|x| x.0 == SIGNATURE_VERSION)
-            .any(|x| {
-                (x.1.len() == expected_signature.len())
-                    && (x
-                        .1
-                        .bytes()
-                        .zip(expected_signature.bytes())
-                        .fold(0, |acc, (a, b)| acc | (a ^ b))
-                        == 0)
-            })
-            .then_some(())
-            .ok_or(WebhookError::InvalidSignature)
+        let headers = Self::standard_headers(headers);
+        // Verifying "as of" the message's own timestamp disables the tolerance
+        // check. If the header is missing or malformed, any `now` will do: the
+        // library reports that error before looking at the time.
+        let now = headers
+            .get(HEADER_WEBHOOK_TIMESTAMP)
+            .and_then(|ts| ts.to_str().ok())
+            .and_then(|ts| ts.parse::<i64>().ok())
+            .unwrap_or_default();
+        Ok(self.inner.verify_with_timestamp(payload, &headers, now)?)
     }
 
     pub fn sign(
@@ -143,49 +125,23 @@ impl Webhook {
         timestamp: i64,
         payload: &[u8],
     ) -> Result<String, WebhookError> {
-        let payload = std::str::from_utf8(payload).map_err(|_| WebhookError::InvalidPayload)?;
-        let to_sign = format!("{msg_id}.{timestamp}.{payload}",);
-        let signed = hmac_sha256::HMAC::mac(to_sign.as_bytes(), &self.key);
-        let encoded = BASE64_STANDARD.encode(signed);
-
-        Ok(format!("{SIGNATURE_VERSION},{encoded}"))
+        Ok(self.inner.sign(msg_id, timestamp, payload)?)
     }
 
-    fn get_header<'a>(
-        headers: &'a HeaderMap,
-        svix_hdr: &'static str,
-        unbranded_hdr: &'static str,
-        err_name: &'static str,
-    ) -> Result<&'a str, WebhookError> {
-        headers
-            .get(svix_hdr)
-            .or_else(|| headers.get(unbranded_hdr))
-            .ok_or(WebhookError::MissingHeader(err_name))?
-            .to_str()
-            .map_err(|_| WebhookError::InvalidHeader(err_name))
-    }
-
-    fn parse_timestamp(hdr: &str) -> Result<i64, WebhookError> {
-        str::parse::<i64>(hdr).map_err(|_| WebhookError::InvalidTimestamp)
-    }
-
-    fn verify_timestamp(ts: i64) -> Result<(), WebhookError> {
-        let Ok(now) = std::time::UNIX_EPOCH.elapsed() else {
-            // we can't validate timestamps if the clock is before 1970
-            return Err(WebhookError::InvalidTimestamp);
-        };
-        let now = now.as_secs();
-        let Ok(ts) = u64::try_from(ts) else {
-            // we won't honor timestamps before 1970
-            return Err(WebhookError::InvalidTimestamp);
-        };
-        if ts.saturating_add(TOLERANCE_IN_SECONDS) < now {
-            Err(WebhookError::TimestampTooOldError)
-        } else if ts > now.saturating_add(TOLERANCE_IN_SECONDS) {
-            Err(WebhookError::FutureTimestampError)
-        } else {
-            Ok(())
+    /// Returns the signature headers under their unbranded `webhook-*` names,
+    /// preferring the `svix-*` header for each one when present.
+    fn standard_headers(headers: &HeaderMap) -> HeaderMap {
+        let mut out = HeaderMap::with_capacity(3);
+        for (svix_hdr, unbranded_hdr) in [
+            (SVIX_MSG_ID_KEY, UNBRANDED_MSG_ID_KEY),
+            (SVIX_MSG_SIGNATURE_KEY, UNBRANDED_MSG_SIGNATURE_KEY),
+            (SVIX_MSG_TIMESTAMP_KEY, UNBRANDED_MSG_TIMESTAMP_KEY),
+        ] {
+            if let Some(value) = headers.get(svix_hdr).or_else(|| headers.get(unbranded_hdr)) {
+                out.insert(HeaderName::from_static(unbranded_hdr), value.clone());
+            }
         }
+        out
     }
 }
 
