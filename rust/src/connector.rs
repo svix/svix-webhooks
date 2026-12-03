@@ -35,10 +35,25 @@ fn wrap_connector<H>(conn: H) -> HttpsIfAvailable<H> {
             .map(std::sync::Arc::clone)
             .unwrap_or_else(|| std::sync::Arc::new(rustls::crypto::aws_lc_rs::default_provider()));
 
-        let builder = hyper_rustls::HttpsConnectorBuilder::new()
+        let builder = hyper_rustls::HttpsConnectorBuilder::new();
+        #[cfg(not(feature = "rustls-keylog"))]
+        let builder = builder
             .with_provider_and_native_roots(crypto_provider)
-            .unwrap()
-            .https_or_http();
+            .unwrap();
+        #[cfg(feature = "rustls-keylog")]
+        let builder = {
+            use hyper_rustls::ConfigBuilderExt;
+
+            let mut config = rustls::ClientConfig::builder_with_provider(crypto_provider)
+                .with_safe_default_protocol_versions()
+                .unwrap()
+                .with_native_roots()
+                .unwrap()
+                .with_no_client_auth();
+            config.key_log = std::sync::Arc::new(rustls::KeyLogFile::new());
+            builder.with_tls_config(config)
+        };
+        let builder = builder.https_or_http();
 
         #[cfg(feature = "http1")]
         let builder = builder.enable_http1();

@@ -29,6 +29,8 @@ http1 = ["hyper-util/http1", "hyper-rustls?/http1"]
 http2 = ["hyper-util/http2", "hyper-rustls?/http2"]
 native-tls = ["dep:hyper-tls"]
 rustls-tls = ["dep:hyper-rustls", "dep:rustls", "hyper-rustls?/rustls-native-certs"]
+# Allow the Rustls client to write session keys when SSLKEYLOGFILE is set.
+rustls-keylog = ["rustls-tls"]
 svix_beta = []
 
 [dependencies]
