@@ -296,7 +296,7 @@ function dumpHttpResponse(ResponseInterface $response, bool $body = true): strin
     return $dump;
 }
 
-function logHttpRequestResponse(RequestInterface $request, ResponseInterface $response)
+function logHttpRequestResponse(RequestInterface $request, ?ResponseInterface $response)
 {
     if (getenv("SVIX_DEBUG")) {
         $output = dumpHttpRequest($request) . "\n";
