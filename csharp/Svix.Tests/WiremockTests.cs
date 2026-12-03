@@ -8,7 +8,6 @@ using Svix.Models;
 using WireMock.RequestBuilders;
 using WireMock.ResponseBuilders;
 using WireMock.Server;
-using WireMock.Settings;
 using Xunit;
 
 namespace Svix.Tests
@@ -27,12 +26,9 @@ namespace Svix.Tests
 
         public SerializationTests()
         {
-            var port = new Random().Next(5000, 6000);
-            baseUrl = "http://localhost:" + port;
+            stub = WireMockServer.Start();
+            baseUrl = stub.Url!;
             client = new SvixClient("", new SvixOptions(baseUrl));
-            stub = WireMockServer.Start(
-                new WireMockServerSettings { Urls = new[] { "http://+:" + port } }
-            );
         }
 
         public void Dispose() => Dispose(true);
