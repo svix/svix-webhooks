@@ -25,35 +25,38 @@ use hyper_tls::{HttpsConnector as HttpsIfAvailable, MaybeHttpsStream};
 #[cfg(feature = "rustls-tls")]
 use hyper_rustls::{HttpsConnector as HttpsIfAvailable, MaybeHttpsStream};
 
+#[cfg(feature = "rustls-tls")]
+fn rustls_config() -> rustls::ClientConfig {
+    use hyper_rustls::ConfigBuilderExt;
+
+    let crypto_provider = rustls::crypto::CryptoProvider::get_default()
+        .map(std::sync::Arc::clone)
+        .unwrap_or_else(|| std::sync::Arc::new(rustls::crypto::aws_lc_rs::default_provider()));
+    let config = rustls::ClientConfig::builder_with_provider(crypto_provider)
+        .with_safe_default_protocol_versions()
+        .unwrap()
+        .with_native_roots()
+        .unwrap()
+        .with_no_client_auth();
+
+    #[cfg(feature = "rustls-keylog")]
+    let config = {
+        let mut config = config;
+        config.key_log = std::sync::Arc::new(rustls::KeyLogFile::new());
+        config
+    };
+    config
+}
+
 fn wrap_connector<H>(conn: H) -> HttpsIfAvailable<H> {
     #[cfg(not(any(feature = "native-tls", feature = "rustls-tls")))]
     return conn;
 
     #[cfg(feature = "rustls-tls")]
     {
-        let crypto_provider = rustls::crypto::CryptoProvider::get_default()
-            .map(std::sync::Arc::clone)
-            .unwrap_or_else(|| std::sync::Arc::new(rustls::crypto::aws_lc_rs::default_provider()));
-
-        let builder = hyper_rustls::HttpsConnectorBuilder::new();
-        #[cfg(not(feature = "rustls-keylog"))]
-        let builder = builder
-            .with_provider_and_native_roots(crypto_provider)
-            .unwrap();
-        #[cfg(feature = "rustls-keylog")]
-        let builder = {
-            use hyper_rustls::ConfigBuilderExt;
-
-            let mut config = rustls::ClientConfig::builder_with_provider(crypto_provider)
-                .with_safe_default_protocol_versions()
-                .unwrap()
-                .with_native_roots()
-                .unwrap()
-                .with_no_client_auth();
-            config.key_log = std::sync::Arc::new(rustls::KeyLogFile::new());
-            builder.with_tls_config(config)
-        };
-        let builder = builder.https_or_http();
+        let builder = hyper_rustls::HttpsConnectorBuilder::new()
+            .with_tls_config(rustls_config())
+            .https_or_http();
 
         #[cfg(feature = "http1")]
         let builder = builder.enable_http1();
@@ -143,6 +146,20 @@ impl Service<Uri> for Connector {
             Self::Regular(inner) => Box::pin(inner.call(req)),
             Self::Socks5Proxy(inner) => Box::pin(inner.call(req)),
             Self::HttpProxy(inner) => Box::pin(inner.call(req)),
+        }
+    }
+}
+
+#[cfg(all(test, feature = "rustls-tls"))]
+mod tests {
+    #[test]
+    fn application_key_logging_is_opt_in() {
+        let config = super::rustls_config();
+        for label in ["CLIENT_TRAFFIC_SECRET_0", "SERVER_TRAFFIC_SECRET_0"] {
+            assert_eq!(
+                config.key_log.will_log(label),
+                cfg!(feature = "rustls-keylog")
+            );
         }
     }
 }
