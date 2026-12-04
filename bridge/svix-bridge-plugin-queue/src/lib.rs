@@ -187,7 +187,7 @@ trait Consumer {
         let payload: CreateMessageRequest = match parsed {
             Ok(p) => p,
             Err(e) => {
-                tracing::error!("nack: {e}");
+                tracing::warn!(err = %e, "nacking invalid message");
                 delivery.nack().await.map_err(Error::from)?;
                 return Ok(());
             }
@@ -296,7 +296,10 @@ mod tests {
         producer.send_raw(br#"{"foo":"bar"}"#).await.unwrap();
         let delivery = queue.receive().await.unwrap();
 
-        consumer.process(delivery.into()).await.unwrap();
+        consumer
+            .process(delivery.into())
+            .await
+            .expect("Process shouldn't bubble up errors");
 
         // The in-memory backend puts nacked messages back on the queue.
         assert_eq!(queue.len(), 1);
