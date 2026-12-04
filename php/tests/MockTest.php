@@ -543,6 +543,22 @@ class MockTest extends TestCase
         $this->assertCount(3, $this->requestHistory, 'Expected exactly 3 requests (1 initial + 2 retries)');
     }
 
+    public function testConnectionErrorIsRetriedWithDebugEnabled(): void
+    {
+        // There is no response to log when the connection itself fails
+        $this->mockHandler->append(
+            new ConnectException('cURL error 28: Operation timed out', new Request('GET', '/api/v1/app')),
+            new Response(200, [], ListResAppOut)
+        );
+
+        $svx = new \Svix\Svix("super_secret", new SvixOptions(debug: true), httpClient: $this->httpClient);
+
+        $response = $svx->application->list();
+
+        $this->assertInstanceOf(ListResponseApplicationOut::class, $response);
+        $this->assertCount(2, $this->requestHistory, 'Expected exactly 2 requests (1 initial + 1 retry)');
+    }
+
     public function testEmptyAppPortalAccessInBody(): void
     {
         $this->mockHandler->append(new Response(200, [], AppPortalAccessOut));
