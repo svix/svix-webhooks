@@ -4,6 +4,7 @@
 * Replace `jemalloc` with `mimalloc`
 * Add `CatchPanicLayer` to more-cleanly handle any panics in handlers
 * Drop log level for end-of-stream to TRACE
+* The `webhook-id`, `webhook-timestamp`, and `webhook-signature` headers are now blocked from being overridden by EndpointHeaders regardless of the whitelabel-headers configuration for an application. `svix-id`, `svix-timestamp`, and `svix-signature` were already blocked.
 
 ## Version 1.105.0
 * Read at most 20000 bytes of an endpoint's response body instead of buffering it whole and truncating afterwards, so
