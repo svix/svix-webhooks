@@ -1136,7 +1136,7 @@ impl ExpiringSigningKey {
     }
 }
 
-const FORBIDDEN_KEYS: [&str; 19] = [
+const FORBIDDEN_KEYS: [&str; 22] = [
     "user-agent",
     "keep-alive",
     "proxy-authenticate",
@@ -1156,6 +1156,9 @@ const FORBIDDEN_KEYS: [&str; 19] = [
     "content-encoding",
     "content-language",
     "content-location",
+    "webhook-id",
+    "webhook-timestamp",
+    "webhook-signature",
 ];
 
 const FORBIDDEN_PREFIXES: [&str; 10] = [
