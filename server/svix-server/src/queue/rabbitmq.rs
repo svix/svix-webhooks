@@ -244,9 +244,12 @@ mod tests {
                 sleep(Duration::from_millis(100)).await;
             }
             loop {
-                if let Ok(deliveries) = consumer.receive_all(Duration::from_millis(200)).await
-                    && let Some(delivery) = deliveries.into_iter().next()
-                {
+                let delivery = consumer
+                    .receive_all(Duration::from_millis(200))
+                    .await
+                    .ok()
+                    .and_then(|deliveries| deliveries.into_iter().next());
+                if let Some(delivery) = delivery {
                     delivery.ack().await.unwrap();
                     break;
                 }
