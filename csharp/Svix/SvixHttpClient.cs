@@ -14,7 +14,8 @@ namespace Svix
     )
     {
         private readonly List<int> retryScheduleMilliseconds = retryScheduleMilliseconds;
-        private readonly string serverUrl = serverUrl.TrimEnd('/');
+        private readonly string serverUrl =
+            Utils.ValidateServerUrl(serverUrl)?.TrimEnd('/') ?? Utils.DEFAULT_SERVER_URL;
         private readonly HttpClient _httpClient = new();
         private readonly string _token = token;
         private readonly JsonSerializerSettings patchJsonOptions = new()

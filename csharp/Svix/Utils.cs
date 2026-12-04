@@ -4,6 +4,28 @@ namespace Svix
 {
     internal static class Utils
     {
+        internal static string? ValidateServerUrl(string? serverUrl)
+        {
+            if (string.IsNullOrWhiteSpace(serverUrl))
+            {
+                return null;
+            }
+
+            Uri? uri;
+            if (Uri.TryCreate(serverUrl, UriKind.Absolute, out uri))
+            {
+                if (uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps)
+                {
+                    return serverUrl;
+                }
+            }
+
+            throw new ArgumentException(
+                $"serverUrl must be an absolute URL starting with http:// or https://, got '{serverUrl}'",
+                nameof(serverUrl)
+            );
+        }
+
         internal static string DefaultServerUrlFromToken(string token)
         {
             string[] tokenParts = token.Split('.');
