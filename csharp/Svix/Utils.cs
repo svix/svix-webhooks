@@ -10,17 +10,20 @@ namespace Svix
             {
                 return null;
             }
-            if (
-                !Uri.TryCreate(serverUrl, UriKind.Absolute, out var uri)
-                || (uri.Scheme != Uri.UriSchemeHttp && uri.Scheme != Uri.UriSchemeHttps)
-            )
+
+            Uri? uri;
+            if (Uri.TryCreate(serverUrl, UriKind.Absolute, out uri))
             {
-                throw new ArgumentException(
-                    $"serverUrl must be an absolute URL starting with http:// or https://, got '{serverUrl}'",
-                    nameof(serverUrl)
-                );
+                if (uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps)
+                {
+                    return serverUrl;
+                }
             }
-            return serverUrl;
+
+            throw new ArgumentException(
+                $"serverUrl must be an absolute URL starting with http:// or https://, got '{serverUrl}'",
+                nameof(serverUrl)
+            );
         }
 
         internal static string DefaultServerUrlFromToken(string token)
