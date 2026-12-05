@@ -35,7 +35,7 @@ pub async fn new_pair(
 
     let (producer, consumer) = RabbitMqBackend::builder(RabbitMqConfig {
         uri: dsn.to_owned(),
-        connection_properties: Default::default(),
+        connection_properties: ConnectionProperties::default().enable_auto_recover(),
         publish_exchange: "first-message".to_owned(),
         publish_routing_key: queue_name.clone(),
         publish_options: Default::default(),
@@ -160,11 +160,106 @@ async fn declare_bound_queue(
 
 #[cfg(test)]
 mod tests {
+    use std::time::Duration;
+
     use futures::StreamExt as _;
     use lapin::options::{BasicConsumeOptions, BasicQosOptions};
     use svix_ksuid::{KsuidLike as _, KsuidMs};
+    use tokio::{
+        io::copy_bidirectional,
+        net::{TcpListener, TcpStream},
+        sync::oneshot,
+        task::JoinSet,
+        time::{sleep, timeout},
+    };
+    use url::Url;
 
     use crate::{cfg, queue::QueueTask};
+
+    #[tokio::test]
+    // Run with the RabbitMQ service in testing-docker-compose.yml.
+    #[ignore]
+    async fn test_existing_rabbitmq_queue_recovers_after_connection_loss() {
+        let config = cfg::load().expect("error loading configuration");
+        let cfg::QueueBackend::RabbitMq(dsn) = config.queue_backend() else {
+            panic!("the RabbitMQ backend must be enabled");
+        };
+
+        let mut proxy_dsn = Url::parse(dsn).unwrap();
+        let upstream = (
+            proxy_dsn.host_str().unwrap().to_owned(),
+            proxy_dsn.port().unwrap_or(5672),
+        );
+        let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+        proxy_dsn.set_host(Some("127.0.0.1")).unwrap();
+        proxy_dsn
+            .set_port(Some(listener.local_addr().unwrap().port()))
+            .unwrap();
+
+        let (disconnect, mut disconnect_requested) = oneshot::channel();
+        let (disconnected, disconnect_complete) = oneshot::channel();
+        let proxy = tokio::spawn(async move {
+            let mut connections = JoinSet::new();
+            let mut disconnected = Some(disconnected);
+            loop {
+                tokio::select! {
+                    accepted = listener.accept() => {
+                        let (mut client, _) = accepted.unwrap();
+                        let upstream = upstream.clone();
+                        connections.spawn(async move {
+                            let mut broker = TcpStream::connect((upstream.0.as_str(), upstream.1))
+                                .await
+                                .unwrap();
+                            let _ = copy_bidirectional(&mut client, &mut broker).await;
+                        });
+                    }
+                    _ = connections.join_next(), if !connections.is_empty() => {}
+                    _ = &mut disconnect_requested, if disconnected.is_some() => {
+                        connections.shutdown().await;
+                        disconnected.take().unwrap().send(()).unwrap();
+                    }
+                }
+            }
+        });
+
+        let queue_name = format!("test_rabbitmq_recovery_{}", KsuidMs::now(None));
+        let (producer, mut consumer) = super::new_pair(proxy_dsn.as_str(), queue_name, 1)
+            .await
+            .unwrap();
+        producer.send(&QueueTask::HealthCheck, None).await.unwrap();
+        let delivery = consumer
+            .receive_all(Duration::from_secs(5))
+            .await
+            .unwrap()
+            .pop()
+            .expect("initial delivery");
+        delivery.ack().await.unwrap();
+
+        disconnect.send(()).unwrap();
+        disconnect_complete.await.unwrap();
+
+        timeout(Duration::from_secs(20), async {
+            // Use the same producer and consumer that held the disconnected sockets.
+            while producer.send(&QueueTask::HealthCheck, None).await.is_err() {
+                sleep(Duration::from_millis(100)).await;
+            }
+            loop {
+                let delivery = consumer
+                    .receive_all(Duration::from_millis(200))
+                    .await
+                    .ok()
+                    .and_then(|deliveries| deliveries.into_iter().next());
+                if let Some(delivery) = delivery {
+                    delivery.ack().await.unwrap();
+                    break;
+                }
+                sleep(Duration::from_millis(100)).await;
+            }
+        })
+        .await
+        .expect("existing producer and consumer should deliver after the connection drops");
+        proxy.abort();
+    }
 
     #[tokio::test]
     // run with `cargo test -- --ignored rabbitmq` only when rabbitmq is up and configured
