@@ -8,6 +8,7 @@ The Svix Bridge changelog has moved to [bridge/ChangeLog.md](./bridge/ChangeLog.
 ## Unreleased
 * Libs/Ruby: Drop support for Ruby 3.2, which is EOL upstream
 * Libs/PHP: Fix `TypeError` on connection errors when the `debug` option is enabled
+* Libs/PHP: Respect the `numRetries` and `retryScheduleMs` options, which were previously ignored
 * Libs/Rust: Bump MSRV to 1.89.0
 * Libs/Go, Rust, Java, Kotlin, C#: Use the official Standard Webhooks libraries for webhook signing and verification
 
