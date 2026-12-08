@@ -2,7 +2,12 @@
 import typing as t
 from dataclasses import dataclass
 
-from ..models import McpEventsSubscribeIn, McpEventsSubscribeOut, McpEventsUnsubscribeIn
+from ..models import (
+    McpEventsSubscribeIn,
+    McpEventsSubscribeOut,
+    McpEventsUnsubscribeIn,
+    McpEventsUnsubscribeOut,
+)
 from .common import ApiBaseAsync, ApiBaseSync, BaseOptions, serialize_params
 
 
@@ -61,13 +66,17 @@ class EndpointMcpEventsAsync(ApiBaseAsync):
         options: EndpointMcpEventsUnsubscribeOptions = (
             EndpointMcpEventsUnsubscribeOptions()
         ),
-    ) -> None:
+    ) -> McpEventsUnsubscribeOut:
         """Stop an MCP Events subscription.
 
         Forward an MCP server's `events/unsubscribe` requests here. The
         subscription's endpoint is deleted. Unsubscribing from a subscription that
-        doesn't exist succeeds, so this can be repeated."""
-        await self._request_asyncio(
+        doesn't exist succeeds, so this can be repeated.
+
+        To end a subscription on the server's side, e.g. when a user removes it,
+        set `terminate` to also tell the subscriber that it ended. The response's
+        `terminatedDelivered` says whether the subscriber acknowledged it."""
+        response = await self._request_asyncio(
             method="post",
             path="/api/v1/app/{app_id}/mcp-events/unsubscribe",
             path_params={
@@ -79,6 +88,7 @@ class EndpointMcpEventsAsync(ApiBaseAsync):
                 exclude_unset=True, by_alias=True
             ),
         )
+        return McpEventsUnsubscribeOut.model_validate(response.json())
 
 
 class EndpointMcpEvents(ApiBaseSync):
@@ -112,13 +122,17 @@ class EndpointMcpEvents(ApiBaseSync):
         options: EndpointMcpEventsUnsubscribeOptions = (
             EndpointMcpEventsUnsubscribeOptions()
         ),
-    ) -> None:
+    ) -> McpEventsUnsubscribeOut:
         """Stop an MCP Events subscription.
 
         Forward an MCP server's `events/unsubscribe` requests here. The
         subscription's endpoint is deleted. Unsubscribing from a subscription that
-        doesn't exist succeeds, so this can be repeated."""
-        self._request_sync(
+        doesn't exist succeeds, so this can be repeated.
+
+        To end a subscription on the server's side, e.g. when a user removes it,
+        set `terminate` to also tell the subscriber that it ended. The response's
+        `terminatedDelivered` says whether the subscriber acknowledged it."""
+        response = self._request_sync(
             method="post",
             path="/api/v1/app/{app_id}/mcp-events/unsubscribe",
             path_params={
@@ -130,3 +144,4 @@ class EndpointMcpEvents(ApiBaseSync):
                 exclude_unset=True, by_alias=True
             ),
         )
+        return McpEventsUnsubscribeOut.model_validate(response.json())

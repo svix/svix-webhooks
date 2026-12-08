@@ -13,8 +13,20 @@ export interface EndpointUpsertIn {
   uid?: string | null;
   disabled?: boolean;
   eventTypes?: string[] | null;
-  /** List of message channels this endpoint listens to (omit for all). */
+  /**
+   * List of message channels this endpoint listens to (omit for all).
+   *
+   * Mutually exclusive with `channels_query`.
+   */
   channels?: string[] | null;
+  /**
+   * Array value filter for message channels this endpoint listens to.
+   *
+   * Mutually exclusive with `channels`. See [docs] for the filter syntax.
+   *
+   * [docs]: https://docs.svix.com/array-value-filters
+   */
+  channelsQuery?: string | null;
   metadata?: { [key: string]: string };
 }
 
@@ -28,6 +40,7 @@ export const EndpointUpsertInSerializer = {
       disabled: object["disabled"],
       eventTypes: object["eventTypes"],
       channels: object["channels"],
+      channelsQuery: object["channelsQuery"],
       metadata: object["metadata"],
     };
   },
@@ -41,6 +54,7 @@ export const EndpointUpsertInSerializer = {
       disabled: self.disabled,
       eventTypes: self.eventTypes,
       channels: self.channels,
+      channelsQuery: self.channelsQuery,
       metadata: self.metadata,
     };
   },

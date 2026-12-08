@@ -28,9 +28,17 @@ type MessageAttemptListByEndpointOptions struct {
 
 	// Filter response based on the HTTP status code
 	StatusCodeClass *models.StatusCodeClass
-	// Filter response based on the channel
+	// Filter response based on the channel.
+	//
+	// Can be a plain value or an [array value filter][docs].
+	//
+	// [docs]: https://docs.svix.com/array-value-filters
 	Channel *string
-	// Filter response based on the tag
+	// Filter response based on the tag.
+	//
+	// Can be a plain value or an [array value filter][docs].
+	//
+	// [docs]: https://docs.svix.com/array-value-filters
 	Tag *string
 	// Only include items created before a certain date
 	Before *time.Time
@@ -64,9 +72,17 @@ type MessageAttemptListByMsgOptions struct {
 
 	// Filter response based on the HTTP status code
 	StatusCodeClass *models.StatusCodeClass
-	// Filter response based on the channel
+	// Filter response based on the channel.
+	//
+	// Can be a plain value or an [array value filter][docs].
+	//
+	// [docs]: https://docs.svix.com/array-value-filters
 	Channel *string
-	// Filter response based on the tag
+	// Filter response based on the tag.
+	//
+	// Can be a plain value or an [array value filter][docs].
+	//
+	// [docs]: https://docs.svix.com/array-value-filters
 	Tag *string
 	// Filter the attempts based on the attempted endpoint
 	EndpointId *string
@@ -92,9 +108,17 @@ type MessageAttemptListAttemptedMessagesOptions struct {
 	Limit *uint64
 	// The iterator returned from a prior invocation
 	Iterator *string
-	// Filter response based on the channel
+	// Filter response based on the channel.
+	//
+	// Can be a plain value or an [array value filter][docs].
+	//
+	// [docs]: https://docs.svix.com/array-value-filters
 	Channel *string
-	// Filter response based on the message tags
+	// Filter response based on the message tags.
+	//
+	// Can be a plain value or an [array value filter][docs].
+	//
+	// [docs]: https://docs.svix.com/array-value-filters
 	Tag *string
 
 	// Filter response based on the status of the attempt: Success (0), Pending (1), Failed (2), Sending (3), or Canceled (4)

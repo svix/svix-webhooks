@@ -16,6 +16,14 @@ export interface EventTypeOut {
   groupName?: string | null;
   featureFlags?: string[] | null;
   featureFlag?: string | null;
+  /**
+   * Array value filter for feature flags.
+   *
+   * Mutually exclusive with `feature_flags`. See [docs] for the filter syntax.
+   *
+   * [docs]: https://docs.svix.com/array-value-filters
+   */
+  featureFlagsQuery?: string | null;
 }
 
 export const EventTypeOutSerializer = {
@@ -32,6 +40,7 @@ export const EventTypeOutSerializer = {
       groupName: object["groupName"],
       featureFlags: object["featureFlags"],
       featureFlag: object["featureFlag"],
+      featureFlagsQuery: object["featureFlagsQuery"],
     };
   },
 
@@ -48,6 +57,7 @@ export const EventTypeOutSerializer = {
       groupName: self.groupName,
       featureFlags: self.featureFlags,
       featureFlag: self.featureFlag,
+      featureFlagsQuery: self.featureFlagsQuery,
     };
   },
 };

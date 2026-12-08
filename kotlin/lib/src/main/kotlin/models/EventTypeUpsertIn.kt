@@ -15,6 +15,14 @@ data class EventTypeUpsertIn(
     /** The schema for the event type for a specific version as a JSON schema. */
     val schemas: Map<String, Any>? = null,
     val featureFlags: Set<String>? = null,
+    /**
+     * Array value filter for feature flags.
+     *
+     * Mutually exclusive with `feature_flags`. See [docs] for the filter syntax.
+     *
+     * [docs]: https://docs.svix.com/array-value-filters
+     */
+    val featureFlagsQuery: String? = null,
     /** The event type group's name */
     val groupName: String? = null,
 )

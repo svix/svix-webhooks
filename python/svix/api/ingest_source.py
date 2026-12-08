@@ -7,6 +7,7 @@ from ..models import (
     IngestSourceIn,
     IngestSourceOut,
     ListResponseIngestSourceOut,
+    RotateTokenIn,
     RotateTokenOut,
 )
 from .common import ApiBaseAsync, ApiBaseSync, BaseOptions, serialize_params
@@ -127,14 +128,16 @@ class IngestSourceAsync(ApiBaseAsync):
     async def rotate_token(
         self,
         source_id: str,
+        rotate_token_in: RotateTokenIn,
         options: IngestSourceRotateTokenOptions = (IngestSourceRotateTokenOptions()),
     ) -> RotateTokenOut:
         """Rotate the Ingest Source's Url Token.
 
         This will rotate the ingest source's token, which is used to
         construct the unique `ingestUrl` for the source. Previous tokens
-        will remain valid for 48 hours after rotation. The token can be
-        rotated a maximum of three times within the 48-hour period."""
+        will remain valid for the specified grace period (default 24 hours).
+        At most ten previous tokens can be valid at once, so a rotation with
+        a non-zero grace period is refused while ten are still unexpired."""
         response = await self._request_asyncio(
             method="post",
             path="/ingest/api/v1/source/{source_id}/token/rotate",
@@ -143,6 +146,9 @@ class IngestSourceAsync(ApiBaseAsync):
             },
             query_params=options._query_params(),
             header_params=options._header_params(),
+            json_body=rotate_token_in.model_dump_json(
+                exclude_unset=True, by_alias=True
+            ),
         )
         return RotateTokenOut.model_validate(response.json())
 
@@ -219,14 +225,16 @@ class IngestSource(ApiBaseSync):
     def rotate_token(
         self,
         source_id: str,
+        rotate_token_in: RotateTokenIn,
         options: IngestSourceRotateTokenOptions = (IngestSourceRotateTokenOptions()),
     ) -> RotateTokenOut:
         """Rotate the Ingest Source's Url Token.
 
         This will rotate the ingest source's token, which is used to
         construct the unique `ingestUrl` for the source. Previous tokens
-        will remain valid for 48 hours after rotation. The token can be
-        rotated a maximum of three times within the 48-hour period."""
+        will remain valid for the specified grace period (default 24 hours).
+        At most ten previous tokens can be valid at once, so a rotation with
+        a non-zero grace period is refused while ten are still unexpired."""
         response = self._request_sync(
             method="post",
             path="/ingest/api/v1/source/{source_id}/token/rotate",
@@ -235,5 +243,8 @@ class IngestSource(ApiBaseSync):
             },
             query_params=options._query_params(),
             header_params=options._header_params(),
+            json_body=rotate_token_in.model_dump_json(
+                exclude_unset=True, by_alias=True
+            ),
         )
         return RotateTokenOut.model_validate(response.json())

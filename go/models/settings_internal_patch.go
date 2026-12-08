@@ -20,15 +20,19 @@ type SettingsInternalPatch struct {
 	// Can be combined with `customFontFamily`, which only accepts one of the
 	// fonts the App Portal knows how to load: when both are set, that font is
 	// placed first and this stack provides the fallbacks.
-	CustomFontStack               utils.Nullable[string]             `json:"customFontStack"`
-	DisableEndpointOnFailure      *bool                              `json:"disableEndpointOnFailure,omitempty"`
-	DisplayName                   utils.Nullable[string]             `json:"displayName"`
-	EnableChannels                *bool                              `json:"enableChannels,omitempty"`
-	EnableEndpointMtlsConfig      *bool                              `json:"enableEndpointMtlsConfig,omitempty"`
-	EnableEndpointOauthConfig     *bool                              `json:"enableEndpointOauthConfig,omitempty"`
-	EnableIntegrationManagement   *bool                              `json:"enableIntegrationManagement,omitempty"`
-	EnableMessageStream           *bool                              `json:"enableMessageStream,omitempty"`
-	AdvancedDestinations          []AdvancedEndpointType             `json:"advancedDestinations,omitempty"`
+	CustomFontStack             utils.Nullable[string] `json:"customFontStack"`
+	DisableEndpointOnFailure    *bool                  `json:"disableEndpointOnFailure,omitempty"`
+	DisplayName                 utils.Nullable[string] `json:"displayName"`
+	EnableChannels              *bool                  `json:"enableChannels,omitempty"`
+	EnableEndpointMtlsConfig    *bool                  `json:"enableEndpointMtlsConfig,omitempty"`
+	EnableEndpointOauthConfig   *bool                  `json:"enableEndpointOauthConfig,omitempty"`
+	EnableIntegrationManagement *bool                  `json:"enableIntegrationManagement,omitempty"`
+	EnableMessageStream         *bool                  `json:"enableMessageStream,omitempty"`
+	AdvancedDestinations        []AdvancedEndpointType `json:"advancedDestinations,omitempty"`
+	// CIDR ranges allowed to call create_message for this environment. Replaces the
+	// current list. An empty list clears the restriction. A bare IP address is
+	// accepted and normalized to a host range (/32 for IPv4, /128 for IPv6).
+	IpAllowlist                   []string                           `json:"ipAllowlist,omitempty"`
 	EnableMsgAtmptLog             *bool                              `json:"enableMsgAtmptLog,omitempty"`
 	EnableOtlp                    *bool                              `json:"enableOtlp,omitempty"`
 	EnableTransformations         *bool                              `json:"enableTransformations,omitempty"`
@@ -104,6 +108,9 @@ func (o SettingsInternalPatch) MarshalJSON() ([]byte, error) {
 	}
 	if o.AdvancedDestinations != nil {
 		toSerialize["advancedDestinations"] = o.AdvancedDestinations
+	}
+	if o.IpAllowlist != nil {
+		toSerialize["ipAllowlist"] = o.IpAllowlist
 	}
 	if o.EnableMsgAtmptLog != nil {
 		toSerialize["enableMsgAtmptLog"] = o.EnableMsgAtmptLog

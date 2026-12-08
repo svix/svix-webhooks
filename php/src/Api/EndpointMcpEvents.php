@@ -9,6 +9,7 @@ use Svix\Exception\ApiException;
 use Svix\Models\McpEventsSubscribeIn;
 use Svix\Models\McpEventsSubscribeOut;
 use Svix\Models\McpEventsUnsubscribeIn;
+use Svix\Models\McpEventsUnsubscribeOut;
 use Svix\Request\SvixHttpClient;
 
 class EndpointMcpEvents
@@ -43,16 +44,22 @@ class EndpointMcpEvents
      * subscription's endpoint is deleted. Unsubscribing from a subscription that
      * doesn't exist succeeds, so this can be repeated.
      *
+     * To end a subscription on the server's side, e.g. when a user removes it,
+     * set `terminate` to also tell the subscriber that it ended. The response's
+     * `terminatedDelivered` says whether the subscriber acknowledged it.
+     *
      * @throws ApiException
      */
     public function unsubscribe(
         string $appId,
         McpEventsUnsubscribeIn $mcpEventsUnsubscribeIn,
         EndpointMcpEventsUnsubscribeOptions $options = new EndpointMcpEventsUnsubscribeOptions(),
-    ): void {
+    ): McpEventsUnsubscribeOut {
         $request = $this->client->newReq('POST', "/api/v1/app/{$appId}/mcp-events/unsubscribe");
         $request->setHeaderParam('idempotency-key', $options->idempotencyKey);
         $request->setBody(json_encode($mcpEventsUnsubscribeIn));
-        $res = $this->client->sendNoResponseBody($request);
+        $res = $this->client->send($request);
+
+        return McpEventsUnsubscribeOut::fromJson($res);
     }
 }

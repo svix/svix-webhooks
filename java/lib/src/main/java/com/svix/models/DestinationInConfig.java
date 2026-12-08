@@ -302,6 +302,21 @@ public abstract class DestinationInConfig {
         }
     }
 
+    @Getter
+    @Setter
+    @AllArgsConstructor
+    @ToString
+    @EqualsAndHashCode(callSuper = false)
+    @VariantName("azureServiceBus")
+    public static class AzureServiceBus extends DestinationInConfig {
+        private final AzureServiceBusConfigIn azureServiceBus;
+
+        @Override
+        public JsonNode toJsonNode() {
+            return Utils.getObjectMapper().valueToTree(azureServiceBus);
+        }
+    }
+
     @FunctionalInterface
     private interface TypeFactory {
         DestinationInConfig create(JsonNode config);
@@ -340,6 +355,9 @@ public abstract class DestinationInConfig {
                 c -> new ElasticSearch(m.convertValue(c, ElasticSearchConfigIn.class)));
         TY_M.put("postHog", c -> new PostHog(m.convertValue(c, PostHogConfigIn.class)));
         TY_M.put("segment", c -> new Segment(m.convertValue(c, SegmentSinkConfigIn.class)));
+        TY_M.put(
+                "azureServiceBus",
+                c -> new AzureServiceBus(m.convertValue(c, AzureServiceBusConfigIn.class)));
     }
 
     public static DestinationInConfig fromTypeAndConfig(String type, JsonNode config) {

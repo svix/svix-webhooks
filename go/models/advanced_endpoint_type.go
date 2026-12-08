@@ -29,6 +29,7 @@ const (
 	ADVANCEDENDPOINTTYPE_ELASTIC_SEARCH       AdvancedEndpointType = "elasticSearch"
 	ADVANCEDENDPOINTTYPE_POST_HOG             AdvancedEndpointType = "postHog"
 	ADVANCEDENDPOINTTYPE_SEGMENT              AdvancedEndpointType = "segment"
+	ADVANCEDENDPOINTTYPE_AZURE_SERVICE_BUS    AdvancedEndpointType = "azureServiceBus"
 )
 
 var allowedAdvancedEndpointType = []AdvancedEndpointType{
@@ -51,6 +52,7 @@ var allowedAdvancedEndpointType = []AdvancedEndpointType{
 	"elasticSearch",
 	"postHog",
 	"segment",
+	"azureServiceBus",
 }
 
 func (v *AdvancedEndpointType) UnmarshalJSON(src []byte) error {
@@ -88,4 +90,5 @@ var AdvancedEndpointTypeFromString = map[string]AdvancedEndpointType{
 	"elasticSearch":      ADVANCEDENDPOINTTYPE_ELASTIC_SEARCH,
 	"postHog":            ADVANCEDENDPOINTTYPE_POST_HOG,
 	"segment":            ADVANCEDENDPOINTTYPE_SEGMENT,
+	"azureServiceBus":    ADVANCEDENDPOINTTYPE_AZURE_SERVICE_BUS,
 }

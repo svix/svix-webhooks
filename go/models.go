@@ -26,6 +26,13 @@ type (
 	AzureBlobStorageConfigIn                  = models.AzureBlobStorageConfigIn
 	AzureBlobStorageConfigOut                 = models.AzureBlobStorageConfigOut
 	AzureBlobStorageConfigPatch               = models.AzureBlobStorageConfigPatch
+	AzureServiceBusAuthIn                     = models.AzureServiceBusAuthIn
+	AzureServiceBusAuthOut                    = models.AzureServiceBusAuthOut
+	AzureServiceBusConfigIn                   = models.AzureServiceBusConfigIn
+	AzureServiceBusConfigOut                  = models.AzureServiceBusConfigOut
+	AzureServiceBusConfigPatch                = models.AzureServiceBusConfigPatch
+	AzureServiceBusSasAuthIn                  = models.AzureServiceBusSasAuthIn
+	AzureServiceBusSasAuthOut                 = models.AzureServiceBusSasAuthOut
 	BackgroundTaskOut                         = models.BackgroundTaskOut
 	BackgroundTaskStatus                      = models.BackgroundTaskStatus
 	BackgroundTaskType                        = models.BackgroundTaskType
@@ -162,11 +169,13 @@ type (
 	ListResponseStreamOut                     = models.ListResponseStreamOut
 	ListResponseStreamSinkOut                 = models.ListResponseStreamSinkOut
 	McpEventsDeliveryMode                     = models.McpEventsDeliveryMode
+	McpEventsErrorIn                          = models.McpEventsErrorIn
 	McpEventsSubscribeDeliveryIn              = models.McpEventsSubscribeDeliveryIn
 	McpEventsSubscribeIn                      = models.McpEventsSubscribeIn
 	McpEventsSubscribeOut                     = models.McpEventsSubscribeOut
 	McpEventsUnsubscribeDeliveryIn            = models.McpEventsUnsubscribeDeliveryIn
 	McpEventsUnsubscribeIn                    = models.McpEventsUnsubscribeIn
+	McpEventsUnsubscribeOut                   = models.McpEventsUnsubscribeOut
 	MergeConfig                               = models.MergeConfig
 	MergeConfigOut                            = models.MergeConfigOut
 	MessageAttemptOut                         = models.MessageAttemptOut
@@ -226,6 +235,7 @@ type (
 	ReplayOut                                 = models.ReplayOut
 	RotatePollerTokenIn                       = models.RotatePollerTokenIn
 	RotateSubscriptionIn2                     = models.RotateSubscriptionIn2
+	RotateTokenIn                             = models.RotateTokenIn
 	RotateTokenOut                            = models.RotateTokenOut
 	RutterConfig                              = models.RutterConfig
 	RutterConfigOut                           = models.RutterConfigOut

@@ -5,6 +5,7 @@ import com.svix.kotlin.models.IngestSourceIn
 import com.svix.kotlin.models.IngestSourceOut
 import com.svix.kotlin.models.ListResponseIngestSourceOut
 import com.svix.kotlin.models.Ordering
+import com.svix.kotlin.models.RotateTokenIn
 import com.svix.kotlin.models.RotateTokenOut
 import okhttp3.Headers
 
@@ -77,20 +78,24 @@ class IngestSource(private val client: SvixHttpClient) {
      * Rotate the Ingest Source's Url Token.
      *
      * This will rotate the ingest source's token, which is used to construct the unique `ingestUrl`
-     * for the source. Previous tokens will remain valid for 48 hours after rotation. The token can
-     * be rotated a maximum of three times within the 48-hour period.
+     * for the source. Previous tokens will remain valid for the specified grace period (default 24
+     * hours). At most ten previous tokens can be valid at once, so a rotation with a non-zero grace
+     * period is refused while ten are still unexpired.
      */
     suspend fun rotateToken(
         sourceId: String,
+        rotateTokenIn: RotateTokenIn,
         options: IngestSourceRotateTokenOptions = IngestSourceRotateTokenOptions(),
     ): RotateTokenOut {
         val url = client.newUrlBuilder().encodedPath("/ingest/api/v1/source/$sourceId/token/rotate")
         val headers = Headers.Builder()
         options.idempotencyKey?.let { headers.add("idempotency-key", it) }
-        return client.executeRequest<Any, RotateTokenOut>(
+
+        return client.executeRequest<RotateTokenIn, RotateTokenOut>(
             "POST",
             url.build(),
             headers = headers.build(),
+            reqBody = rotateTokenIn,
         )
     }
 }

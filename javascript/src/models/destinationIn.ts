@@ -3,6 +3,10 @@ import {
   type AzureBlobStorageConfigIn,
   AzureBlobStorageConfigInSerializer,
 } from "./azureBlobStorageConfigIn";
+import {
+  type AzureServiceBusConfigIn,
+  AzureServiceBusConfigInSerializer,
+} from "./azureServiceBusConfigIn";
 import { type BigQueryConfigIn, BigQueryConfigInSerializer } from "./bigQueryConfigIn";
 import {
   type ClickhouseConfigIn,
@@ -184,6 +188,11 @@ interface DestinationInSegment {
   config: SegmentSinkConfigIn;
 }
 
+interface DestinationInAzureServiceBus {
+  type: "azureServiceBus";
+  config: AzureServiceBusConfigIn;
+}
+
 /** The destination's type and type-specific configuration. */
 export type DestinationIn = _DestinationInFields &
   (
@@ -206,6 +215,7 @@ export type DestinationIn = _DestinationInFields &
     | DestinationInElasticSearch
     | DestinationInPostHog
     | DestinationInSegment
+    | DestinationInAzureServiceBus
   );
 
 export const DestinationInSerializer = {
@@ -252,6 +262,8 @@ export const DestinationInSerializer = {
           return PostHogConfigInSerializer._fromJsonObject(object["config"]);
         case "segment":
           return SegmentSinkConfigInSerializer._fromJsonObject(object["config"]);
+        case "azureServiceBus":
+          return AzureServiceBusConfigInSerializer._fromJsonObject(object["config"]);
         default:
           throw new Error(`Unexpected type: ${type}`);
       }
@@ -333,6 +345,9 @@ export const DestinationInSerializer = {
         break;
       case "segment":
         config = SegmentSinkConfigInSerializer._toJsonObject(self.config);
+        break;
+      case "azureServiceBus":
+        config = AzureServiceBusConfigInSerializer._toJsonObject(self.config);
         break;
     }
 
