@@ -82,14 +82,14 @@ namespace Svix
         )
         {
             Logger = logger;
-            var opts = options ?? new SvixOptions(Utils.DefaultServerUrlFromToken(token));
+            var opts = options ?? new SvixOptions();
             SvixHttpClient =
                 svixHttpClient
                 ?? new SvixHttpClient(
                     token,
                     opts.RetryScheduleMilliseconds,
                     $"svix-libs/{Version.version}/csharp dotnet/{RuntimeEnvironment.GetSystemVersion().ToString()}",
-                    opts.ServerUrl ?? Utils.DEFAULT_SERVER_URL,
+                    opts.ServerUrl ?? Utils.DefaultServerUrlFromToken(token),
                     opts.TimeoutMilliseconds
                 );
         }
