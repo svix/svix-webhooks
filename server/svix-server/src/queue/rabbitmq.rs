@@ -198,13 +198,18 @@ mod tests {
 
         let (disconnect, mut disconnect_requested) = oneshot::channel();
         let (disconnected, disconnect_complete) = oneshot::channel();
+        let (reconnected, reconnect_complete) = oneshot::channel();
         let proxy = tokio::spawn(async move {
             let mut connections = JoinSet::new();
             let mut disconnected = Some(disconnected);
+            let mut reconnected = Some(reconnected);
             loop {
                 tokio::select! {
                     accepted = listener.accept() => {
                         let (mut client, _) = accepted.unwrap();
+                        if let Some(reconnected) = reconnected.take_if(|_| disconnected.is_none()) {
+                            reconnected.send(()).unwrap();
+                        }
                         let upstream = upstream.clone();
                         connections.spawn(async move {
                             let mut broker = TcpStream::connect((upstream.0.as_str(), upstream.1))
@@ -239,6 +244,8 @@ mod tests {
         disconnect_complete.await.unwrap();
 
         timeout(Duration::from_secs(20), async {
+            // A publish can report success on the old socket before Lapin notices the disconnect.
+            reconnect_complete.await.unwrap();
             // Use the same producer and consumer that held the disconnected sockets.
             while producer.send(&QueueTask::HealthCheck, None).await.is_err() {
                 sleep(Duration::from_millis(100)).await;
