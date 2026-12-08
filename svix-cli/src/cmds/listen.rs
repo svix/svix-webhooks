@@ -1,7 +1,7 @@
 use anyhow::Result;
 use clap::Args;
 
-use crate::config::Config;
+use crate::{config::Config, utils::generate_play_token};
 
 #[derive(Args)]
 pub struct ListenArgs {
@@ -20,7 +20,7 @@ impl ListenArgs {
         let (token, allow_token_rotation) = match self.token {
             Some(token) => (token, false),
             None => {
-                let token = crate::relay::token::generate_token()?;
+                let token = generate_play_token()?;
                 (format!("c_{token}"), true)
             }
         };

@@ -14,6 +14,7 @@ use svix::{
 };
 
 use self::highlight::Syntax;
+use crate::utils::{generate_play_token, random_base62_string};
 
 #[derive(Args)]
 #[command(args_conflicts_with_subcommands = true)]
@@ -163,19 +164,6 @@ fn last_lines(stream: &[u8], count: usize) -> String {
 /// Svix Play, the throwaway inbox the dashboard onboarding also delivers to.
 const PLAY_URL: &str = "https://play.svix.com";
 
-/// Play tokens are 27 base62 characters, same as the dashboard generates.
-const PLAY_TOKEN_LEN: usize = 27;
-const BASE62: &[u8] = b"0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
-
-fn generate_token(len: usize) -> String {
-    use rand::Rng as _;
-
-    let mut rng = rand::rng();
-    (0..len)
-        .map(|_| BASE62[rng.random_range(0..BASE62.len())] as char)
-        .collect()
-}
-
 const APP_NAME: &str = "My first app";
 /// Gets a random suffix so repeated runs don't collide.
 const APP_UID_PREFIX: &str = "quickstart-";
@@ -199,7 +187,7 @@ const CHANNEL: &str = "my-channel";
 /// onboarding: the first message gets a destination without the user running a server.
 async fn create_application(client: &Svix, msg: &SampleMessage) -> anyhow::Result<Quickstart> {
     let application_in = ApplicationIn {
-        uid: Some(format!("{APP_UID_PREFIX}{}", generate_token(8))),
+        uid: Some(format!("{APP_UID_PREFIX}{}", random_base62_string(8)?)),
         ..ApplicationIn::new(APP_NAME.to_owned())
     };
     let app = client
@@ -208,7 +196,7 @@ async fn create_application(client: &Svix, msg: &SampleMessage) -> anyhow::Resul
         .await
         .context("Failed to create the application")?;
 
-    let play_token = generate_token(PLAY_TOKEN_LEN);
+    let play_token = generate_play_token()?;
     let (endpoint, channel) = create_play_endpoint(client, &app.id, &play_token, msg).await?;
 
     Ok(Quickstart {
