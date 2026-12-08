@@ -28,6 +28,7 @@ mod cmds;
 mod config;
 mod json;
 mod relay;
+mod utils;
 
 const VERSION: &str = env!("CARGO_PKG_VERSION");
 const BIN_NAME: &str = env!("CARGO_BIN_NAME");
