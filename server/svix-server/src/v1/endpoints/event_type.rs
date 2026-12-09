@@ -15,13 +15,13 @@ use schemars::JsonSchema;
 use sea_orm::{ActiveValue::Set, entity::prelude::*};
 use serde::{Deserialize, Serialize};
 use svix_server_derive::{ModelIn, ModelOut, aide_annotate};
-use validator::Validate;
+use validator::{Validate, ValidationError};
 
 use crate::{
     AppState,
     core::{
         permissions,
-        types::{EventTypeName, FeatureFlag},
+        types::{EventTypeName, FeatureFlag, FeatureFlagSet},
     },
     db::models::eventtype,
     error::{HttpError, Result, http_error_on_conflict},
@@ -35,7 +35,7 @@ use crate::{
         },
         validate_array_value_filter_unsupported,
         validate_array_value_filter_unsupported_unrequired, validate_no_control_characters,
-        validate_no_control_characters_unrequired,
+        validate_no_control_characters_unrequired, validation_error,
     },
 };
 
@@ -51,8 +51,90 @@ fn event_type_versioned_schemas_example() -> serde_json::Value {
     serde_json::json!({ "1": eventtype::schema_example() })
 }
 
+/// Svix Server OSS stores at most one feature flag per event type.
+const FEATURE_FLAGS_TOO_MANY: &str =
+    "Svix Server OSS supports at most one feature flag per event type.";
+const FEATURE_FLAGS_CONFLICT: &str =
+    "featureFlag and featureFlags must have the same value if both are set.";
+
+/// Returns the one feature flag in `feature_flags`, or `None` if the set is empty.
+///
+/// Validation makes sure that the set has at most one item.
+fn single_feature_flag(feature_flags: &FeatureFlagSet) -> Option<FeatureFlag> {
+    feature_flags.iter().next().cloned()
+}
+
+/// Validates the `featureFlag` and `featureFlags` values of a request.
+///
+/// For both arguments, `None` means that the request does not set the field, and
+/// `Some(None)` means that the request sets the field to no flag.
+fn validate_feature_flags(
+    feature_flag: Option<Option<&FeatureFlag>>,
+    feature_flags: Option<Option<&FeatureFlagSet>>,
+) -> std::result::Result<(), ValidationError> {
+    let Some(feature_flags) = feature_flags else {
+        return Ok(());
+    };
+    if feature_flags.is_some_and(|flags| flags.len() > 1) {
+        return Err(validation_error(
+            Some("feature_flags"),
+            Some(FEATURE_FLAGS_TOO_MANY),
+        ));
+    }
+    match feature_flag {
+        Some(feature_flag)
+            if feature_flag.cloned() != feature_flags.and_then(single_feature_flag) =>
+        {
+            Err(validation_error(
+                Some("feature_flags"),
+                Some(FEATURE_FLAGS_CONFLICT),
+            ))
+        }
+        _ => Ok(()),
+    }
+}
+
+fn validate_event_type_in(et: &EventTypeIn) -> std::result::Result<(), ValidationError> {
+    validate_feature_flags(
+        et.feature_flag.as_ref().map(Some),
+        et.feature_flags.as_ref().map(Some),
+    )
+}
+
+fn validate_event_type_update(et: &EventTypeUpdate) -> std::result::Result<(), ValidationError> {
+    validate_feature_flags(
+        et.feature_flag.as_ref().map(Some),
+        et.feature_flags.as_ref().map(Some),
+    )
+}
+
+fn validate_event_type_patch(et: &EventTypePatch) -> std::result::Result<(), ValidationError> {
+    fn requested<T>(field: &UnrequiredNullableField<T>) -> Option<Option<&T>> {
+        match field {
+            UnrequiredNullableField::Absent => None,
+            UnrequiredNullableField::None => Some(None),
+            UnrequiredNullableField::Some(v) => Some(Some(v)),
+        }
+    }
+    validate_feature_flags(requested(&et.feature_flag), requested(&et.feature_flags))
+}
+
+/// Returns the feature flag to store for a create or update request.
+///
+/// If the request sets `featureFlags`, it has precedence over `featureFlag`.
+fn resolve_feature_flag(
+    feature_flag: Option<FeatureFlag>,
+    feature_flags: Option<FeatureFlagSet>,
+) -> Option<FeatureFlag> {
+    match feature_flags {
+        Some(feature_flags) => single_feature_flag(&feature_flags),
+        None => feature_flag,
+    }
+}
+
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, Validate, ModelIn, JsonSchema)]
 #[serde(rename_all = "camelCase")]
+#[validate(schema(function = "validate_event_type_in"))]
 pub struct EventTypeIn {
     #[validate(nested)]
     pub name: EventTypeName,
@@ -70,6 +152,13 @@ pub struct EventTypeIn {
     pub schemas: Option<eventtype::Schema>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub feature_flag: Option<FeatureFlag>,
+    /// The feature flags of the event type.
+    ///
+    /// Svix Server OSS supports at most one feature flag per event type.
+    /// If you also set `featureFlag`, it must have the same value.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[schemars(length(max = 1))]
+    pub feature_flags: Option<FeatureFlagSet>,
     /// Array value filter for feature flags.
     ///
     /// This field currently exists only for compatibility with the Svix Cloud API.
@@ -91,6 +180,7 @@ impl ModelIn for EventTypeIn {
             deleted,
             schemas,
             feature_flag,
+            feature_flags,
             feature_flags_query: _,
             deprecated,
         } = self;
@@ -99,13 +189,14 @@ impl ModelIn for EventTypeIn {
         model.description = Set(description);
         model.deleted = Set(deleted);
         model.schemas = Set(schemas);
-        model.feature_flag = Set(feature_flag);
+        model.feature_flag = Set(resolve_feature_flag(feature_flag, feature_flags));
         model.deprecated = Set(deprecated);
     }
 }
 
 #[derive(Clone, Debug, PartialEq, Deserialize, Validate, ModelIn, JsonSchema)]
 #[serde(rename_all = "camelCase")]
+#[validate(schema(function = "validate_event_type_update"))]
 struct EventTypeUpdate {
     #[validate(custom(function = "validate_no_control_characters"))]
     #[schemars(example = "event_type_description_example")]
@@ -121,6 +212,13 @@ struct EventTypeUpdate {
     schemas: Option<eventtype::Schema>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     feature_flag: Option<FeatureFlag>,
+    /// The feature flags of the event type.
+    ///
+    /// Svix Server OSS supports at most one feature flag per event type.
+    /// If you also set `featureFlag`, it must have the same value.
+    #[serde(default)]
+    #[schemars(length(max = 1))]
+    feature_flags: Option<FeatureFlagSet>,
     /// Array value filter for feature flags.
     ///
     /// This field currently exists only for compatibility with the Svix Cloud API.
@@ -142,6 +240,7 @@ impl ModelIn for EventTypeUpdate {
             deprecated,
             schemas,
             feature_flag,
+            feature_flags,
             feature_flags_query: _,
         } = self;
 
@@ -149,12 +248,13 @@ impl ModelIn for EventTypeUpdate {
         model.deleted = Set(deleted);
         model.deprecated = Set(deprecated);
         model.schemas = Set(schemas);
-        model.feature_flag = Set(feature_flag);
+        model.feature_flag = Set(resolve_feature_flag(feature_flag, feature_flags));
     }
 }
 
 #[derive(Deserialize, ModelIn, Serialize, Validate, JsonSchema)]
 #[serde(rename_all = "camelCase")]
+#[validate(schema(function = "validate_event_type_patch"))]
 struct EventTypePatch {
     #[serde(default, skip_serializing_if = "UnrequiredField::is_absent")]
     #[validate(custom(function = "validate_no_control_characters_unrequired"))]
@@ -176,6 +276,13 @@ struct EventTypePatch {
 
     #[serde(default, skip_serializing_if = "UnrequiredNullableField::is_absent")]
     feature_flag: UnrequiredNullableField<FeatureFlag>,
+    /// The feature flags of the event type.
+    ///
+    /// Svix Server OSS supports at most one feature flag per event type.
+    /// If you also set `featureFlag`, it must have the same value.
+    #[serde(default, skip_serializing_if = "UnrequiredNullableField::is_absent")]
+    #[schemars(length(max = 1))]
+    feature_flags: UnrequiredNullableField<FeatureFlagSet>,
     /// Array value filter for feature flags.
     ///
     /// This field currently exists only for compatibility with the Svix Cloud API.
@@ -205,8 +312,21 @@ impl ModelIn for EventTypePatch {
             deprecated,
             schemas,
             feature_flag,
+            feature_flags,
             feature_flags_query: _,
         } = self;
+
+        // If the request sets `featureFlags`, it has precedence over `featureFlag`.
+        let feature_flag = match feature_flags {
+            UnrequiredNullableField::Absent => feature_flag,
+            UnrequiredNullableField::None => UnrequiredNullableField::None,
+            UnrequiredNullableField::Some(feature_flags) => {
+                match single_feature_flag(&feature_flags) {
+                    Some(feature_flag) => UnrequiredNullableField::Some(feature_flag),
+                    None => UnrequiredNullableField::None,
+                }
+            }
+        };
 
         patch_field_non_nullable!(model, description);
         patch_field_non_nullable!(model, deleted);
@@ -233,6 +353,12 @@ pub struct EventTypeOut {
     pub created_at: DateTime<Utc>,
     pub updated_at: DateTime<Utc>,
     pub feature_flag: Option<FeatureFlag>,
+    /// The feature flags of the event type.
+    ///
+    /// Svix Server OSS supports at most one feature flag per event type, so this
+    /// field has the same flag as `featureFlag`.
+    #[serde(default)]
+    pub feature_flags: Option<FeatureFlagSet>,
     /// Array value filter for feature flags.
     ///
     /// This field currently exists only for compatibility with the Svix Cloud API.
@@ -259,6 +385,10 @@ impl From<eventtype::Model> for EventTypeOut {
             deleted: model.deleted,
             deprecated: model.deprecated,
             schemas: model.schemas,
+            feature_flags: model
+                .feature_flag
+                .clone()
+                .map(|feature_flag| FeatureFlagSet::from([feature_flag])),
             feature_flag: model.feature_flag,
             feature_flags_query: None,
 

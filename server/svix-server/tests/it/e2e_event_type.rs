@@ -222,6 +222,7 @@ async fn test_event_type_feature_flags() {
                 deprecated: false,
                 schemas: None,
                 feature_flag: Some(feature),
+                feature_flags: None,
                 feature_flags_query: None,
             },
             StatusCode::CREATED,
@@ -239,6 +240,7 @@ async fn test_event_type_feature_flags() {
                 deprecated: false,
                 schemas: None,
                 feature_flag: None,
+                feature_flags: None,
                 feature_flags_query: None,
             },
             StatusCode::CREATED,
@@ -509,6 +511,119 @@ async fn test_event_type_feature_flags_query_is_rejected() {
             "api/v1/event-type/feature-flags-query/",
             serde_json::json!({ "featureFlagsQuery": null }),
             StatusCode::OK,
+        )
+        .await
+        .unwrap();
+}
+
+/// Svix Server OSS stores one feature flag per event type, but it accepts
+/// `featureFlags` with at most one item, for compatibility with the libs.
+#[tokio::test]
+async fn test_event_type_feature_flags_set() {
+    let (client, _jh) = start_svix_server().await;
+
+    let flag = FeatureFlag("foo-feature".into());
+    let flag_set = FeatureFlagSet::from([flag.clone()]);
+
+    // Create with `featureFlags`. The response has the flag in both fields.
+    let et: EventTypeOut = client
+        .post(
+            "api/v1/event-type/",
+            serde_json::json!({
+                "name": "flags-set",
+                "description": "test-event-description",
+                "featureFlags": ["foo-feature"],
+            }),
+            StatusCode::CREATED,
+        )
+        .await
+        .unwrap();
+    assert_eq!(et.feature_flag, Some(flag.clone()));
+    assert_eq!(et.feature_flags, Some(flag_set.clone()));
+
+    // More than one flag is not supported.
+    let _: IgnoredAny = client
+        .post(
+            "api/v1/event-type/",
+            serde_json::json!({
+                "name": "flags-too-many",
+                "description": "test-event-description",
+                "featureFlags": ["foo-feature", "bar-feature"],
+            }),
+            StatusCode::UNPROCESSABLE_ENTITY,
+        )
+        .await
+        .unwrap();
+
+    // `featureFlag` and `featureFlags` must agree.
+    let _: IgnoredAny = client
+        .post(
+            "api/v1/event-type/",
+            serde_json::json!({
+                "name": "flags-conflict",
+                "description": "test-event-description",
+                "featureFlag": "bar-feature",
+                "featureFlags": ["foo-feature"],
+            }),
+            StatusCode::UNPROCESSABLE_ENTITY,
+        )
+        .await
+        .unwrap();
+
+    // Patch with `featureFlags: null` removes the flag.
+    let et: EventTypeOut = client
+        .patch(
+            "api/v1/event-type/flags-set/",
+            serde_json::json!({ "featureFlags": null }),
+            StatusCode::OK,
+        )
+        .await
+        .unwrap();
+    assert_eq!(et.feature_flag, None);
+    assert_eq!(et.feature_flags, None);
+
+    // Patch with `featureFlags` sets the flag again.
+    let et: EventTypeOut = client
+        .patch(
+            "api/v1/event-type/flags-set/",
+            serde_json::json!({ "featureFlags": ["foo-feature"] }),
+            StatusCode::OK,
+        )
+        .await
+        .unwrap();
+    assert_eq!(et.feature_flags, Some(flag_set.clone()));
+
+    // A patch that sets only `featureFlag` still works.
+    let et: EventTypeOut = client
+        .patch(
+            "api/v1/event-type/flags-set/",
+            serde_json::json!({ "featureFlag": "bar-feature" }),
+            StatusCode::OK,
+        )
+        .await
+        .unwrap();
+    assert_eq!(et.feature_flag, Some(FeatureFlag("bar-feature".into())));
+
+    // Update with an empty `featureFlags` set removes the flag.
+    let et: EventTypeOut = client
+        .put(
+            "api/v1/event-type/flags-set/",
+            serde_json::json!({
+                "description": "test-event-description",
+                "featureFlags": [],
+            }),
+            StatusCode::OK,
+        )
+        .await
+        .unwrap();
+    assert_eq!(et.feature_flag, None);
+    assert_eq!(et.feature_flags, None);
+
+    let _: IgnoredAny = client
+        .patch(
+            "api/v1/event-type/flags-set/",
+            serde_json::json!({ "featureFlags": ["foo-feature", "bar-feature"] }),
+            StatusCode::UNPROCESSABLE_ENTITY,
         )
         .await
         .unwrap();
