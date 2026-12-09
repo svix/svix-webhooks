@@ -15,6 +15,23 @@ class CheckMode(Enum):
     INVARIANT = "INVARIANT"
 
 
+# Response properties that are in the libs spec, but that OSS does not return.
+# Do not add new entries to this list. Add the property to OSS instead.
+# If OSS starts to return one of these properties, remove it from this list.
+KNOWN_MISSING_RESPONSE_PROPERTIES = frozenset(
+    {
+        ("EndpointMessageOut", "deliverAt"),
+        ("EndpointMessageOut", "tags"),
+        ("EventTypeOut", "descriptionTranslations"),
+        ("EventTypeOut", "featureFlags"),
+        ("EventTypeOut", "groupName"),
+        ("MessageAttemptOut", "msg"),
+        ("MessageOut", "deliverAt"),
+        ("MessageOut", "tags"),
+    }
+)
+
+
 K = TypeVar("K")
 V = TypeVar("V")
 
@@ -208,7 +225,11 @@ class RefSchema(Schema):
 
     def check_compatibility(self, other: "Schema", context: "Context"):
         self.unwrap(context.check_mode).check_compatibility(
-            other, context.child(f"(*{self.ref})")
+            other,
+            context.child(
+                f"(*{self.ref})",
+                schema_name=self.ref.removeprefix("#/components/schemas/"),
+            ),
         )
 
 
@@ -380,7 +401,17 @@ class ObjectSchema(Schema):
                         context.error(
                             f"property {property} is required by libs, not in OSS"
                         )
-                        continue
+                    elif context.check_mode == CheckMode.RESPONSE:
+                        # Libs accept the property as optional, but OSS never
+                        # returns it. Add it to OSS before you add it to libs.
+                        key = (context.schema_name, property)
+                        if key in KNOWN_MISSING_RESPONSE_PROPERTIES:
+                            context.root.known_missing_seen.add(key)
+                        else:
+                            context.error(
+                                f"property {property} is in the libs response, not in OSS"
+                            )
+                    continue
                 case (ours, None):
                     if ours_is_required:
                         context.error(
@@ -604,6 +635,9 @@ class OpenAPI:
 class RootContext:
     warnings: int = 0
     errors: int = 0
+    known_missing_seen: set[tuple[str | None, str]] = dataclasses.field(
+        default_factory=set
+    )
 
     def warning(self, message: str):
         logging.warning(message)
@@ -618,6 +652,8 @@ class Context:
     tags: list[str]
     root: RootContext
     check_mode: CheckMode
+    # The name of the nearest referenced component schema, if there is one.
+    schema_name: str | None = None
 
     def error(self, message: str):
         tags = "/".join(self.tags)
@@ -629,11 +665,21 @@ class Context:
         logging.warning(f"[{tags}]: {message}")
         self.root.warnings += 1
 
-    def child(self, tag: str, check_mode: CheckMode | None = None) -> Self:
+    def child(
+        self,
+        tag: str,
+        check_mode: CheckMode | None = None,
+        schema_name: str | None = None,
+    ) -> Self:
         if check_mode is None:
             check_mode = self.check_mode
+        if schema_name is None:
+            schema_name = self.schema_name
         return self.__class__(
-            tags=self.tags + [tag], root=self.root, check_mode=check_mode
+            tags=self.tags + [tag],
+            root=self.root,
+            check_mode=check_mode,
+            schema_name=schema_name,
         )
 
 
@@ -669,6 +715,14 @@ def main():
         oss_resolved = oss_op.resolve(oss)
         libs_resolved = lib_op.resolve(libs)
         oss_resolved.check_compatibility(libs_resolved, context)
+
+    for schema_name, property in sorted(
+        KNOWN_MISSING_RESPONSE_PROPERTIES - context.known_missing_seen
+    ):
+        context.child("KNOWN_MISSING_RESPONSE_PROPERTIES").error(
+            f"{schema_name}.{property} is in the list, "
+            "but OSS returns it now or libs do not have it. Remove it from the list."
+        )
 
     if context.errors > 0:
         return 1
