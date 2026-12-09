@@ -680,6 +680,29 @@ pub fn validate_no_control_characters_unrequired(
     }
 }
 
+/// Rejects every array value filter. Svix Server OSS does not support them.
+///
+/// The `*_query` fields exist only for compatibility with the Svix Cloud API.
+/// If the server ignored them, it would apply no filter, which is not what the
+/// caller asked for.
+pub fn validate_array_value_filter_unsupported(_query: &str) -> Result<(), ValidationError> {
+    Err(validation_error(
+        Some("unsupported"),
+        Some("Array value filters are not supported by Svix Server OSS."),
+    ))
+}
+
+pub fn validate_array_value_filter_unsupported_unrequired(
+    query: &patch::UnrequiredNullableField<String>,
+) -> Result<(), ValidationError> {
+    match query {
+        patch::UnrequiredNullableField::Absent | patch::UnrequiredNullableField::None => Ok(()),
+        patch::UnrequiredNullableField::Some(query) => {
+            validate_array_value_filter_unsupported(query)
+        }
+    }
+}
+
 pub fn openapi_tag<T: AsRef<str>>(
     tag: T,
 ) -> impl Fn(TransformPathItem<'_>) -> TransformPathItem<'_> {
