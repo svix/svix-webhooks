@@ -6,6 +6,7 @@ The Svix Server changelog has moved to [server/ChangeLog.md](./server/ChangeLog.
 The Svix Bridge changelog has moved to [bridge/ChangeLog.md](./bridge/ChangeLog.md).
 
 ## Unreleased
+* Libs/Java: Fix the `Svix` constructor writing the token region URL into the caller's `SvixOptions`, which made clients reusing it send requests to the first token's region
 * Libs/Ruby: Drop support for Ruby 3.2, which is EOL upstream
 * Libs/PHP: Fix `TypeError` on connection errors when the `debug` option is enabled
 * Libs/Rust: Bump MSRV to 1.89.0
