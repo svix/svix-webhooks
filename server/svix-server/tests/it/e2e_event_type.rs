@@ -222,6 +222,7 @@ async fn test_event_type_feature_flags() {
                 deprecated: false,
                 schemas: None,
                 feature_flag: Some(feature),
+                feature_flags_query: None,
             },
             StatusCode::CREATED,
         )
@@ -238,6 +239,7 @@ async fn test_event_type_feature_flags() {
                 deprecated: false,
                 schemas: None,
                 feature_flag: None,
+                feature_flags_query: None,
             },
             StatusCode::CREATED,
         )
@@ -450,4 +452,64 @@ fn assert_external_ref_rejected(body: &serde_json::Value, uri: &str) {
         msg.contains(&format!("external `$ref` is not allowed: {uri}")),
         "{msg}"
     );
+}
+
+/// Svix Server OSS does not support array value filters, so it must reject
+/// `featureFlagsQuery` instead of ignoring it.
+#[tokio::test]
+async fn test_event_type_feature_flags_query_is_rejected() {
+    let (client, _jh) = start_svix_server().await;
+
+    let _: IgnoredAny = client
+        .post(
+            "api/v1/event-type/",
+            serde_json::json!({
+                "name": "feature-flags-query",
+                "description": "test-event-description",
+                "featureFlagsQuery": "foo-feature",
+            }),
+            StatusCode::UNPROCESSABLE_ENTITY,
+        )
+        .await
+        .unwrap();
+
+    let _: EventTypeOut = client
+        .post(
+            "api/v1/event-type/",
+            event_type_in("feature-flags-query", None).unwrap(),
+            StatusCode::CREATED,
+        )
+        .await
+        .unwrap();
+
+    let _: IgnoredAny = client
+        .put(
+            "api/v1/event-type/feature-flags-query/",
+            serde_json::json!({
+                "description": "test-event-description",
+                "featureFlagsQuery": "foo-feature",
+            }),
+            StatusCode::UNPROCESSABLE_ENTITY,
+        )
+        .await
+        .unwrap();
+
+    let _: IgnoredAny = client
+        .patch(
+            "api/v1/event-type/feature-flags-query/",
+            serde_json::json!({ "featureFlagsQuery": "foo-feature" }),
+            StatusCode::UNPROCESSABLE_ENTITY,
+        )
+        .await
+        .unwrap();
+
+    // A null value sets no filter, so the server accepts it.
+    let _: IgnoredAny = client
+        .patch(
+            "api/v1/event-type/feature-flags-query/",
+            serde_json::json!({ "featureFlagsQuery": null }),
+            StatusCode::OK,
+        )
+        .await
+        .unwrap();
 }

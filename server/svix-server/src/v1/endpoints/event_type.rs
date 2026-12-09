@@ -33,7 +33,9 @@ use crate::{
             UnrequiredField, UnrequiredNullableField, patch_field_non_nullable,
             patch_field_nullable,
         },
-        validate_no_control_characters, validate_no_control_characters_unrequired,
+        validate_array_value_filter_unsupported,
+        validate_array_value_filter_unsupported_unrequired, validate_no_control_characters,
+        validate_no_control_characters_unrequired,
     },
 };
 
@@ -68,6 +70,14 @@ pub struct EventTypeIn {
     pub schemas: Option<eventtype::Schema>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub feature_flag: Option<FeatureFlag>,
+    /// Array value filter for feature flags.
+    ///
+    /// This field currently exists only for compatibility with the Svix Cloud API.
+    /// Svix Server OSS rejects requests that set it.
+    /// If you want array value filters in Svix Server OSS, please open an issue.
+    #[validate(custom(function = "validate_array_value_filter_unsupported"))]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub feature_flags_query: Option<String>,
 }
 
 // FIXME: This can and should be a derive macro
@@ -81,6 +91,7 @@ impl ModelIn for EventTypeIn {
             deleted,
             schemas,
             feature_flag,
+            feature_flags_query: _,
             deprecated,
         } = self;
 
@@ -110,6 +121,14 @@ struct EventTypeUpdate {
     schemas: Option<eventtype::Schema>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     feature_flag: Option<FeatureFlag>,
+    /// Array value filter for feature flags.
+    ///
+    /// This field currently exists only for compatibility with the Svix Cloud API.
+    /// Svix Server OSS rejects requests that set it.
+    /// If you want array value filters in Svix Server OSS, please open an issue.
+    #[validate(custom(function = "validate_array_value_filter_unsupported"))]
+    #[serde(default)]
+    feature_flags_query: Option<String>,
 }
 
 // FIXME: This can and should be a derive macro
@@ -123,6 +142,7 @@ impl ModelIn for EventTypeUpdate {
             deprecated,
             schemas,
             feature_flag,
+            feature_flags_query: _,
         } = self;
 
         model.description = Set(description);
@@ -156,6 +176,14 @@ struct EventTypePatch {
 
     #[serde(default, skip_serializing_if = "UnrequiredNullableField::is_absent")]
     feature_flag: UnrequiredNullableField<FeatureFlag>,
+    /// Array value filter for feature flags.
+    ///
+    /// This field currently exists only for compatibility with the Svix Cloud API.
+    /// Svix Server OSS rejects requests that set it.
+    /// If you want array value filters in Svix Server OSS, please open an issue.
+    #[validate(custom(function = "validate_array_value_filter_unsupported_unrequired"))]
+    #[serde(default, skip_serializing_if = "UnrequiredNullableField::is_absent")]
+    feature_flags_query: UnrequiredNullableField<String>,
 }
 
 fn validate_schemas_unrequired(
@@ -177,6 +205,7 @@ impl ModelIn for EventTypePatch {
             deprecated,
             schemas,
             feature_flag,
+            feature_flags_query: _,
         } = self;
 
         patch_field_non_nullable!(model, description);

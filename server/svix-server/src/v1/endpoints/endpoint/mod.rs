@@ -48,8 +48,9 @@ use crate::{
             UnrequiredField, UnrequiredNullableField, patch_field_non_nullable,
             patch_field_nullable,
         },
-        validate_no_control_characters, validate_no_control_characters_unrequired,
-        validation_error,
+        validate_array_value_filter_unsupported,
+        validate_array_value_filter_unsupported_unrequired, validate_no_control_characters,
+        validate_no_control_characters_unrequired, validation_error,
     },
 };
 
@@ -194,6 +195,15 @@ pub struct EndpointIn {
     #[schemars(example = "example_channel_set", length(min = 1, max = 10))]
     pub channels: Option<EventChannelSet>,
 
+    /// Array value filter for message channels this endpoint listens to.
+    ///
+    /// This field currently exists only for compatibility with the Svix Cloud API.
+    /// Svix Server OSS rejects requests that set it.
+    /// If you want array value filters in Svix Server OSS, please open an issue.
+    #[validate(custom(function = "validate_array_value_filter_unsupported"))]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub channels_query: Option<String>,
+
     #[validate(nested)]
     #[serde(default)]
     #[serde(rename = "secret")]
@@ -233,6 +243,7 @@ impl ModelIn for EndpointIn {
             disabled,
             event_types: event_types_ids,
             channels,
+            channels_query: _,
             key: _,
             metadata: _,
         } = self;
@@ -303,6 +314,15 @@ struct EndpointUpdate {
     #[schemars(example = "example_channel_set", length(min = 1, max = 10))]
     pub channels: Option<EventChannelSet>,
 
+    /// Array value filter for message channels this endpoint listens to.
+    ///
+    /// This field currently exists only for compatibility with the Svix Cloud API.
+    /// Svix Server OSS rejects requests that set it.
+    /// If you want array value filters in Svix Server OSS, please open an issue.
+    #[validate(custom(function = "validate_array_value_filter_unsupported"))]
+    #[serde(default)]
+    pub channels_query: Option<String>,
+
     #[serde(default)]
     pub metadata: Metadata,
 }
@@ -321,6 +341,7 @@ impl ModelIn for EndpointUpdate {
             disabled,
             event_types: event_types_ids,
             channels,
+            channels_query: _,
             metadata: _,
         } = self;
 
@@ -347,6 +368,7 @@ impl EndpointUpdate {
             disabled,
             event_types: event_types_ids,
             channels,
+            channels_query,
             metadata,
         } = self;
 
@@ -360,6 +382,7 @@ impl EndpointUpdate {
             disabled,
             event_types: event_types_ids,
             channels,
+            channels_query,
             metadata,
 
             key: None,
@@ -416,6 +439,15 @@ pub struct EndpointPatch {
     #[serde(default, skip_serializing_if = "UnrequiredNullableField::is_absent")]
     pub channels: UnrequiredNullableField<EventChannelSet>,
 
+    /// Array value filter for message channels this endpoint listens to.
+    ///
+    /// This field currently exists only for compatibility with the Svix Cloud API.
+    /// Svix Server OSS rejects requests that set it.
+    /// If you want array value filters in Svix Server OSS, please open an issue.
+    #[validate(custom(function = "validate_array_value_filter_unsupported_unrequired"))]
+    #[serde(default, skip_serializing_if = "UnrequiredNullableField::is_absent")]
+    pub channels_query: UnrequiredNullableField<String>,
+
     #[serde(default)]
     #[serde(skip_serializing_if = "UnrequiredField::is_absent")]
     pub metadata: UnrequiredField<Metadata>,
@@ -435,6 +467,7 @@ impl ModelIn for EndpointPatch {
             disabled,
             event_types: event_types_ids,
             channels,
+            channels_query: _,
             metadata: _,
         } = self;
 
