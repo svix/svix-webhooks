@@ -204,6 +204,12 @@ pub struct EventTypeOut {
     pub created_at: DateTime<Utc>,
     pub updated_at: DateTime<Utc>,
     pub feature_flag: Option<FeatureFlag>,
+    /// Array value filter for feature flags.
+    ///
+    /// This field currently exists only for compatibility with the Svix Cloud API.
+    /// If you want array value filters in Svix Server OSS, please open an issue.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub feature_flags_query: Option<String>,
 }
 
 impl EventTypeOut {
@@ -225,6 +231,7 @@ impl From<eventtype::Model> for EventTypeOut {
             deprecated: model.deprecated,
             schemas: model.schemas,
             feature_flag: model.feature_flag,
+            feature_flags_query: None,
 
             created_at: model.created_at.into(),
             updated_at: model.updated_at.into(),

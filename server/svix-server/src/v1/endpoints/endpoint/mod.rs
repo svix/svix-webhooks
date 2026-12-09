@@ -524,6 +524,12 @@ pub struct EndpointOutCommon {
     /// List of message channels this endpoint listens to (omit for all)
     #[schemars(example = "example_channel_set", length(min = 1, max = 10))]
     pub channels: Option<EventChannelSet>,
+    /// Array value filter for message channels this endpoint listens to.
+    ///
+    /// This field currently exists only for compatibility with the Svix Cloud API.
+    /// If you want array value filters in Svix Server OSS, please open an issue.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub channels_query: Option<String>,
     pub created_at: DateTime<Utc>,
     pub updated_at: DateTime<Utc>,
     /// When the endpoint expires, if ever.
@@ -547,6 +553,7 @@ impl From<endpoint::Model> for EndpointOutCommon {
             event_types: model.event_types_ids.clone(),
             filter_types: model.event_types_ids,
             channels: model.channels,
+            channels_query: None,
             created_at: model.created_at.into(),
             updated_at: model.updated_at.into(),
             expiry: None,

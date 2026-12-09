@@ -5903,6 +5903,11 @@
                             "group_2"
                         ]
                     },
+                    "channelsQuery": {
+                        "description": "Array value filter for message channels this endpoint listens to.\n\nThis field currently exists only for compatibility with the Svix Cloud API. If you want array value filters in Svix Server OSS, please open an issue.",
+                        "type": "string",
+                        "nullable": true
+                    },
                     "createdAt": {
                         "type": "string",
                         "format": "date-time"
@@ -6501,6 +6506,11 @@
                         "pattern": "^[a-zA-Z0-9\\-_.]+$",
                         "example": "cool-new-feature",
                         "nullable": true
+                    },
+                    "featureFlagsQuery": {
+                        "description": "Array value filter for feature flags.\n\nThis field currently exists only for compatibility with the Svix Cloud API. If you want array value filters in Svix Server OSS, please open an issue.",
+                        "type": "string",
+                        "nullable": true
                     }
                 }
             },
@@ -6992,6 +7002,11 @@
                             "project_123",
                             "group_2"
                         ]
+                    },
+                    "channelsQuery": {
+                        "description": "Array value filter for message channels this endpoint listens to.\n\nThis field currently exists only for compatibility with the Svix Cloud API. If you want array value filters in Svix Server OSS, please open an issue.",
+                        "type": "string",
+                        "nullable": true
                     },
                     "createdAt": {
                         "type": "string",
