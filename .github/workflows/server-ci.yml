@@ -91,6 +91,14 @@ jobs:
       - name: Check for uncommitted OpenAPI changes
         run: ./generate-openapi.sh --check
 
+      - name: Check OpenAPI compatibility with the SDKs
+        env:
+          SVIX_OPENAPI_INCLUDE_OSS_STUBS: "1"
+        run: |
+          cargo run -p generate-openapi > "$RUNNER_TEMP/openapi-with-stubs.json"
+          python3 ../tools/validate_openapi_compatibility.py \
+            "$RUNNER_TEMP/openapi-with-stubs.json" ../codegen/lib-openapi.json
+
       - name: Start dependencies
         run: docker compose -f "testing-docker-compose.yml" up -d
 

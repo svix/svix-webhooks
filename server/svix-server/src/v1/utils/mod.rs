@@ -660,6 +660,55 @@ pub async fn api_not_implemented() -> Result<()> {
     Err(HttpError::not_implemented(None, None).into())
 }
 
+/// Setting this env var makes the routes served by [`api_not_available_in_oss`]
+/// show up in the generated OpenAPI spec, tagged with [`OSS_STUB_EXTENSION`].
+/// CI uses that to check every SDK route is served.
+pub const OPENAPI_INCLUDE_OSS_STUBS_ENV: &str = "SVIX_OPENAPI_INCLUDE_OSS_STUBS";
+
+/// OpenAPI extension marking operations served by [`api_not_available_in_oss`].
+pub const OSS_STUB_EXTENSION: &str = "x-oss-stub";
+
+/// Handler for routes that exist in the Svix API (and are exposed by the
+/// SDKs) but are not available in Svix Server OSS.
+///
+/// Routes using it should be registered with [`api_not_available_in_oss_docs`]
+/// as their path transform.
+pub async fn api_not_available_in_oss() -> Result<()> {
+    Err(HttpError::not_implemented(
+        None,
+        Some(
+            "This endpoint is currently only available in Svix Cloud and Svix Enterprise. \
+             It may be added to Svix Server OSS in the future."
+                .to_owned(),
+        ),
+    )
+    .into())
+}
+
+/// Hides a route served by [`api_not_available_in_oss`] from the OpenAPI spec,
+/// unless [`OPENAPI_INCLUDE_OSS_STUBS_ENV`] is set, in which case its
+/// operations are tagged with [`OSS_STUB_EXTENSION`].
+pub fn api_not_available_in_oss_docs(mut op: TransformPathItem<'_>) -> TransformPathItem<'_> {
+    if std::env::var_os(OPENAPI_INCLUDE_OSS_STUBS_ENV).is_none() {
+        return op.hidden(true);
+    }
+
+    let path = op.inner_mut();
+    let operations = [
+        &mut path.get,
+        &mut path.put,
+        &mut path.post,
+        &mut path.delete,
+        &mut path.patch,
+    ];
+    for operation in operations.into_iter().flatten() {
+        operation
+            .extensions
+            .insert(OSS_STUB_EXTENSION.to_owned(), true.into());
+    }
+    op
+}
+
 pub fn validate_no_control_characters(str: &str) -> Result<(), ValidationError> {
     let re = Regex::new(r"[\x00-\x08]").unwrap();
     if re.is_match(str) {

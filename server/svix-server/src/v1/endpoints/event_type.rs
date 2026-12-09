@@ -3,7 +3,7 @@
 
 use aide::axum::{
     ApiRouter,
-    routing::{get_with, post_with},
+    routing::{get_with, post, post_with},
 };
 use axum::{
     Json,
@@ -28,7 +28,8 @@ use crate::{
     v1::utils::{
         EventTypeNamePath, IteratorDirection, JsonStatus, JsonStatusUpsert, ListResponse, ModelIn,
         ModelOut, Ordering, Pagination, PaginationLimit, ReversibleIterator, ValidatedJson,
-        ValidatedQuery, apply_pagination, openapi_tag,
+        ValidatedQuery, api_not_available_in_oss, api_not_available_in_oss_docs, apply_pagination,
+        openapi_tag,
         patch::{
             UnrequiredField, UnrequiredNullableField, patch_field_non_nullable,
             patch_field_nullable,
@@ -635,6 +636,11 @@ pub fn router() -> ApiRouter<AppState> {
                 .patch_with(patch_event_type, patch_event_type_operation)
                 .delete_with(delete_event_type, delete_event_type_operation),
             &tag,
+        )
+        .api_route_with(
+            "/event-type/import/openapi",
+            post(api_not_available_in_oss),
+            api_not_available_in_oss_docs,
         )
 }
 
