@@ -677,8 +677,7 @@ pub async fn api_not_available_in_oss() -> Result<()> {
     Err(HttpError::not_implemented(
         None,
         Some(
-            "This endpoint is currently only available in Svix Cloud and Svix Enterprise. \
-             It may be added to Svix Server OSS in the future."
+            "This endpoint is currently only available in Svix Cloud and Svix Enterprise."
                 .to_owned(),
         ),
     )
