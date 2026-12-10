@@ -5,7 +5,7 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use aide::axum::{
     ApiRouter,
-    routing::{delete_with, get_with, post_with},
+    routing::{delete_with, get, get_with, post, post_with},
 };
 use axum::{
     Json,
@@ -41,8 +41,8 @@ use crate::{
         utils::{
             ApplicationMsgPath, ApplicationPath, EventTypesQueryParams, JsonStatus, ListResponse,
             ModelIn, ModelOut, PaginationDescending, PaginationLimit, ReversibleIterator,
-            ValidatedJson, ValidatedQuery, filter_and_paginate_time_limited, openapi_tag,
-            validation_error, validation_errors,
+            ValidatedJson, ValidatedQuery, api_not_available_in_oss, api_not_available_in_oss_docs,
+            filter_and_paginate_time_limited, openapi_tag, validation_error, validation_errors,
         },
     },
 };
@@ -685,6 +685,46 @@ pub fn router() -> ApiRouter<AppState> {
                 bulk_expunge_message_content_operation,
             ),
             tag,
+        )
+        .api_route_with(
+            "/app/{app_id}/msg/batch",
+            post(api_not_available_in_oss),
+            api_not_available_in_oss_docs,
+        )
+        .api_route_with(
+            "/app/{app_id}/msg/precheck/active",
+            post(api_not_available_in_oss),
+            api_not_available_in_oss_docs,
+        )
+        .api_route_with(
+            "/app/{app_id}/msg/expunge-all-contents",
+            post(api_not_available_in_oss),
+            api_not_available_in_oss_docs,
+        )
+        .api_route_with(
+            "/app/{app_id}/poller/{sink_id}",
+            get(api_not_available_in_oss),
+            api_not_available_in_oss_docs,
+        )
+        .api_route_with(
+            "/app/{app_id}/poller/{sink_id}/consumer/{consumer_id}",
+            get(api_not_available_in_oss),
+            api_not_available_in_oss_docs,
+        )
+        .api_route_with(
+            "/app/{app_id}/poller/{sink_id}/consumer/{consumer_id}/seek",
+            post(api_not_available_in_oss),
+            api_not_available_in_oss_docs,
+        )
+        .api_route_with(
+            "/app/{app_id}/polling-endpoint/{sink_id}/consumer/{consumer_id}",
+            get(api_not_available_in_oss),
+            api_not_available_in_oss_docs,
+        )
+        .api_route_with(
+            "/app/{app_id}/polling-endpoint/{sink_id}/consumer/{consumer_id}/commit",
+            post(api_not_available_in_oss),
+            api_not_available_in_oss_docs,
         )
 }
 

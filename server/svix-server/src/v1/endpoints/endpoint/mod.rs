@@ -9,7 +9,7 @@ use std::collections::{HashMap, HashSet};
 
 use aide::axum::{
     ApiRouter,
-    routing::{get_with, post_with},
+    routing::{get, get_with, post, post_with},
 };
 use axum::{
     Json,
@@ -43,7 +43,8 @@ use crate::{
     },
     error::{self, HttpError},
     v1::utils::{
-        ApplicationEndpointPath, ModelIn, ValidatedJson, openapi_tag,
+        ApplicationEndpointPath, ModelIn, ValidatedJson, api_not_available_in_oss,
+        api_not_available_in_oss_docs, openapi_tag,
         patch::{
             UnrequiredField, UnrequiredNullableField, patch_field_non_nullable,
             patch_field_nullable,
@@ -1004,6 +1005,50 @@ pub fn router() -> ApiRouter<AppState> {
                 headers::update_endpoint_headers_operation,
             ),
             tag,
+        )
+        .api_route_with(
+            "/app/{app_id}/endpoint/{endpoint_id}/transformation",
+            get(api_not_available_in_oss).patch(api_not_available_in_oss),
+            api_not_available_in_oss_docs,
+        )
+        .api_route_with(
+            "/app/{app_id}/endpoint/{endpoint_id}/replay-missing",
+            post(api_not_available_in_oss),
+            api_not_available_in_oss_docs,
+        )
+        .api_route_with(
+            "/app/{app_id}/endpoint/{endpoint_id}/bulk-replay",
+            post(api_not_available_in_oss),
+            api_not_available_in_oss_docs,
+        )
+        .api_route_with(
+            "/app/{app_id}/endpoint/{endpoint_id}/oauth",
+            get(api_not_available_in_oss)
+                .put(api_not_available_in_oss)
+                .delete(api_not_available_in_oss),
+            api_not_available_in_oss_docs,
+        )
+        .api_route_with(
+            "/app/{app_id}/endpoint/{endpoint_id}/mtls",
+            get(api_not_available_in_oss)
+                .put(api_not_available_in_oss)
+                .delete(api_not_available_in_oss),
+            api_not_available_in_oss_docs,
+        )
+        .api_route_with(
+            "/app/{app_id}/endpoint/{endpoint_id}/attempt-stats",
+            get(api_not_available_in_oss),
+            api_not_available_in_oss_docs,
+        )
+        .api_route_with(
+            "/app/{app_id}/mcp-events/subscribe",
+            post(api_not_available_in_oss),
+            api_not_available_in_oss_docs,
+        )
+        .api_route_with(
+            "/app/{app_id}/mcp-events/unsubscribe",
+            post(api_not_available_in_oss),
+            api_not_available_in_oss_docs,
         )
 }
 
