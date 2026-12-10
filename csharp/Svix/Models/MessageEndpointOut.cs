@@ -39,6 +39,9 @@ namespace Svix.Models
         [JsonProperty("channels")]
         public List<string>? Channels { get; set; } = null;
 
+        [JsonProperty("channelsQuery")]
+        public string? ChannelsQuery { get; set; } = null;
+
         [JsonProperty("createdAt", Required = Required.Always)]
         public required DateTime CreatedAt { get; set; }
 
@@ -64,6 +67,7 @@ namespace Svix.Models
             sb.Append("  Disabled: ").Append(Disabled).Append('\n');
             sb.Append("  EventTypes: ").Append(EventTypes).Append('\n');
             sb.Append("  Channels: ").Append(Channels).Append('\n');
+            sb.Append("  ChannelsQuery: ").Append(ChannelsQuery).Append('\n');
             sb.Append("  CreatedAt: ").Append(CreatedAt).Append('\n');
             sb.Append("  UpdatedAt: ").Append(UpdatedAt).Append('\n');
             sb.Append("  Expiry: ").Append(Expiry).Append('\n');

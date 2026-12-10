@@ -12,6 +12,10 @@ import {
   type McpEventsUnsubscribeIn,
   McpEventsUnsubscribeInSerializer,
 } from "../models/mcpEventsUnsubscribeIn";
+import {
+  type McpEventsUnsubscribeOut,
+  McpEventsUnsubscribeOutSerializer,
+} from "../models/mcpEventsUnsubscribeOut";
 import { HttpMethod, SvixRequest, type SvixRequestContext } from "../request";
 
 export interface EndpointMcpEventsSubscribeOptions {
@@ -52,12 +56,16 @@ export class EndpointMcpEvents {
    * Forward an MCP server's `events/unsubscribe` requests here. The
    * subscription's endpoint is deleted. Unsubscribing from a subscription that
    * doesn't exist succeeds, so this can be repeated.
+   *
+   * To end a subscription on the server's side, e.g. when a user removes it,
+   * set `terminate` to also tell the subscriber that it ended. The response's
+   * `terminatedDelivered` says whether the subscriber acknowledged it.
    */
   public async unsubscribe(
     appId: string,
     mcpEventsUnsubscribeIn: McpEventsUnsubscribeIn,
     options?: EndpointMcpEventsUnsubscribeOptions
-  ): Promise<void> {
+  ): Promise<McpEventsUnsubscribeOut> {
     const request = new SvixRequest(
       HttpMethod.POST,
       "/api/v1/app/{app_id}/mcp-events/unsubscribe"
@@ -69,6 +77,9 @@ export class EndpointMcpEvents {
       McpEventsUnsubscribeInSerializer._toJsonObject(mcpEventsUnsubscribeIn)
     );
 
-    return await request.sendNoResponseBody(this.requestCtx);
+    return await request.send(
+      this.requestCtx,
+      McpEventsUnsubscribeOutSerializer._fromJsonObject
+    );
   }
 }

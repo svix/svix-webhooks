@@ -104,6 +104,7 @@ pub async fn exec(
             archived: None,
             deprecated: None,
             feature_flags: None,
+            feature_flags_query: None,
             group_name: None,
             description_translations: None,
         };

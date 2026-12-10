@@ -158,11 +158,13 @@ func (ingestSource IngestSource) Delete(
 //
 // This will rotate the ingest source's token, which is used to
 // construct the unique `ingestUrl` for the source. Previous tokens
-// will remain valid for 48 hours after rotation. The token can be
-// rotated a maximum of three times within the 48-hour period.
+// will remain valid for the specified grace period (default 24 hours).
+// At most ten previous tokens can be valid at once, so a rotation with
+// a non-zero grace period is refused while ten are still unexpired.
 func (ingestSource IngestSource) RotateToken(
 	ctx context.Context,
 	sourceId string,
+	rotateTokenIn models.RotateTokenIn,
 	o *IngestSourceRotateTokenOptions,
 ) (*models.RotateTokenOut, error) {
 	var err error
@@ -178,7 +180,7 @@ func (ingestSource IngestSource) RotateToken(
 	if err != nil {
 		return nil, err
 	}
-	return internal.ExecuteRequest[any, models.RotateTokenOut](
+	return internal.ExecuteRequest[models.RotateTokenIn, models.RotateTokenOut](
 		ctx,
 		ingestSource.client,
 		"POST",
@@ -186,6 +188,6 @@ func (ingestSource IngestSource) RotateToken(
 		pathMap,
 		nil,
 		headerMap,
-		nil,
+		&rotateTokenIn,
 	)
 }

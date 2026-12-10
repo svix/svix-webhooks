@@ -11,8 +11,17 @@ module Svix
     # in OpenAI's MCP Events docs.
     attr_accessor :arguments
     attr_accessor :delivery
+    # Tells the subscriber that its subscription ended, for subscriptions
+    # that end on the server's side, e.g. because a user removed it or its
+    # access was revoked. Omit it when forwarding an `events/unsubscribe`
+    # request, since the subscriber ended the subscription itself.
+    #
+    # The subscription is deleted, then a signed `{"type": "terminated",
+    # "error": ...}` envelope with this error is sent to its callback URL.
+    # See [Subscription termination](https://github.com/modelcontextprotocol/modelcontextprotocol/blob/main/seps/3415-events-extension.md#subscription-termination)
+    attr_accessor :terminate
 
-    ALL_FIELD ||= ["name", "arguments", "delivery"].freeze
+    ALL_FIELD ||= ["name", "arguments", "delivery", "terminate"].freeze
     private_constant :ALL_FIELD
 
     def initialize(attributes = {})
@@ -39,6 +48,7 @@ module Svix
       attrs["name"] = attributes["name"]
       attrs["arguments"] = attributes["arguments"]
       attrs["delivery"] = Svix::McpEventsUnsubscribeDeliveryIn.deserialize(attributes["delivery"])
+      attrs["terminate"] = Svix::McpEventsErrorIn.deserialize(attributes["terminate"]) if attributes["terminate"]
       new(attrs)
     end
 
@@ -47,6 +57,7 @@ module Svix
       out["name"] = Svix::serialize_primitive(@name) unless @name.nil?
       out["arguments"] = Svix::serialize_primitive(@arguments) unless @arguments.nil?
       out["delivery"] = Svix::serialize_schema_ref(@delivery) unless @delivery.nil?
+      out["terminate"] = Svix::serialize_schema_ref(@terminate) unless @terminate.nil?
       out
     end
 

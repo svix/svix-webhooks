@@ -13,8 +13,20 @@ export interface EndpointIn {
   uid?: string | null;
   disabled?: boolean;
   eventTypes?: string[] | null;
-  /** List of message channels this endpoint listens to (omit for all). */
+  /**
+   * List of message channels this endpoint listens to (omit for all).
+   *
+   * Mutually exclusive with `channels_query`.
+   */
   channels?: string[] | null;
+  /**
+   * Array value filter for message channels this endpoint listens to.
+   *
+   * Mutually exclusive with `channels`. See [docs] for the filter syntax.
+   *
+   * [docs]: https://docs.svix.com/array-value-filters
+   */
+  channelsQuery?: string | null;
   /**
    * The endpoint's verification secret.
    *
@@ -36,6 +48,7 @@ export const EndpointInSerializer = {
       disabled: object["disabled"],
       eventTypes: object["eventTypes"],
       channels: object["channels"],
+      channelsQuery: object["channelsQuery"],
       secret: object["secret"],
       metadata: object["metadata"],
       headers: object["headers"],
@@ -51,6 +64,7 @@ export const EndpointInSerializer = {
       disabled: self.disabled,
       eventTypes: self.eventTypes,
       channels: self.channels,
+      channelsQuery: self.channelsQuery,
       secret: self.secret,
       metadata: self.metadata,
       headers: self.headers,

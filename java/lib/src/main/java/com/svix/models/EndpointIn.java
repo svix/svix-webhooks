@@ -29,6 +29,7 @@ public class EndpointIn {
     @JsonProperty private Boolean disabled;
     @JsonProperty private Set<String> eventTypes;
     @JsonProperty private Set<String> channels;
+    @JsonProperty private String channelsQuery;
     @JsonProperty private String secret;
     @JsonProperty private Map<String, String> metadata;
     @JsonProperty private Map<String, String> headers;
@@ -177,6 +178,8 @@ public class EndpointIn {
     /**
      * List of message channels this endpoint listens to (omit for all).
      *
+     * <p>Mutually exclusive with `channels_query`.
+     *
      * @return channels
      */
     @javax.annotation.Nullable
@@ -186,6 +189,29 @@ public class EndpointIn {
 
     public void setChannels(Set<String> channels) {
         this.channels = channels;
+    }
+
+    public EndpointIn channelsQuery(String channelsQuery) {
+        this.channelsQuery = channelsQuery;
+        return this;
+    }
+
+    /**
+     * Array value filter for message channels this endpoint listens to.
+     *
+     * <p>Mutually exclusive with `channels`. See [docs] for the filter syntax.
+     *
+     * <p>[docs]: https://docs.svix.com/array-value-filters
+     *
+     * @return channelsQuery
+     */
+    @javax.annotation.Nullable
+    public String getChannelsQuery() {
+        return channelsQuery;
+    }
+
+    public void setChannelsQuery(String channelsQuery) {
+        this.channelsQuery = channelsQuery;
     }
 
     public EndpointIn secret(String secret) {

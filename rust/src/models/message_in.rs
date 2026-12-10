@@ -40,7 +40,7 @@ pub struct MessageIn {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub tags: Option<std::collections::BTreeSet<String>>,
 
-    /// Extra parameters to pass to Transformations (for future use)
+    /// Extra parameters to pass to Transformations
     #[serde(rename = "transformationsParams")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub transformations_params: Option<serde_json::Value>,

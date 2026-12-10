@@ -30,7 +30,7 @@ data class BatchMessageIn(
     /** List of free-form tags that can be filtered by when listing messages */
     val tags: Set<String>? = null,
     @Serializable(with = StringAnyMapSerializer::class)
-    /** Extra parameters to pass to Transformations (for future use) */
+    /** Extra parameters to pass to Transformations */
     val transformationsParams: Map<String, Any>? = null,
     /**
      * The date and time at which the message will be delivered.
