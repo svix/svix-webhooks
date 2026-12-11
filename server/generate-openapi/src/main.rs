@@ -5,9 +5,12 @@ use serde::Serialize as _;
 fn main() -> anyhow::Result<()> {
     let mut openapi = svix_server::openapi::initialize_openapi();
 
-    let router = svix_server::v1::docs_router();
     _ = aide::axum::ApiRouter::new()
-        .nest("/api/v1", router)
+        .nest("/api/v1", svix_server::v1::docs_router())
+        .nest(
+            "/ingest/api/v1",
+            svix_server::v1::endpoints::ingest::router(),
+        )
         .finish_api_with(&mut openapi, svix_server::openapi::add_security_scheme);
 
     // The file checked into git primarily exists to catch accidental changes

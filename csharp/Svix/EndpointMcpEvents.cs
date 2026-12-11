@@ -113,8 +113,12 @@ namespace Svix
         /// Forward an MCP server's `events/unsubscribe` requests here. The
         /// subscription's endpoint is deleted. Unsubscribing from a subscription that
         /// doesn't exist succeeds, so this can be repeated.
+        ///
+        /// To end a subscription on the server's side, e.g. when a user removes it,
+        /// set `terminate` to also tell the subscriber that it ended. The response's
+        /// `terminatedDelivered` says whether the subscriber acknowledged it.
         /// </summary>
-        public async Task<bool> UnsubscribeAsync(
+        public async Task<McpEventsUnsubscribeOut> UnsubscribeAsync(
             string appId,
             McpEventsUnsubscribeIn mcpEventsUnsubscribeIn,
             EndpointMcpEventsUnsubscribeOptions? options = null,
@@ -130,15 +134,16 @@ namespace Svix
                 ?? throw new ArgumentNullException(nameof(mcpEventsUnsubscribeIn));
             try
             {
-                var response = await _client.SvixHttpClient.SendRequestAsync<bool>(
-                    method: HttpMethod.Post,
-                    path: "/api/v1/app/{app_id}/mcp-events/unsubscribe",
-                    pathParams: new Dictionary<string, string> { { "app_id", appId } },
-                    queryParams: options.QueryParams(),
-                    headerParams: options.HeaderParams(),
-                    content: mcpEventsUnsubscribeIn,
-                    cancellationToken: cancellationToken
-                );
+                var response =
+                    await _client.SvixHttpClient.SendRequestAsync<McpEventsUnsubscribeOut>(
+                        method: HttpMethod.Post,
+                        path: "/api/v1/app/{app_id}/mcp-events/unsubscribe",
+                        pathParams: new Dictionary<string, string> { { "app_id", appId } },
+                        queryParams: options.QueryParams(),
+                        headerParams: options.HeaderParams(),
+                        content: mcpEventsUnsubscribeIn,
+                        cancellationToken: cancellationToken
+                    );
                 return response.Data;
             }
             catch (ApiException e)
@@ -155,8 +160,12 @@ namespace Svix
         /// Forward an MCP server's `events/unsubscribe` requests here. The
         /// subscription's endpoint is deleted. Unsubscribing from a subscription that
         /// doesn't exist succeeds, so this can be repeated.
+        ///
+        /// To end a subscription on the server's side, e.g. when a user removes it,
+        /// set `terminate` to also tell the subscriber that it ended. The response's
+        /// `terminatedDelivered` says whether the subscriber acknowledged it.
         /// </summary>
-        public bool Unsubscribe(
+        public McpEventsUnsubscribeOut Unsubscribe(
             string appId,
             McpEventsUnsubscribeIn mcpEventsUnsubscribeIn,
             EndpointMcpEventsUnsubscribeOptions? options = null
@@ -171,7 +180,7 @@ namespace Svix
                 ?? throw new ArgumentNullException(nameof(mcpEventsUnsubscribeIn));
             try
             {
-                var response = _client.SvixHttpClient.SendRequest<bool>(
+                var response = _client.SvixHttpClient.SendRequest<McpEventsUnsubscribeOut>(
                     method: HttpMethod.Post,
                     path: "/api/v1/app/{app_id}/mcp-events/unsubscribe",
                     pathParams: new Dictionary<string, string> { { "app_id", appId } },

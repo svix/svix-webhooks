@@ -14,4 +14,5 @@ data class EventTypeFromOpenApi(
     /** The event type group's name */
     val groupName: String? = null,
     val featureFlags: Set<String>? = null,
+    val featureFlagsQuery: String? = null,
 )

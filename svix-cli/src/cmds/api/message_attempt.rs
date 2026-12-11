@@ -22,11 +22,19 @@ pub struct MessageAttemptListByEndpointOptions {
     #[arg(long)]
     pub status_code_class: Option<StatusCodeClass>,
 
-    /// Filter response based on the channel
+    /// Filter response based on the channel.
+    ///
+    /// Can be a plain value or an [array value filter][docs].
+    ///
+    /// [docs]: https://docs.svix.com/array-value-filters
     #[arg(long)]
     pub channel: Option<String>,
 
-    /// Filter response based on the tag
+    /// Filter response based on the tag.
+    ///
+    /// Can be a plain value or an [array value filter][docs].
+    ///
+    /// [docs]: https://docs.svix.com/array-value-filters
     #[arg(long)]
     pub tag: Option<String>,
     /// Only include items created before a certain date
@@ -110,11 +118,19 @@ pub struct MessageAttemptListByMsgOptions {
     #[arg(long)]
     pub status_code_class: Option<StatusCodeClass>,
 
-    /// Filter response based on the channel
+    /// Filter response based on the channel.
+    ///
+    /// Can be a plain value or an [array value filter][docs].
+    ///
+    /// [docs]: https://docs.svix.com/array-value-filters
     #[arg(long)]
     pub channel: Option<String>,
 
-    /// Filter response based on the tag
+    /// Filter response based on the tag.
+    ///
+    /// Can be a plain value or an [array value filter][docs].
+    ///
+    /// [docs]: https://docs.svix.com/array-value-filters
     #[arg(long)]
     pub tag: Option<String>,
 
@@ -188,11 +204,19 @@ pub struct MessageAttemptListAttemptedMessagesOptions {
     #[arg(long)]
     pub iterator: Option<String>,
 
-    /// Filter response based on the channel
+    /// Filter response based on the channel.
+    ///
+    /// Can be a plain value or an [array value filter][docs].
+    ///
+    /// [docs]: https://docs.svix.com/array-value-filters
     #[arg(long)]
     pub channel: Option<String>,
 
-    /// Filter response based on the message tags
+    /// Filter response based on the message tags.
+    ///
+    /// Can be a plain value or an [array value filter][docs].
+    ///
+    /// [docs]: https://docs.svix.com/array-value-filters
     #[arg(long)]
     pub tag: Option<String>,
 
@@ -491,6 +515,7 @@ pub enum MessageAttemptCommands {
     \"disabled\": false,
     \"eventTypes\": [\"user.signup\",\"user.deleted\"],
     \"channels\": [\"project_123\",\"group_2\"],
+    \"channelsQuery\": \"project_1337\",
     \"createdAt\": \"2030-01-01T00:00:00Z\",
     \"updatedAt\": \"2030-01-01T00:00:00Z\",
     \"expiry\": \"2030-01-01T00:00:00Z\"

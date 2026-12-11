@@ -61,12 +61,16 @@ func (endpointMcpEvents EndpointMcpEvents) Subscribe(
 // Forward an MCP server's `events/unsubscribe` requests here. The
 // subscription's endpoint is deleted. Unsubscribing from a subscription that
 // doesn't exist succeeds, so this can be repeated.
+//
+// To end a subscription on the server's side, e.g. when a user removes it,
+// set `terminate` to also tell the subscriber that it ended. The response's
+// `terminatedDelivered` says whether the subscriber acknowledged it.
 func (endpointMcpEvents EndpointMcpEvents) Unsubscribe(
 	ctx context.Context,
 	appId string,
 	mcpEventsUnsubscribeIn models.McpEventsUnsubscribeIn,
 	o *EndpointMcpEventsUnsubscribeOptions,
-) error {
+) (*models.McpEventsUnsubscribeOut, error) {
 	var err error
 	pathMap := map[string]string{
 		"app_id": appId,
@@ -78,9 +82,9 @@ func (endpointMcpEvents EndpointMcpEvents) Unsubscribe(
 	}
 	internal.SerializeParamToMap("idempotency-key", o.IdempotencyKey, headerMap, &err)
 	if err != nil {
-		return err
+		return nil, err
 	}
-	_, err = internal.ExecuteRequest[models.McpEventsUnsubscribeIn, any](
+	return internal.ExecuteRequest[models.McpEventsUnsubscribeIn, models.McpEventsUnsubscribeOut](
 		ctx,
 		endpointMcpEvents.client,
 		"POST",
@@ -90,5 +94,4 @@ func (endpointMcpEvents EndpointMcpEvents) Unsubscribe(
 		headerMap,
 		&mcpEventsUnsubscribeIn,
 	)
-	return err
 }

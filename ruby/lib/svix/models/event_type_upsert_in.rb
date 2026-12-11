@@ -12,6 +12,12 @@ module Svix
     # The schema for the event type for a specific version as a JSON schema.
     attr_accessor :schemas
     attr_accessor :feature_flags
+    # Array value filter for feature flags.
+    #
+    # Mutually exclusive with `feature_flags`. See [docs] for the filter syntax.
+    #
+    # [docs]: https://docs.svix.com/array-value-filters
+    attr_accessor :feature_flags_query
     # The event type group's name
     attr_accessor :group_name
 
@@ -22,6 +28,7 @@ module Svix
       "deprecated",
       "schemas",
       "feature_flags",
+      "feature_flags_query",
       "group_name"
     ].freeze
     private_constant :ALL_FIELD
@@ -50,6 +57,7 @@ module Svix
       attrs["deprecated"] = attributes["deprecated"]
       attrs["schemas"] = attributes["schemas"]
       attrs["feature_flags"] = attributes["featureFlags"]
+      attrs["feature_flags_query"] = attributes["featureFlagsQuery"]
       attrs["group_name"] = attributes["groupName"]
       new(attrs)
     end
@@ -65,6 +73,7 @@ module Svix
       out["deprecated"] = Svix::serialize_primitive(@deprecated) unless @deprecated.nil?
       out["schemas"] = Svix::serialize_primitive(@schemas) unless @schemas.nil?
       out["featureFlags"] = Svix::serialize_primitive(@feature_flags) unless @feature_flags.nil?
+      out["featureFlagsQuery"] = Svix::serialize_primitive(@feature_flags_query) unless @feature_flags_query.nil?
       out["groupName"] = Svix::serialize_primitive(@group_name) unless @group_name.nil?
       out
     end

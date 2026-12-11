@@ -349,6 +349,7 @@ test("mockttp tests", async (t) => {
         schemas: {},
         deprecated: true,
         featureFlags: ["cool-new-feature"],
+        featureFlagsQuery: undefined,
         groupName: "user",
       },
     ]);

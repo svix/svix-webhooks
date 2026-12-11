@@ -5,6 +5,7 @@ use serde::{Deserialize, Serialize};
 
 use super::{
     azure_blob_storage_config_patch::AzureBlobStorageConfigPatch,
+    azure_service_bus_config_patch::AzureServiceBusConfigPatch,
     big_query_config_patch::BigQueryConfigPatch, clickhouse_config_patch::ClickhouseConfigPatch,
     elastic_search_config_patch::ElasticSearchConfigPatch,
     event_bridge_config_patch::EventBridgeConfigPatch,
@@ -90,4 +91,6 @@ pub enum StreamSinkPatchConfig {
     PostHog(PostHogConfigPatch),
     #[serde(rename = "segment")]
     Segment(SegmentSinkConfigPatch),
+    #[serde(rename = "azureServiceBus")]
+    AzureServiceBus(AzureServiceBusConfigPatch),
 }

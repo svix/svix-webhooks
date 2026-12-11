@@ -559,6 +559,38 @@ class MockTest extends TestCase
         $this->assertCount(2, $this->requestHistory, 'Expected exactly 2 requests (1 initial + 1 retry)');
     }
 
+    public function testNumRetriesOption(): void
+    {
+        $this->assertSame(1, $this->countAttempts(new SvixOptions(numRetries: 0)));
+        $this->assertSame(5, $this->countAttempts(new SvixOptions(numRetries: 4)));
+    }
+
+    public function testRetryScheduleOption(): void
+    {
+        $this->assertSame(1, $this->countAttempts(new SvixOptions(retryScheduleMs: [])));
+        $this->assertSame(4, $this->countAttempts(new SvixOptions(retryScheduleMs: [1, 1, 1])));
+        // The schedule takes precedence over numRetries
+        $this->assertSame(2, $this->countAttempts(new SvixOptions(numRetries: 4, retryScheduleMs: [1])));
+    }
+
+    private function countAttempts(SvixOptions $options): int
+    {
+        $this->requestHistory = [];
+        $this->mockHandler->reset();
+        $this->mockHandler->append(...array_fill(0, 10, new Response(500, [], '{}')));
+
+        $svx = new \Svix\Svix("super_secret", $options, httpClient: $this->httpClient);
+
+        try {
+            $svx->application->list();
+            $this->fail('Expected ApiException');
+        } catch (\Svix\Exception\ApiException $e) {
+            $this->assertEquals(500, $e->status_code);
+        }
+
+        return count($this->requestHistory);
+    }
+
     public function testEmptyAppPortalAccessInBody(): void
     {
         $this->mockHandler->append(new Response(200, [], AppPortalAccessOut));

@@ -27,7 +27,7 @@ export interface BatchMessageIn {
   channels?: string[] | null;
   /** List of free-form tags that can be filtered by when listing messages */
   tags?: string[] | null;
-  /** Extra parameters to pass to Transformations (for future use) */
+  /** Extra parameters to pass to Transformations */
   transformationsParams?: any | null;
   /**
    * The date and time at which the message will be delivered.

@@ -5,6 +5,8 @@ import dataclasses
 import logging
 import sys
 import re
+import tomllib
+from pathlib import Path
 from collections.abc import Iterable
 from typing import Self, Generic, TypeVar, Iterator
 
@@ -489,6 +491,10 @@ class Operation:
     parameters: frozendict[ParameterKey, Parameter]
     ok_responses: frozendict[int, Body]
     body: Body
+    # Not part of the SDKs, unless codegen explicitly includes it.
+    internal: bool
+    # Served by a "not available in OSS" stub, see `api_not_available_in_oss`.
+    oss_stub: bool
 
     @classmethod
     def parse(cls, path: str, method: str, json: dict) -> "Operation":
@@ -514,6 +520,8 @@ class Operation:
             parameters=frozendict(parameters),
             body=body,
             ok_responses=frozendict(ok_responses),
+            internal=json.get("x-internal", False),
+            oss_stub=json.get("x-oss-stub", False),
         )
 
     def resolve(self, openapi: "OpenAPI") -> Self:
@@ -637,12 +645,54 @@ class Context:
         )
 
 
+INCLUDE_OP_ID_ARG = "--include-op-id="
+
+
+def codegen_included_op_ids(codegen_toml: Path) -> set[str]:
+    """Op ids codegen generates even though they are marked x-internal."""
+
+    def args(value: object) -> Iterator[str]:
+        if isinstance(value, dict):
+            for key, inner in value.items():
+                if key == "extra_codegen_args":
+                    yield from inner
+                else:
+                    yield from args(inner)
+        elif isinstance(value, list):
+            for inner in value:
+                yield from args(inner)
+
+    with open(codegen_toml, "rb") as f:
+        config = tomllib.load(f)
+    return {
+        arg.removeprefix(INCLUDE_OP_ID_ARG)
+        for arg in args(config)
+        if arg.startswith(INCLUDE_OP_ID_ARG)
+    }
+
+
 def main():
-    parser = argparse.ArgumentParser()
+    parser = argparse.ArgumentParser(
+        description="""
+        Checks that every operation the SDKs expose is served by OSS, either
+        implemented or as a stub, and that implemented operations are
+        compatible with the SDKs. The OSS spec must include the stubs, see
+        SVIX_OPENAPI_INCLUDE_OSS_STUBS.
+        """
+    )
     parser.add_argument("-v", "--verbose", action="store_true")
     parser.add_argument("oss_openapi_json")
     parser.add_argument("libs_openapi_json")
+    parser.add_argument(
+        "--codegen-toml",
+        type=Path,
+        help="codegen config listing the internal operations the SDKs include "
+        "(default: codegen.toml next to libs_openapi_json)",
+    )
     args = parser.parse_args()
+    codegen_toml = args.codegen_toml or Path(args.libs_openapi_json).with_name(
+        "codegen.toml"
+    )
 
     logging.basicConfig(
         level=logging.DEBUG if args.verbose else logging.INFO,
@@ -654,6 +704,7 @@ def main():
     oss = OpenAPI.parse(json.load(open(args.oss_openapi_json, "r")))
     libs = OpenAPI.parse(json.load(open(args.libs_openapi_json, "r")))
 
+    included_op_ids = codegen_included_op_ids(codegen_toml)
     context = RootContext()
 
     for path, method in sorted(
@@ -662,9 +713,15 @@ def main():
         oss_op = oss.paths.get(path, {}).get(method)
         lib_op = libs.paths.get(path, {}).get(method)
         if oss_op is None:
-            logger.debug(f"Path only in Cloud, not in OSS: {method} {path}")
+            if not lib_op.internal or lib_op.operationId in included_op_ids:
+                context.child(f"{method.upper()} {path}").error(
+                    "Exposed by the SDKs but not served by OSS. Implement it, "
+                    "or add a stub using api_not_available_in_oss."
+                )
+            else:
+                logger.debug(f"Path only in Cloud, not in OSS: {method} {path}")
             continue
-        if lib_op is None:
+        if lib_op is None or oss_op.oss_stub:
             continue
         oss_resolved = oss_op.resolve(oss)
         libs_resolved = lib_op.resolve(libs)

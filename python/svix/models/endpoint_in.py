@@ -22,7 +22,16 @@ class EndpointIn(BaseModel):
     event_types: t.Optional[t.List[str]] = None
 
     channels: t.Optional[t.List[str]] = None
-    """List of message channels this endpoint listens to (omit for all)."""
+    """List of message channels this endpoint listens to (omit for all).
+
+    Mutually exclusive with `channels_query`."""
+
+    channels_query: t.Optional[str] = None
+    """Array value filter for message channels this endpoint listens to.
+
+    Mutually exclusive with `channels`. See [docs] for the filter syntax.
+
+    [docs]: https://docs.svix.com/array-value-filters"""
 
     secret: t.Optional[str] = None
     """The endpoint's verification secret.

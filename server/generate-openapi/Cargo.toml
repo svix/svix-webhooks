@@ -2,8 +2,9 @@
 name = "generate-openapi"
 edition = "2024"
 license.workspace = true
-version.workspace = true
+version = "0.0.0"
 rust-version.workspace = true
+publish = false
 
 [dependencies]
 aide.workspace = true

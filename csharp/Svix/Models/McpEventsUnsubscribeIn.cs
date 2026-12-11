@@ -15,6 +15,9 @@ namespace Svix.Models
         [JsonProperty("delivery", Required = Required.Always)]
         public required McpEventsUnsubscribeDeliveryIn Delivery { get; set; }
 
+        [JsonProperty("terminate")]
+        public McpEventsErrorIn? Terminate { get; set; } = null;
+
         public override string ToString()
         {
             StringBuilder sb = new StringBuilder();
@@ -23,6 +26,7 @@ namespace Svix.Models
             sb.Append("  Name: ").Append(Name).Append('\n');
             sb.Append("  Arguments: ").Append(Arguments).Append('\n');
             sb.Append("  Delivery: ").Append(Delivery).Append('\n');
+            sb.Append("  Terminate: ").Append(Terminate).Append('\n');
             sb.Append("}\n");
             return sb.ToString();
         }

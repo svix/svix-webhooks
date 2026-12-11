@@ -6,6 +6,7 @@ import com.svix.exceptions.ApiException;
 import com.svix.models.McpEventsSubscribeIn;
 import com.svix.models.McpEventsSubscribeOut;
 import com.svix.models.McpEventsUnsubscribeIn;
+import com.svix.models.McpEventsUnsubscribeOut;
 
 import okhttp3.Headers;
 import okhttp3.HttpUrl;
@@ -56,10 +57,16 @@ public class EndpointMcpEvents {
      * <p>Forward an MCP server's `events/unsubscribe` requests here. The subscription's endpoint is
      * deleted. Unsubscribing from a subscription that doesn't exist succeeds, so this can be
      * repeated.
+     *
+     * <p>To end a subscription on the server's side, e.g. when a user removes it, set `terminate`
+     * to also tell the subscriber that it ended. The response's `terminatedDelivered` says whether
+     * the subscriber acknowledged it.
      */
-    public void unsubscribe(final String appId, final McpEventsUnsubscribeIn mcpEventsUnsubscribeIn)
+    public McpEventsUnsubscribeOut unsubscribe(
+            final String appId, final McpEventsUnsubscribeIn mcpEventsUnsubscribeIn)
             throws IOException, ApiException {
-        this.unsubscribe(appId, mcpEventsUnsubscribeIn, new EndpointMcpEventsUnsubscribeOptions());
+        return this.unsubscribe(
+                appId, mcpEventsUnsubscribeIn, new EndpointMcpEventsUnsubscribeOptions());
     }
 
     /**
@@ -68,8 +75,12 @@ public class EndpointMcpEvents {
      * <p>Forward an MCP server's `events/unsubscribe` requests here. The subscription's endpoint is
      * deleted. Unsubscribing from a subscription that doesn't exist succeeds, so this can be
      * repeated.
+     *
+     * <p>To end a subscription on the server's side, e.g. when a user removes it, set `terminate`
+     * to also tell the subscriber that it ended. The response's `terminatedDelivered` says whether
+     * the subscriber acknowledged it.
      */
-    public void unsubscribe(
+    public McpEventsUnsubscribeOut unsubscribe(
             final String appId,
             final McpEventsUnsubscribeIn mcpEventsUnsubscribeIn,
             final EndpointMcpEventsUnsubscribeOptions options)
@@ -82,7 +93,11 @@ public class EndpointMcpEvents {
         if (options.idempotencyKey != null) {
             headers.put("idempotency-key", options.idempotencyKey);
         }
-        this.client.executeRequest(
-                "POST", url.build(), Headers.of(headers), mcpEventsUnsubscribeIn, null);
+        return this.client.executeRequest(
+                "POST",
+                url.build(),
+                Headers.of(headers),
+                mcpEventsUnsubscribeIn,
+                McpEventsUnsubscribeOut.class);
     }
 }

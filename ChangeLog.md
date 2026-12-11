@@ -7,8 +7,13 @@ The Svix Bridge changelog has moved to [bridge/ChangeLog.md](./bridge/ChangeLog.
 
 ## Unreleased
 * Libs/Java: Fix the `Svix` constructor writing the token region URL into the caller's `SvixOptions`, which made clients reusing it send requests to the first token's region
+* Libs: Add Azure Service Bus as a stream sink and destination type
+* Libs/All **(Breaking)**: Add the `terminate` option to `endpoint.mcpEvents.unsubscribe`, which now returns `McpEventsUnsubscribeOut`
+* Libs/All **(Breaking)**: `ingest.source.rotateToken` now takes a `RotateTokenIn` argument with an optional grace period. The old token stays valid for 24 hours by default
+* Libs: Message and attempt list filters for channels and tags now accept array value filters
 * Libs/Ruby: Drop support for Ruby 3.2, which is EOL upstream
 * Libs/PHP: Fix `TypeError` on connection errors when the `debug` option is enabled
+* Libs/PHP: Respect the `numRetries` and `retryScheduleMs` options, which were previously ignored
 * Libs/Rust: Bump MSRV to 1.89.0
 * Libs/Go, Rust, Java, Kotlin, C#: Use the official Standard Webhooks libraries for webhook signing and verification
 

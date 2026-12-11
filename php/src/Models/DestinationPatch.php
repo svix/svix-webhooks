@@ -345,6 +345,11 @@ abstract class DestinationPatchConfig implements \JsonSerializable
         return new DestinationPatchConfig\Segment($segment);
     }
 
+    public static function azureServiceBus(AzureServiceBusConfigPatch $azureServiceBus): DestinationPatchConfig\AzureServiceBus
+    {
+        return new DestinationPatchConfig\AzureServiceBus($azureServiceBus);
+    }
+
     public static function fromTypeAndConfig(string $type, mixed $config): self
     {
         $config ??= [];
@@ -369,6 +374,7 @@ abstract class DestinationPatchConfig implements \JsonSerializable
             'elasticSearch' => self::elasticSearch(ElasticSearchConfigPatch::fromMixed($config)),
             'postHog' => self::postHog(PostHogConfigPatch::fromMixed($config)),
             'segment' => self::segment(SegmentSinkConfigPatch::fromMixed($config)),
+            'azureServiceBus' => self::azureServiceBus(AzureServiceBusConfigPatch::fromMixed($config)),
             default => throw new \InvalidArgumentException("Unknown type: {$type}"),
         };
     }
@@ -697,5 +703,22 @@ final class Segment extends \Svix\Models\DestinationPatchConfig
     public function configPayload(): mixed
     {
         return $this->segment;
+    }
+}
+
+final class AzureServiceBus extends \Svix\Models\DestinationPatchConfig
+{
+    public function __construct(public readonly \Svix\Models\AzureServiceBusConfigPatch $azureServiceBus)
+    {
+    }
+
+    public function variantName(): string
+    {
+        return 'azureServiceBus';
+    }
+
+    public function configPayload(): mixed
+    {
+        return $this->azureServiceBus;
     }
 }
