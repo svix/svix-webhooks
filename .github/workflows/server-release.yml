@@ -8,7 +8,7 @@ env:
   CARGO_TERM_COLOR: always
 
 permissions:
-  contents: read
+  contents: write
   id-token: write
   packages: write
 
@@ -108,3 +108,12 @@ jobs:
             echo "Copying $source to $dest"
             regctl image copy "$source" "$dest"
           done
+
+  gh-release:
+    needs: [get-version, release-to-dockerhub]
+    permissions:
+      contents: write
+    runs-on: ubuntu-24.04
+    steps:
+      # un-draft release that should have been created up-front. also creates the git tag.
+      - run: gh release edit "server-${{ needs.get-version.outputs.version }}" --target "${{ github.sha }}" --draft=false
