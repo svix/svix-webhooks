@@ -744,6 +744,34 @@ func TestTransportWrapperCanModifyRequests(t *testing.T) {
 	}
 }
 
+func TestTransportWrapperDoesNotModifyProvidedHTTPClient(t *testing.T) {
+	transport := &http.Transport{}
+	httpClient := &http.Client{Transport: transport}
+	var wrapped []http.RoundTripper
+	options := &svix.SvixOptions{
+		HTTPClient: httpClient,
+		TransportWrapper: func(rt http.RoundTripper) http.RoundTripper {
+			wrapped = append(wrapped, rt)
+			return roundTripper(rt.RoundTrip)
+		},
+	}
+
+	for i := 0; i < 2; i++ {
+		if _, err := svix.New("token.eu", options); err != nil {
+			t.Fatal(err)
+		}
+	}
+
+	if httpClient.Transport != http.RoundTripper(transport) {
+		t.Errorf("Expected the provided client's Transport to be unchanged, got %T", httpClient.Transport)
+	}
+	for i, rt := range wrapped {
+		if rt != http.RoundTripper(transport) {
+			t.Errorf("Expected call %d to wrap the original Transport, got %T", i, rt)
+		}
+	}
+}
+
 func mustParseURL(raw string) *url.URL {
 	u, err := url.Parse(raw)
 	if err != nil {

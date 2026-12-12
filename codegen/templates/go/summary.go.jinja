@@ -46,7 +46,10 @@ func New(token string, options *SvixOptions) (*Svix, error) {
 			svixHttpClient.HTTPClient = options.HTTPClient
 		}
 		if options.TransportWrapper != nil {
-			svixHttpClient.HTTPClient.Transport = options.TransportWrapper(svixHttpClient.HTTPClient.Transport)
+			// Wrap a copy, so that a caller-provided client is not modified.
+			httpClient := *svixHttpClient.HTTPClient
+			httpClient.Transport = options.TransportWrapper(httpClient.Transport)
+			svixHttpClient.HTTPClient = &httpClient
 		}
 		svixHttpClient.Debug = options.Debug
 
