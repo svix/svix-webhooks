@@ -32,31 +32,32 @@ public class Svix {
     public Svix(String token, SvixOptions options) {
         String[] tokenParts = token.split("\\.");
 
-        if (options.getServerUrl() == null) {
+        String serverUrl = options.getServerUrl();
+        if (serverUrl == null) {
             String region = tokenParts[tokenParts.length - 1];
             switch (region) {
                 case "us":
-                    options.setServerUrl("https://api.us.svix.com");
+                    serverUrl = "https://api.us.svix.com";
                     break;
                 case "eu":
-                    options.setServerUrl("https://api.eu.svix.com");
+                    serverUrl = "https://api.eu.svix.com";
                     break;
                 case "in":
-                    options.setServerUrl("https://api.in.svix.com");
+                    serverUrl = "https://api.in.svix.com";
                     break;
                 case "ca":
-                    options.setServerUrl("https://api.ca.svix.com");
+                    serverUrl = "https://api.ca.svix.com";
                     break;
                 case "au":
-                    options.setServerUrl("https://api.au.svix.com");
+                    serverUrl = "https://api.au.svix.com";
                     break;
 
                 default:
-                    options.setServerUrl(SvixOptions.DEFAULT_URL);
+                    serverUrl = SvixOptions.DEFAULT_URL;
             }
         }
 
-        HttpUrl parsedUrl = HttpUrl.parse(options.getServerUrl());
+        HttpUrl parsedUrl = HttpUrl.parse(serverUrl);
         if (parsedUrl == null) {
             throw new IllegalArgumentException("Invalid base url");
         }
