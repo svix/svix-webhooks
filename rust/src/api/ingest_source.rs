@@ -100,11 +100,13 @@ impl<'a> IngestSource<'a> {
     ///
     /// This will rotate the ingest source's token, which is used to
     /// construct the unique `ingestUrl` for the source. Previous tokens
-    /// will remain valid for 48 hours after rotation. The token can be
-    /// rotated a maximum of three times within the 48-hour period.
+    /// will remain valid for the specified grace period (default 24 hours).
+    /// At most ten previous tokens can be valid at once, so a rotation with
+    /// a non-zero grace period is refused while ten are still unexpired.
     pub async fn rotate_token(
         &self,
         source_id: String,
+        rotate_token_in: RotateTokenIn,
         options: Option<IngestSourceRotateTokenOptions>,
     ) -> Result<RotateTokenOut> {
         let IngestSourceRotateTokenOptions { idempotency_key } = options.unwrap_or_default();
@@ -115,6 +117,7 @@ impl<'a> IngestSource<'a> {
         )
         .with_path_param("source_id", source_id)
         .with_optional_header_param("idempotency-key", idempotency_key)
+        .with_body_param(rotate_token_in)
         .execute(self.cfg)
         .await
     }

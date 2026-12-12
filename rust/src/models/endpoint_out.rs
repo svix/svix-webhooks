@@ -34,6 +34,15 @@ pub struct EndpointOut {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub channels: Option<std::collections::BTreeSet<String>>,
 
+    /// Array value filter for message channels this endpoint listens to.
+    ///
+    /// Mutually exclusive with `channels`. See [docs] for the filter syntax.
+    ///
+    /// [docs]: https://docs.svix.com/array-value-filters
+    #[serde(rename = "channelsQuery")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub channels_query: Option<String>,
+
     #[serde(rename = "createdAt")]
     pub created_at: chrono::DateTime<chrono::Utc>,
 

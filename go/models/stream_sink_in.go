@@ -9,6 +9,7 @@ import (
 // When creating an StreamSinkIn, use the appropriate config structure based on the Type:
 //   - "poller": No config needed (nil or just ignore the config field)
 //   - "azureBlobStorage": Use AzureBlobStorageConfigIn
+//   - "azureServiceBus": Use AzureServiceBusConfigIn
 //   - "bigQuery": Use BigQueryConfigIn
 //   - "clickhouse": Use ClickhouseConfigIn
 //   - "elasticSearch": Use ElasticSearchConfigIn
@@ -73,6 +74,7 @@ const (
 	StreamSinkInTypeElasticSearch      StreamSinkInType = "elasticSearch"
 	StreamSinkInTypePostHog            StreamSinkInType = "postHog"
 	StreamSinkInTypeSegment            StreamSinkInType = "segment"
+	StreamSinkInTypeAzureServiceBus    StreamSinkInType = "azureServiceBus"
 )
 
 type StreamSinkInConfig interface {
@@ -98,6 +100,7 @@ func (PostgresConfigIn) isStreamSinkInConfig()           {}
 func (ElasticSearchConfigIn) isStreamSinkInConfig()      {}
 func (PostHogConfigIn) isStreamSinkInConfig()            {}
 func (SegmentSinkConfigIn) isStreamSinkInConfig()        {}
+func (AzureServiceBusConfigIn) isStreamSinkInConfig()    {}
 
 func (i *StreamSinkIn) UnmarshalJSON(data []byte) error {
 	type Alias StreamSinkIn
@@ -115,6 +118,10 @@ func (i *StreamSinkIn) UnmarshalJSON(data []byte) error {
 	case "poller":
 	case "azureBlobStorage":
 		var c AzureBlobStorageConfigIn
+		err = json.Unmarshal(aux.Config, &c)
+		i.Config = c
+	case "azureServiceBus":
+		var c AzureServiceBusConfigIn
 		err = json.Unmarshal(aux.Config, &c)
 		i.Config = c
 	case "bigQuery":
@@ -224,4 +231,5 @@ var StreamSinkInTypeFromString = map[string]StreamSinkInType{
 	"elasticSearch":      StreamSinkInTypeElasticSearch,
 	"postHog":            StreamSinkInTypePostHog,
 	"segment":            StreamSinkInTypeSegment,
+	"azureServiceBus":    StreamSinkInTypeAzureServiceBus,
 }

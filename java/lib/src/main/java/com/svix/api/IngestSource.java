@@ -7,6 +7,7 @@ import com.svix.exceptions.ApiException;
 import com.svix.models.IngestSourceIn;
 import com.svix.models.IngestSourceOut;
 import com.svix.models.ListResponseIngestSourceOut;
+import com.svix.models.RotateTokenIn;
 import com.svix.models.RotateTokenOut;
 
 import okhttp3.Headers;
@@ -98,22 +99,27 @@ public class IngestSource {
      * Rotate the Ingest Source's Url Token.
      *
      * <p>This will rotate the ingest source's token, which is used to construct the unique
-     * `ingestUrl` for the source. Previous tokens will remain valid for 48 hours after rotation.
-     * The token can be rotated a maximum of three times within the 48-hour period.
+     * `ingestUrl` for the source. Previous tokens will remain valid for the specified grace period
+     * (default 24 hours). At most ten previous tokens can be valid at once, so a rotation with a
+     * non-zero grace period is refused while ten are still unexpired.
      */
-    public RotateTokenOut rotateToken(final String sourceId) throws IOException, ApiException {
-        return this.rotateToken(sourceId, new IngestSourceRotateTokenOptions());
+    public RotateTokenOut rotateToken(final String sourceId, final RotateTokenIn rotateTokenIn)
+            throws IOException, ApiException {
+        return this.rotateToken(sourceId, rotateTokenIn, new IngestSourceRotateTokenOptions());
     }
 
     /**
      * Rotate the Ingest Source's Url Token.
      *
      * <p>This will rotate the ingest source's token, which is used to construct the unique
-     * `ingestUrl` for the source. Previous tokens will remain valid for 48 hours after rotation.
-     * The token can be rotated a maximum of three times within the 48-hour period.
+     * `ingestUrl` for the source. Previous tokens will remain valid for the specified grace period
+     * (default 24 hours). At most ten previous tokens can be valid at once, so a rotation with a
+     * non-zero grace period is refused while ten are still unexpired.
      */
     public RotateTokenOut rotateToken(
-            final String sourceId, final IngestSourceRotateTokenOptions options)
+            final String sourceId,
+            final RotateTokenIn rotateTokenIn,
+            final IngestSourceRotateTokenOptions options)
             throws IOException, ApiException {
         HttpUrl.Builder url =
                 this.client
@@ -125,6 +131,6 @@ public class IngestSource {
             headers.put("idempotency-key", options.idempotencyKey);
         }
         return this.client.executeRequest(
-                "POST", url.build(), Headers.of(headers), null, RotateTokenOut.class);
+                "POST", url.build(), Headers.of(headers), rotateTokenIn, RotateTokenOut.class);
     }
 }

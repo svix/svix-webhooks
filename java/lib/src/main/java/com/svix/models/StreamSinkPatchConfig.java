@@ -302,6 +302,21 @@ public abstract class StreamSinkPatchConfig {
         }
     }
 
+    @Getter
+    @Setter
+    @AllArgsConstructor
+    @ToString
+    @EqualsAndHashCode(callSuper = false)
+    @VariantName("azureServiceBus")
+    public static class AzureServiceBus extends StreamSinkPatchConfig {
+        private final AzureServiceBusConfigPatch azureServiceBus;
+
+        @Override
+        public JsonNode toJsonNode() {
+            return Utils.getObjectMapper().valueToTree(azureServiceBus);
+        }
+    }
+
     @FunctionalInterface
     private interface TypeFactory {
         StreamSinkPatchConfig create(JsonNode config);
@@ -344,6 +359,9 @@ public abstract class StreamSinkPatchConfig {
                 c -> new ElasticSearch(m.convertValue(c, ElasticSearchConfigPatch.class)));
         TY_M.put("postHog", c -> new PostHog(m.convertValue(c, PostHogConfigPatch.class)));
         TY_M.put("segment", c -> new Segment(m.convertValue(c, SegmentSinkConfigPatch.class)));
+        TY_M.put(
+                "azureServiceBus",
+                c -> new AzureServiceBus(m.convertValue(c, AzureServiceBusConfigPatch.class)));
     }
 
     public static StreamSinkPatchConfig fromTypeAndConfig(String type, JsonNode config) {

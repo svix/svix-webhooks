@@ -30,6 +30,7 @@ public class EndpointPatch {
     @JsonProperty private Boolean disabled;
     @JsonProperty private MaybeUnset<Set<String>> eventTypes;
     @JsonProperty private MaybeUnset<Set<String>> channels;
+    @JsonProperty private MaybeUnset<String> channelsQuery;
     @JsonProperty private Map<String, String> metadata;
 
     public EndpointPatch() {}
@@ -183,7 +184,9 @@ public class EndpointPatch {
     }
 
     /**
-     * Get channels
+     * List of message channels this endpoint listens to (omit for all).
+     *
+     * <p>Mutually exclusive with `channels_query`.
      *
      * @return channels
      */
@@ -197,6 +200,32 @@ public class EndpointPatch {
 
     public void setChannels(Set<String> channels) {
         this.channels = new MaybeUnset<>(channels);
+    }
+
+    public EndpointPatch channelsQuery(String channelsQuery) {
+        this.channelsQuery = new MaybeUnset<>(channelsQuery);
+        return this;
+    }
+
+    /**
+     * Array value filter for message channels this endpoint listens to.
+     *
+     * <p>Mutually exclusive with `channels`. See [docs] for the filter syntax.
+     *
+     * <p>[docs]: https://docs.svix.com/array-value-filters
+     *
+     * @return channelsQuery
+     */
+    @javax.annotation.Nullable
+    public String getChannelsQuery() {
+        if (channelsQuery == null) {
+            return null;
+        }
+        return channelsQuery.getValue();
+    }
+
+    public void setChannelsQuery(String channelsQuery) {
+        this.channelsQuery = new MaybeUnset<>(channelsQuery);
     }
 
     public EndpointPatch metadata(Map<String, String> metadata) {

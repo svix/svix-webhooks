@@ -104,6 +104,7 @@ pub async fn exec(
             archived: None,
             deprecated: None,
             feature_flags: None,
+            feature_flags_query: None,
             group_name: None,
             description_translations: None,
         };
@@ -171,7 +172,7 @@ async fn create_message(client: Svix, app_id: String) -> anyhow::Result<MessageO
         .context("Couldn't pick a random event type while creating a message")?;
 
     let message_in = MessageIn::new(
-        event_type.to_owned(),
+        format!("user.{event_type}"),
         json!({
             "userId": "41376126-35bf-4eda-81ef-83d741b0e026",
             "firstName": "John",

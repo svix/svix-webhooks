@@ -24,7 +24,7 @@ module Svix
 
     def unsubscribe(app_id, mcp_events_unsubscribe_in, options = {})
       options = options.transform_keys(&:to_s)
-      @client.execute_request(
+      res = @client.execute_request(
         "POST",
         "/api/v1/app/#{app_id}/mcp-events/unsubscribe",
         headers: {
@@ -32,6 +32,7 @@ module Svix
         },
         body: mcp_events_unsubscribe_in
       )
+      McpEventsUnsubscribeOut.deserialize(res)
     end
 
   end

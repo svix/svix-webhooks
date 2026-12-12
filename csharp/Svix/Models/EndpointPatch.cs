@@ -42,6 +42,11 @@ namespace Svix.Models
 
         public bool ShouldSerializeChannels() => !Channels.IsUnset;
 
+        [JsonProperty("channelsQuery")]
+        public MaybeUnset<string?> ChannelsQuery { get; set; } = MaybeUnset<string?>.Unset();
+
+        public bool ShouldSerializeChannelsQuery() => !ChannelsQuery.IsUnset;
+
         [JsonProperty("metadata")]
         public Dictionary<string, string>? Metadata { get; set; } = null;
 
@@ -59,6 +64,7 @@ namespace Svix.Models
             sb.Append("  Disabled: ").Append(Disabled).Append('\n');
             sb.Append("  EventTypes: ").Append(EventTypes).Append('\n');
             sb.Append("  Channels: ").Append(Channels).Append('\n');
+            sb.Append("  ChannelsQuery: ").Append(ChannelsQuery).Append('\n');
             sb.Append("  Metadata: ").Append(Metadata).Append('\n');
             sb.Append("}\n");
             return sb.ToString();

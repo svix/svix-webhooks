@@ -335,11 +335,13 @@ namespace Svix
         ///
         /// This will rotate the ingest source's token, which is used to
         /// construct the unique `ingestUrl` for the source. Previous tokens
-        /// will remain valid for 48 hours after rotation. The token can be
-        /// rotated a maximum of three times within the 48-hour period.
+        /// will remain valid for the specified grace period (default 24 hours).
+        /// At most ten previous tokens can be valid at once, so a rotation with
+        /// a non-zero grace period is refused while ten are still unexpired.
         /// </summary>
         public async Task<RotateTokenOut> RotateTokenAsync(
             string sourceId,
+            RotateTokenIn rotateTokenIn,
             IngestSourceRotateTokenOptions? options = null,
             CancellationToken cancellationToken = default
         )
@@ -348,6 +350,7 @@ namespace Svix
             {
                 options = new IngestSourceRotateTokenOptions();
             }
+            rotateTokenIn = rotateTokenIn ?? throw new ArgumentNullException(nameof(rotateTokenIn));
             try
             {
                 var response = await _client.SvixHttpClient.SendRequestAsync<RotateTokenOut>(
@@ -356,6 +359,7 @@ namespace Svix
                     pathParams: new Dictionary<string, string> { { "source_id", sourceId } },
                     queryParams: options.QueryParams(),
                     headerParams: options.HeaderParams(),
+                    content: rotateTokenIn,
                     cancellationToken: cancellationToken
                 );
                 return response.Data;
@@ -373,11 +377,13 @@ namespace Svix
         ///
         /// This will rotate the ingest source's token, which is used to
         /// construct the unique `ingestUrl` for the source. Previous tokens
-        /// will remain valid for 48 hours after rotation. The token can be
-        /// rotated a maximum of three times within the 48-hour period.
+        /// will remain valid for the specified grace period (default 24 hours).
+        /// At most ten previous tokens can be valid at once, so a rotation with
+        /// a non-zero grace period is refused while ten are still unexpired.
         /// </summary>
         public RotateTokenOut RotateToken(
             string sourceId,
+            RotateTokenIn rotateTokenIn,
             IngestSourceRotateTokenOptions? options = null
         )
         {
@@ -385,6 +391,7 @@ namespace Svix
             {
                 options = new IngestSourceRotateTokenOptions();
             }
+            rotateTokenIn = rotateTokenIn ?? throw new ArgumentNullException(nameof(rotateTokenIn));
             try
             {
                 var response = _client.SvixHttpClient.SendRequest<RotateTokenOut>(
@@ -392,7 +399,8 @@ namespace Svix
                     path: "/ingest/api/v1/source/{source_id}/token/rotate",
                     pathParams: new Dictionary<string, string> { { "source_id", sourceId } },
                     queryParams: options.QueryParams(),
-                    headerParams: options.HeaderParams()
+                    headerParams: options.HeaderParams(),
+                    content: rotateTokenIn
                 );
                 return response.Data;
             }
