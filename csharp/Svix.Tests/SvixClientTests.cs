@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Reflection;
 using Microsoft.Extensions.Logging.Abstractions;
 using Svix.Models;
 using Xunit;
@@ -26,6 +27,26 @@ public class SvixClientTests
         );
 
         Assert.NotNull(sut);
+    }
+
+    [Theory]
+    [InlineData("testsk_x.eu", null, "https://api.eu.svix.com")]
+    [InlineData("testsk_x.us", null, "https://api.us.svix.com")]
+    [InlineData("testsk_x", null, "https://api.svix.com")]
+    [InlineData("testsk_x.eu", "http://some.url", "http://some.url")]
+    public void Constructor_WithOptions_UsesTokenRegionWhenServerUrlUnset(
+        string token,
+        string serverUrl,
+        string expected
+    )
+    {
+        var sut = new SvixClient(token, new SvixOptions(serverUrl, timeoutMilliseconds: 30000));
+
+        var actual = typeof(SvixHttpClient)
+            .GetField("serverUrl", BindingFlags.Instance | BindingFlags.NonPublic)
+            .GetValue(sut.SvixHttpClient);
+
+        Assert.Equal(expected, actual);
     }
 
     [IgnoreIfClientVarsUnset]
