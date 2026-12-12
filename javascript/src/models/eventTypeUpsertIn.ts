@@ -9,6 +9,14 @@ export interface EventTypeUpsertIn {
   /** The schema for the event type for a specific version as a JSON schema. */
   schemas?: any | null;
   featureFlags?: string[] | null;
+  /**
+   * Array value filter for feature flags.
+   *
+   * Mutually exclusive with `feature_flags`. See [docs] for the filter syntax.
+   *
+   * [docs]: https://docs.svix.com/array-value-filters
+   */
+  featureFlagsQuery?: string | null;
   /** The event type group's name */
   groupName?: string | null;
 }
@@ -22,6 +30,7 @@ export const EventTypeUpsertInSerializer = {
       deprecated: object["deprecated"],
       schemas: object["schemas"],
       featureFlags: object["featureFlags"],
+      featureFlagsQuery: object["featureFlagsQuery"],
       groupName: object["groupName"],
     };
   },
@@ -34,6 +43,7 @@ export const EventTypeUpsertInSerializer = {
       deprecated: self.deprecated,
       schemas: self.schemas,
       featureFlags: self.featureFlags,
+      featureFlagsQuery: self.featureFlagsQuery,
       groupName: self.groupName,
     };
   },

@@ -11,6 +11,7 @@ import (
 // When creating an DestinationPatch, use the appropriate config structure based on the Type:
 //   - "pollingEndpoint": No config needed (nil or just ignore the config field)
 //   - "azureBlobStorage": Use AzureBlobStorageConfigPatch
+//   - "azureServiceBus": Use AzureServiceBusConfigPatch
 //   - "bigQuery": Use BigQueryConfigPatch
 //   - "clickhouse": Use ClickhouseConfigPatch
 //   - "elasticSearch": Use ElasticSearchConfigPatch
@@ -62,6 +63,7 @@ const (
 	DestinationPatchTypeElasticSearch      DestinationPatchType = "elasticSearch"
 	DestinationPatchTypePostHog            DestinationPatchType = "postHog"
 	DestinationPatchTypeSegment            DestinationPatchType = "segment"
+	DestinationPatchTypeAzureServiceBus    DestinationPatchType = "azureServiceBus"
 )
 
 type DestinationPatchConfig interface {
@@ -87,6 +89,7 @@ func (PostgresConfigPatch) isDestinationPatchConfig()           {}
 func (ElasticSearchConfigPatch) isDestinationPatchConfig()      {}
 func (PostHogConfigPatch) isDestinationPatchConfig()            {}
 func (SegmentSinkConfigPatch) isDestinationPatchConfig()        {}
+func (AzureServiceBusConfigPatch) isDestinationPatchConfig()    {}
 
 func (i *DestinationPatch) UnmarshalJSON(data []byte) error {
 	type Alias DestinationPatch
@@ -104,6 +107,10 @@ func (i *DestinationPatch) UnmarshalJSON(data []byte) error {
 	case "pollingEndpoint":
 	case "azureBlobStorage":
 		var c AzureBlobStorageConfigPatch
+		err = json.Unmarshal(aux.Config, &c)
+		i.Config = c
+	case "azureServiceBus":
+		var c AzureServiceBusConfigPatch
 		err = json.Unmarshal(aux.Config, &c)
 		i.Config = c
 	case "bigQuery":
@@ -213,4 +220,5 @@ var DestinationPatchTypeFromString = map[string]DestinationPatchType{
 	"elasticSearch":      DestinationPatchTypeElasticSearch,
 	"postHog":            DestinationPatchTypePostHog,
 	"segment":            DestinationPatchTypeSegment,
+	"azureServiceBus":    DestinationPatchTypeAzureServiceBus,
 }

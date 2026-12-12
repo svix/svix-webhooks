@@ -1,7 +1,10 @@
-use anyhow::Result;
+use anyhow::{Context as _, Result};
 use clap::Args;
 
-use crate::{config::Config, utils::generate_play_token};
+use crate::{
+    config::{get_config_file_path, Config},
+    utils::generate_play_token,
+};
 
 #[derive(Args)]
 pub struct ListenArgs {
@@ -20,7 +23,14 @@ impl ListenArgs {
         let (token, allow_token_rotation) = match self.token {
             Some(token) => (token, false),
             None => {
-                let token = generate_play_token()?;
+                let token = match cfg.relay_token.as_ref() {
+                    Some(token) => token.clone(),
+                    None => {
+                        let token = generate_play_token()?;
+                        save_relay_token(cfg, &token);
+                        token
+                    }
+                };
                 (format!("c_{token}"), true)
             }
         };
@@ -34,5 +44,23 @@ impl ListenArgs {
         )
         .await?;
         Ok(())
+    }
+}
+
+/// Persists a newly generated relay token to the config file so that subsequent
+/// `listen` invocations reuse the same Play URL. Failures are reported but not fatal.
+fn save_relay_token(cfg: &Config, token: &str) {
+    let res = get_config_file_path().and_then(|cfg_path| {
+        let mut updated_cfg = cfg.clone();
+        updated_cfg.relay_token = Some(token.to_owned());
+        updated_cfg.save_to_disk(&cfg_path).with_context(|| {
+            format!(
+                "failed to save relay token to config file at `{}`",
+                cfg_path.display()
+            )
+        })
+    });
+    if let Err(e) = res {
+        eprintln!("{e:#}");
     }
 }

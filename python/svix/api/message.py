@@ -29,7 +29,11 @@ class MessageListOptions(BaseOptions):
     iterator: t.Optional[str] = None
     """The iterator returned from a prior invocation"""
     channel: t.Optional[str] = None
-    """Filter response based on the channel."""
+    """Filter response based on the channel.
+
+Can be a plain value or an [array value filter][docs].
+
+[docs]: https://docs.svix.com/array-value-filters"""
     before: t.Optional[datetime] = None
     """Only include items created before a certain date."""
     after: t.Optional[datetime] = None
@@ -40,7 +44,11 @@ class MessageListOptions(BaseOptions):
 Defaults to `false` in v2+ of the Svix SDKs, `true` in v1 or when manually making a request
 without specifying this parameter."""
     tag: t.Optional[str] = None
-    """Filter messages matching the provided tag."""
+    """Filter messages matching the provided tag.
+
+Can be a plain value or an [array value filter][docs].
+
+[docs]: https://docs.svix.com/array-value-filters"""
     event_types: t.Optional[t.List[str]] = None
     """Filter response based on the event type"""
 

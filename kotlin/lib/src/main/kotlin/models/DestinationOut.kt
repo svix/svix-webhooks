@@ -152,6 +152,13 @@ sealed class DestinationOutConfig {
             Json.encodeToJsonElement(SegmentSinkConfigOut.serializer(), segment)
     }
 
+    @VariantName("azureServiceBus")
+    data class AzureServiceBus(val azureServiceBus: AzureServiceBusConfigOut) :
+        DestinationOutConfig() {
+        override fun toJsonElement() =
+            Json.encodeToJsonElement(AzureServiceBusConfigOut.serializer(), azureServiceBus)
+    }
+
     companion object {
         private val typeMap =
             mapOf<String, (JsonElement) -> DestinationOutConfig>(
@@ -255,6 +262,15 @@ sealed class DestinationOutConfig {
                     { config ->
                         Segment(
                             Json.decodeFromJsonElement(SegmentSinkConfigOut.serializer(), config)
+                        )
+                    },
+                "azureServiceBus" to
+                    { config ->
+                        AzureServiceBus(
+                            Json.decodeFromJsonElement(
+                                AzureServiceBusConfigOut.serializer(),
+                                config,
+                            )
                         )
                     },
             )

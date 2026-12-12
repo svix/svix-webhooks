@@ -157,6 +157,13 @@ sealed class StreamSinkOutConfig {
             Json.encodeToJsonElement(SegmentSinkConfigOut.serializer(), segment)
     }
 
+    @VariantName("azureServiceBus")
+    data class AzureServiceBus(val azureServiceBus: AzureServiceBusConfigOut) :
+        StreamSinkOutConfig() {
+        override fun toJsonElement() =
+            Json.encodeToJsonElement(AzureServiceBusConfigOut.serializer(), azureServiceBus)
+    }
+
     companion object {
         private val typeMap =
             mapOf<String, (JsonElement) -> StreamSinkOutConfig>(
@@ -259,6 +266,15 @@ sealed class StreamSinkOutConfig {
                     { config ->
                         Segment(
                             Json.decodeFromJsonElement(SegmentSinkConfigOut.serializer(), config)
+                        )
+                    },
+                "azureServiceBus" to
+                    { config ->
+                        AzureServiceBus(
+                            Json.decodeFromJsonElement(
+                                AzureServiceBusConfigOut.serializer(),
+                                config,
+                            )
                         )
                     },
             )

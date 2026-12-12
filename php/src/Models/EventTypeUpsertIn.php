@@ -13,7 +13,12 @@ class EventTypeUpsertIn implements \JsonSerializable
      * @param array<string, string>|null $descriptionTranslations translated descriptions keyed by BCP 47 language tag
      * @param array|null                 $schemas                 the schema for the event type for a specific version as a JSON schema
      * @param list<string>|null          $featureFlags
-     * @param string|null                $groupName               The event type group's name
+     * @param string|null                $featureFlagsQuery       Array value filter for feature flags.
+     *
+     * Mutually exclusive with `feature_flags`. See [docs] for the filter syntax.
+     *
+     * [docs]: https://docs.svix.com/array-value-filters
+     * @param string|null $groupName The event type group's name
      */
     private function __construct(
         public readonly string $description,
@@ -22,6 +27,7 @@ class EventTypeUpsertIn implements \JsonSerializable
         public readonly ?bool $deprecated = null,
         public readonly ?array $schemas = null,
         public readonly ?array $featureFlags = null,
+        public readonly ?string $featureFlagsQuery = null,
         public readonly ?string $groupName = null,
         array $setFields = [],
     ) {
@@ -41,6 +47,7 @@ class EventTypeUpsertIn implements \JsonSerializable
             deprecated: null,
             schemas: null,
             featureFlags: null,
+            featureFlagsQuery: null,
             groupName: null,
             setFields: ['description' => true]
         );
@@ -58,6 +65,7 @@ class EventTypeUpsertIn implements \JsonSerializable
             deprecated: $this->deprecated,
             schemas: $this->schemas,
             featureFlags: $this->featureFlags,
+            featureFlagsQuery: $this->featureFlagsQuery,
             groupName: $this->groupName,
             setFields: $setFields
         );
@@ -75,6 +83,7 @@ class EventTypeUpsertIn implements \JsonSerializable
             deprecated: $this->deprecated,
             schemas: $this->schemas,
             featureFlags: $this->featureFlags,
+            featureFlagsQuery: $this->featureFlagsQuery,
             groupName: $this->groupName,
             setFields: $setFields
         );
@@ -92,6 +101,7 @@ class EventTypeUpsertIn implements \JsonSerializable
             deprecated: $deprecated,
             schemas: $this->schemas,
             featureFlags: $this->featureFlags,
+            featureFlagsQuery: $this->featureFlagsQuery,
             groupName: $this->groupName,
             setFields: $setFields
         );
@@ -109,6 +119,7 @@ class EventTypeUpsertIn implements \JsonSerializable
             deprecated: $this->deprecated,
             schemas: $schemas,
             featureFlags: $this->featureFlags,
+            featureFlagsQuery: $this->featureFlagsQuery,
             groupName: $this->groupName,
             setFields: $setFields
         );
@@ -126,6 +137,25 @@ class EventTypeUpsertIn implements \JsonSerializable
             deprecated: $this->deprecated,
             schemas: $this->schemas,
             featureFlags: $featureFlags,
+            featureFlagsQuery: $this->featureFlagsQuery,
+            groupName: $this->groupName,
+            setFields: $setFields
+        );
+    }
+
+    public function withFeatureFlagsQuery(?string $featureFlagsQuery): self
+    {
+        $setFields = $this->setFields;
+        $setFields['featureFlagsQuery'] = true;
+
+        return new self(
+            description: $this->description,
+            descriptionTranslations: $this->descriptionTranslations,
+            archived: $this->archived,
+            deprecated: $this->deprecated,
+            schemas: $this->schemas,
+            featureFlags: $this->featureFlags,
+            featureFlagsQuery: $featureFlagsQuery,
             groupName: $this->groupName,
             setFields: $setFields
         );
@@ -143,6 +173,7 @@ class EventTypeUpsertIn implements \JsonSerializable
             deprecated: $this->deprecated,
             schemas: $this->schemas,
             featureFlags: $this->featureFlags,
+            featureFlagsQuery: $this->featureFlagsQuery,
             groupName: $groupName,
             setFields: $setFields
         );
@@ -168,6 +199,9 @@ class EventTypeUpsertIn implements \JsonSerializable
         if (isset($this->setFields['featureFlags'])) {
             $data['featureFlags'] = $this->featureFlags;
         }
+        if (isset($this->setFields['featureFlagsQuery'])) {
+            $data['featureFlagsQuery'] = $this->featureFlagsQuery;
+        }
         if (isset($this->setFields['groupName'])) {
             $data['groupName'] = $this->groupName;
         }
@@ -187,6 +221,7 @@ class EventTypeUpsertIn implements \JsonSerializable
             deprecated: \Svix\Utils::deserializeBool($data, 'deprecated', false, 'EventTypeUpsertIn'),
             schemas: \Svix\Utils::getValFromJson($data, 'schemas', false, 'EventTypeUpsertIn'),
             featureFlags: \Svix\Utils::getValFromJson($data, 'featureFlags', false, 'EventTypeUpsertIn'),
+            featureFlagsQuery: \Svix\Utils::deserializeString($data, 'featureFlagsQuery', false, 'EventTypeUpsertIn'),
             groupName: \Svix\Utils::deserializeString($data, 'groupName', false, 'EventTypeUpsertIn')
         );
     }

@@ -23,4 +23,12 @@ data class EventTypeOut(
     val groupName: String? = null,
     val featureFlags: Set<String>? = null,
     val featureFlag: String? = null,
+    /**
+     * Array value filter for feature flags.
+     *
+     * Mutually exclusive with `feature_flags`. See [docs] for the filter syntax.
+     *
+     * [docs]: https://docs.svix.com/array-value-filters
+     */
+    val featureFlagsQuery: String? = null,
 )

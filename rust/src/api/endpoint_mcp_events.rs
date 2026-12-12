@@ -45,12 +45,17 @@ impl<'a> EndpointMcpEvents<'a> {
     /// Forward an MCP server's `events/unsubscribe` requests here. The
     /// subscription's endpoint is deleted. Unsubscribing from a subscription
     /// that doesn't exist succeeds, so this can be repeated.
+    ///
+    /// To end a subscription on the server's side, e.g. when a user removes it,
+    /// set `terminate` to also tell the subscriber that it ended. The
+    /// response's `terminatedDelivered` says whether the subscriber
+    /// acknowledged it.
     pub async fn unsubscribe(
         &self,
         app_id: String,
         mcp_events_unsubscribe_in: McpEventsUnsubscribeIn,
         options: Option<EndpointMcpEventsUnsubscribeOptions>,
-    ) -> Result<()> {
+    ) -> Result<McpEventsUnsubscribeOut> {
         let EndpointMcpEventsUnsubscribeOptions { idempotency_key } = options.unwrap_or_default();
 
         crate::request::Request::new(
@@ -60,7 +65,6 @@ impl<'a> EndpointMcpEvents<'a> {
         .with_path_param("app_id", app_id)
         .with_optional_header_param("idempotency-key", idempotency_key)
         .with_body_param(mcp_events_unsubscribe_in)
-        .returns_nothing()
         .execute(self.cfg)
         .await
     }

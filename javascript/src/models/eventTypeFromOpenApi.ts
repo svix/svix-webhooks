@@ -9,6 +9,7 @@ export interface EventTypeFromOpenApi {
   /** The event type group's name */
   groupName?: string | null;
   featureFlags?: string[] | null;
+  featureFlagsQuery?: string | null;
 }
 
 export const EventTypeFromOpenApiSerializer = {
@@ -20,6 +21,7 @@ export const EventTypeFromOpenApiSerializer = {
       deprecated: object["deprecated"],
       groupName: object["groupName"],
       featureFlags: object["featureFlags"],
+      featureFlagsQuery: object["featureFlagsQuery"],
     };
   },
 
@@ -31,6 +33,7 @@ export const EventTypeFromOpenApiSerializer = {
       deprecated: self.deprecated,
       groupName: self.groupName,
       featureFlags: self.featureFlags,
+      featureFlagsQuery: self.featureFlagsQuery,
     };
   },
 };

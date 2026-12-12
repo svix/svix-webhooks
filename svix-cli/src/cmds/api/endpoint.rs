@@ -182,6 +182,7 @@ pub enum EndpointCommands {
     \"disabled\": false,
     \"eventTypes\": [\"user.signup\",\"user.deleted\"],
     \"channels\": [\"project_123\",\"group_2\"],
+    \"channelsQuery\": \"project_1337\",
     \"createdAt\": \"2030-01-01T00:00:00Z\",
     \"updatedAt\": \"2030-01-01T00:00:00Z\",
     \"expiry\": \"2030-01-01T00:00:00Z\"
@@ -215,6 +216,7 @@ pub enum EndpointCommands {
   \"disabled\": false,
   \"eventTypes\": [\"user.signup\",\"user.deleted\"],
   \"channels\": [\"project_123\",\"group_2\"],
+  \"channelsQuery\": \"project_1337\",
   \"secret\": \"whsec_C2FVsBQIhrscChlQIMV+b5sSYspob7oD\",
   \"metadata\": {\"key\": \"...\"},
   \"headers\": {
@@ -232,6 +234,7 @@ pub enum EndpointCommands {
   \"disabled\": false,
   \"eventTypes\": [\"user.signup\",\"user.deleted\"],
   \"channels\": [\"project_123\",\"group_2\"],
+  \"channelsQuery\": \"project_1337\",
   \"createdAt\": \"2030-01-01T00:00:00Z\",
   \"updatedAt\": \"2030-01-01T00:00:00Z\",
   \"expiry\": \"2030-01-01T00:00:00Z\"
@@ -262,6 +265,7 @@ pub enum EndpointCommands {
   \"disabled\": false,
   \"eventTypes\": [\"user.signup\",\"user.deleted\"],
   \"channels\": [\"project_123\",\"group_2\"],
+  \"channelsQuery\": \"project_1337\",
   \"createdAt\": \"2030-01-01T00:00:00Z\",
   \"updatedAt\": \"2030-01-01T00:00:00Z\",
   \"expiry\": \"2030-01-01T00:00:00Z\"
@@ -288,6 +292,7 @@ pub enum EndpointCommands {
   \"disabled\": false,
   \"eventTypes\": [\"user.signup\",\"user.deleted\"],
   \"channels\": [\"project_123\",\"group_2\"],
+  \"channelsQuery\": \"project_1337\",
   \"metadata\": {\"key\": \"...\"}
 }\n\nExample response:
 {
@@ -300,6 +305,7 @@ pub enum EndpointCommands {
   \"disabled\": false,
   \"eventTypes\": [\"user.signup\",\"user.deleted\"],
   \"channels\": [\"project_123\",\"group_2\"],
+  \"channelsQuery\": \"project_1337\",
   \"createdAt\": \"2030-01-01T00:00:00Z\",
   \"updatedAt\": \"2030-01-01T00:00:00Z\",
   \"expiry\": \"2030-01-01T00:00:00Z\"
@@ -340,6 +346,7 @@ pub enum EndpointCommands {
   \"disabled\": true,
   \"eventTypes\": [\"...\"],
   \"channels\": [\"...\"],
+  \"channelsQuery\": \"project_1337\",
   \"metadata\": {\"key\": \"...\"}
 }\n\nExample response:
 {
@@ -352,6 +359,7 @@ pub enum EndpointCommands {
   \"disabled\": false,
   \"eventTypes\": [\"user.signup\",\"user.deleted\"],
   \"channels\": [\"project_123\",\"group_2\"],
+  \"channelsQuery\": \"project_1337\",
   \"createdAt\": \"2030-01-01T00:00:00Z\",
   \"updatedAt\": \"2030-01-01T00:00:00Z\",
   \"expiry\": \"2030-01-01T00:00:00Z\"

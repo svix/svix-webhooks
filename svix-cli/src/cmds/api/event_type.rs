@@ -150,7 +150,8 @@ pub enum EventTypeCommands {
     \"updatedAt\": \"2030-01-01T00:00:00Z\",
     \"groupName\": \"user\",
     \"featureFlags\": [\"cool-new-feature\"],
-    \"featureFlag\": \"...\"
+    \"featureFlag\": \"...\",
+    \"featureFlagsQuery\": \"...\"
   }],
   \"iterator\": \"iterator\",
   \"prevIterator\": \"-iterator\",
@@ -203,7 +204,8 @@ pub enum EventTypeCommands {
     }
   },
   \"groupName\": \"user\",
-  \"featureFlags\": [\"cool-new-feature\"]
+  \"featureFlags\": [\"cool-new-feature\"],
+  \"featureFlagsQuery\": \"...\"
 }\n\nExample response:
 {
   \"name\": \"user.signup\",
@@ -237,7 +239,8 @@ pub enum EventTypeCommands {
   \"updatedAt\": \"2030-01-01T00:00:00Z\",
   \"groupName\": \"user\",
   \"featureFlags\": [\"cool-new-feature\"],
-  \"featureFlag\": \"...\"
+  \"featureFlag\": \"...\",
+  \"featureFlagsQuery\": \"...\"
 }\n")]
     Create {
         event_type_in: crate::json::JsonOf<EventTypeIn>,
@@ -327,7 +330,8 @@ pub enum EventTypeCommands {
       },
       \"deprecated\": true,
       \"groupName\": \"user\",
-      \"featureFlags\": [\"...\"]
+      \"featureFlags\": [\"...\"],
+      \"featureFlagsQuery\": \"...\"
     }]
   }
 }\n")]
@@ -378,7 +382,8 @@ pub enum EventTypeCommands {
   \"updatedAt\": \"2030-01-01T00:00:00Z\",
   \"groupName\": \"user\",
   \"featureFlags\": [\"cool-new-feature\"],
-  \"featureFlag\": \"...\"
+  \"featureFlag\": \"...\",
+  \"featureFlagsQuery\": \"...\"
 }\n")]
     Get { event_type_name: String },
     /// Create or update an event type.
@@ -419,6 +424,7 @@ pub enum EventTypeCommands {
     }
   },
   \"featureFlags\": [\"cool-new-feature\"],
+  \"featureFlagsQuery\": \"...\",
   \"groupName\": \"user\"
 }\n\nExample response:
 {
@@ -453,7 +459,8 @@ pub enum EventTypeCommands {
   \"updatedAt\": \"2030-01-01T00:00:00Z\",
   \"groupName\": \"user\",
   \"featureFlags\": [\"cool-new-feature\"],
-  \"featureFlag\": \"...\"
+  \"featureFlag\": \"...\",
+  \"featureFlagsQuery\": \"...\"
 }\n")]
     Upsert {
         event_type_name: String,
@@ -514,6 +521,7 @@ pub enum EventTypeCommands {
     \"type\": \"object\"
   },
   \"featureFlags\": [\"cool-new-feature\"],
+  \"featureFlagsQuery\": \"...\",
   \"groupName\": \"user\"
 }\n\nExample response:
 {
@@ -548,7 +556,8 @@ pub enum EventTypeCommands {
   \"updatedAt\": \"2030-01-01T00:00:00Z\",
   \"groupName\": \"user\",
   \"featureFlags\": [\"cool-new-feature\"],
-  \"featureFlag\": \"...\"
+  \"featureFlag\": \"...\",
+  \"featureFlagsQuery\": \"...\"
 }\n")]
     Patch {
         event_type_name: String,

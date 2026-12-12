@@ -29,6 +29,7 @@ public class EndpointUpsertIn {
     @JsonProperty private Boolean disabled;
     @JsonProperty private Set<String> eventTypes;
     @JsonProperty private Set<String> channels;
+    @JsonProperty private String channelsQuery;
     @JsonProperty private Map<String, String> metadata;
 
     public EndpointUpsertIn() {}
@@ -175,6 +176,8 @@ public class EndpointUpsertIn {
     /**
      * List of message channels this endpoint listens to (omit for all).
      *
+     * <p>Mutually exclusive with `channels_query`.
+     *
      * @return channels
      */
     @javax.annotation.Nullable
@@ -184,6 +187,29 @@ public class EndpointUpsertIn {
 
     public void setChannels(Set<String> channels) {
         this.channels = channels;
+    }
+
+    public EndpointUpsertIn channelsQuery(String channelsQuery) {
+        this.channelsQuery = channelsQuery;
+        return this;
+    }
+
+    /**
+     * Array value filter for message channels this endpoint listens to.
+     *
+     * <p>Mutually exclusive with `channels`. See [docs] for the filter syntax.
+     *
+     * <p>[docs]: https://docs.svix.com/array-value-filters
+     *
+     * @return channelsQuery
+     */
+    @javax.annotation.Nullable
+    public String getChannelsQuery() {
+        return channelsQuery;
+    }
+
+    public void setChannelsQuery(String channelsQuery) {
+        this.channelsQuery = channelsQuery;
     }
 
     public EndpointUpsertIn metadata(Map<String, String> metadata) {

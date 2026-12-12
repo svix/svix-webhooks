@@ -13,9 +13,16 @@ class EndpointPatch implements \JsonSerializable
      * @param int|null $throttleRate Maximum messages per second to send to this endpoint.
      *
      * Outgoing messages will be throttled to this rate.
-     * @param string|null                $uid        the Endpoint's UID
-     * @param list<string>|null          $eventTypes
-     * @param list<string>|null          $channels
+     * @param string|null       $uid        the Endpoint's UID
+     * @param list<string>|null $eventTypes
+     * @param list<string>|null $channels   List of message channels this endpoint listens to (omit for all).
+     *
+     * Mutually exclusive with `channels_query`.
+     * @param string|null $channelsQuery Array value filter for message channels this endpoint listens to.
+     *
+     * Mutually exclusive with `channels`. See [docs] for the filter syntax.
+     *
+     * [docs]: https://docs.svix.com/array-value-filters
      * @param array<string, string>|null $metadata
      */
     private function __construct(
@@ -26,6 +33,7 @@ class EndpointPatch implements \JsonSerializable
         public readonly ?bool $disabled = null,
         public readonly ?array $eventTypes = null,
         public readonly ?array $channels = null,
+        public readonly ?string $channelsQuery = null,
         public readonly ?array $metadata = null,
         array $setFields = [],
     ) {
@@ -45,6 +53,7 @@ class EndpointPatch implements \JsonSerializable
             disabled: null,
             eventTypes: null,
             channels: null,
+            channelsQuery: null,
             metadata: null,
             setFields: []
         );
@@ -63,6 +72,7 @@ class EndpointPatch implements \JsonSerializable
             disabled: $this->disabled,
             eventTypes: $this->eventTypes,
             channels: $this->channels,
+            channelsQuery: $this->channelsQuery,
             metadata: $this->metadata,
             setFields: $setFields
         );
@@ -81,6 +91,7 @@ class EndpointPatch implements \JsonSerializable
             disabled: $this->disabled,
             eventTypes: $this->eventTypes,
             channels: $this->channels,
+            channelsQuery: $this->channelsQuery,
             metadata: $this->metadata,
             setFields: $setFields
         );
@@ -99,6 +110,7 @@ class EndpointPatch implements \JsonSerializable
             disabled: $this->disabled,
             eventTypes: $this->eventTypes,
             channels: $this->channels,
+            channelsQuery: $this->channelsQuery,
             metadata: $this->metadata,
             setFields: $setFields
         );
@@ -117,6 +129,7 @@ class EndpointPatch implements \JsonSerializable
             disabled: $this->disabled,
             eventTypes: $this->eventTypes,
             channels: $this->channels,
+            channelsQuery: $this->channelsQuery,
             metadata: $this->metadata,
             setFields: $setFields
         );
@@ -135,6 +148,7 @@ class EndpointPatch implements \JsonSerializable
             disabled: $disabled,
             eventTypes: $this->eventTypes,
             channels: $this->channels,
+            channelsQuery: $this->channelsQuery,
             metadata: $this->metadata,
             setFields: $setFields
         );
@@ -153,6 +167,7 @@ class EndpointPatch implements \JsonSerializable
             disabled: $this->disabled,
             eventTypes: $eventTypes,
             channels: $this->channels,
+            channelsQuery: $this->channelsQuery,
             metadata: $this->metadata,
             setFields: $setFields
         );
@@ -171,6 +186,26 @@ class EndpointPatch implements \JsonSerializable
             disabled: $this->disabled,
             eventTypes: $this->eventTypes,
             channels: $channels,
+            channelsQuery: $this->channelsQuery,
+            metadata: $this->metadata,
+            setFields: $setFields
+        );
+    }
+
+    public function withChannelsQuery(?string $channelsQuery): self
+    {
+        $setFields = $this->setFields;
+        $setFields['channelsQuery'] = true;
+
+        return new self(
+            description: $this->description,
+            throttleRate: $this->throttleRate,
+            uid: $this->uid,
+            url: $this->url,
+            disabled: $this->disabled,
+            eventTypes: $this->eventTypes,
+            channels: $this->channels,
+            channelsQuery: $channelsQuery,
             metadata: $this->metadata,
             setFields: $setFields
         );
@@ -189,6 +224,7 @@ class EndpointPatch implements \JsonSerializable
             disabled: $this->disabled,
             eventTypes: $this->eventTypes,
             channels: $this->channels,
+            channelsQuery: $this->channelsQuery,
             metadata: $metadata,
             setFields: $setFields
         );
@@ -220,6 +256,9 @@ class EndpointPatch implements \JsonSerializable
         if (isset($this->setFields['channels'])) {
             $data['channels'] = $this->channels;
         }
+        if (isset($this->setFields['channelsQuery'])) {
+            $data['channelsQuery'] = $this->channelsQuery;
+        }
         if (null !== $this->metadata) {
             $data['metadata'] = $this->metadata;
         }
@@ -240,6 +279,7 @@ class EndpointPatch implements \JsonSerializable
             disabled: \Svix\Utils::deserializeBool($data, 'disabled', false, 'EndpointPatch'),
             eventTypes: \Svix\Utils::getValFromJson($data, 'eventTypes', false, 'EndpointPatch'),
             channels: \Svix\Utils::getValFromJson($data, 'channels', false, 'EndpointPatch'),
+            channelsQuery: \Svix\Utils::deserializeString($data, 'channelsQuery', false, 'EndpointPatch'),
             metadata: \Svix\Utils::getValFromJson($data, 'metadata', false, 'EndpointPatch')
         );
     }

@@ -18,6 +18,14 @@ export interface EndpointOut {
   eventTypes?: string[] | null;
   /** List of message channels this endpoint listens to (omit for all). */
   channels?: string[] | null;
+  /**
+   * Array value filter for message channels this endpoint listens to.
+   *
+   * Mutually exclusive with `channels`. See [docs] for the filter syntax.
+   *
+   * [docs]: https://docs.svix.com/array-value-filters
+   */
+  channelsQuery?: string | null;
   createdAt: Date;
   updatedAt: Date;
   /**
@@ -40,6 +48,7 @@ export const EndpointOutSerializer = {
       disabled: object["disabled"],
       eventTypes: object["eventTypes"],
       channels: object["channels"],
+      channelsQuery: object["channelsQuery"],
       createdAt: new Date(object["createdAt"]),
       updatedAt: new Date(object["updatedAt"]),
       expiry: object["expiry"] ? new Date(object["expiry"]) : null,
@@ -57,6 +66,7 @@ export const EndpointOutSerializer = {
       disabled: self.disabled,
       eventTypes: self.eventTypes,
       channels: self.channels,
+      channelsQuery: self.channelsQuery,
       createdAt: self.createdAt,
       updatedAt: self.updatedAt,
       expiry: self.expiry,

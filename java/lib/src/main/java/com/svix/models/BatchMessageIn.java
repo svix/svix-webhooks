@@ -158,7 +158,7 @@ public class BatchMessageIn {
     }
 
     /**
-     * Extra parameters to pass to Transformations (for future use)
+     * Extra parameters to pass to Transformations
      *
      * @return transformationsParams
      */

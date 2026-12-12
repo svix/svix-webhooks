@@ -29,6 +29,7 @@ public class EventTypeIn {
     @JsonProperty private Object schemas;
     @JsonProperty private String groupName;
     @JsonProperty private Set<String> featureFlags;
+    @JsonProperty private String featureFlagsQuery;
 
     public EventTypeIn() {}
 
@@ -201,6 +202,29 @@ public class EventTypeIn {
 
     public void setFeatureFlags(Set<String> featureFlags) {
         this.featureFlags = featureFlags;
+    }
+
+    public EventTypeIn featureFlagsQuery(String featureFlagsQuery) {
+        this.featureFlagsQuery = featureFlagsQuery;
+        return this;
+    }
+
+    /**
+     * Array value filter for feature flags.
+     *
+     * <p>Mutually exclusive with `feature_flags`. See [docs] for the filter syntax.
+     *
+     * <p>[docs]: https://docs.svix.com/array-value-filters
+     *
+     * @return featureFlagsQuery
+     */
+    @javax.annotation.Nullable
+    public String getFeatureFlagsQuery() {
+        return featureFlagsQuery;
+    }
+
+    public void setFeatureFlagsQuery(String featureFlagsQuery) {
+        this.featureFlagsQuery = featureFlagsQuery;
     }
 
     /**
