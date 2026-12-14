@@ -10,6 +10,7 @@ The Svix Bridge changelog has moved to [bridge/ChangeLog.md](./bridge/ChangeLog.
 * Libs/All **(Breaking)**: Add the `terminate` option to `endpoint.mcpEvents.unsubscribe`, which now returns `McpEventsUnsubscribeOut`
 * Libs/All **(Breaking)**: `ingest.source.rotateToken` now takes a `RotateTokenIn` argument with an optional grace period. The old token stays valid for 24 hours by default
 * Libs: Message and attempt list filters for channels and tags now accept array value filters
+* Libs/C#: Use the token's region for the server URL when `SvixOptions` is passed without a `serverUrl`
 * Libs/Ruby: Drop support for Ruby 3.2, which is EOL upstream
 * Libs/PHP: Fix `TypeError` on connection errors when the `debug` option is enabled
 * Libs/PHP: Respect the `numRetries` and `retryScheduleMs` options, which were previously ignored
