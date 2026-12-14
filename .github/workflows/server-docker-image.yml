@@ -25,7 +25,7 @@ jobs:
         run: docker compose build
 
       - name: Run server with docker-compose
-        run: docker compose up -d
+        run: docker compose -f docker-compose.yml -f docker-compose.testing-override.yml up --detach --wait
 
       - name: Check server container is up and running
         run: curl --retry 5 --retry-all-errors http://localhost:8071/api/v1/health/
