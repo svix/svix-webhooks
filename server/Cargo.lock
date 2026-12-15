@@ -5767,7 +5767,7 @@ dependencies = [
 
 [[package]]
 name = "svix-server"
-version = "1.106.0"
+version = "1.107.0"
 dependencies = [
  "aide",
  "anyhow",
@@ -5854,7 +5854,7 @@ dependencies = [
 
 [[package]]
 name = "svix-server-derive"
-version = "1.106.0"
+version = "1.107.0"
 dependencies = [
  "proc-macro2",
  "quote",
