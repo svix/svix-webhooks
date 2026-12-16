@@ -99,7 +99,7 @@ jobs:
             checkinstall=1.* \
             curl \
             libssl-dev=* \
-            pkg-config=1.8.* \
+            pkgconf=2.* \
             zlib1g-dev=1:*
 
       - name: Clippy
