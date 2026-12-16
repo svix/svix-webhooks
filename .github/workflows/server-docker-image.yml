@@ -16,7 +16,7 @@ defaults:
 jobs:
   test-image:
     name: Server docker image CI
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
 
     steps:
       - uses: actions/checkout@v7.0.1
@@ -40,7 +40,7 @@ jobs:
 
   hadolint:
     name: Server docker image hadolint
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
 
     steps:
       - uses: actions/checkout@v7.0.1
