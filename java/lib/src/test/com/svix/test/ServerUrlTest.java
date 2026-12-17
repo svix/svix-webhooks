@@ -1,6 +1,7 @@
 package com.svix.test;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNull;
 
 import com.svix.Svix;
 import com.svix.SvixOptions;
@@ -78,5 +79,17 @@ public class ServerUrlTest {
         assertEquals(
                 "https://api.example.com/api/v1/app",
                 svxWithMultiSlash.getHttpClient().newUrlBuilder().encodedPath("/api/v1/app").build().toString());
+    }
+
+    @Test
+    public void testReusedOptionsDoNotKeepTheFirstTokenRegion() {
+        SvixOptions options = new SvixOptions();
+
+        Svix euSvx = new Svix("testsk.eu", options);
+        Svix usSvx = new Svix("testsk.us", options);
+
+        assertEquals("https://api.eu.svix.com/", euSvx.getHttpClient().getBaseUrl().toString());
+        assertEquals("https://api.us.svix.com/", usSvx.getHttpClient().getBaseUrl().toString());
+        assertNull(options.getServerUrl());
     }
 }
