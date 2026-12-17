@@ -35,7 +35,7 @@ services:
       POSTGRES_PASSWORD: postgres
 
   pgbouncer:
-    image: "docker.io/edoburu/pgbouncer:v1.24.1-p1"
+    image: "docker.io/edoburu/pgbouncer:v1.26.2-p1"
     healthcheck:
       test: "pg_isready -h localhost"
       interval: 30s
