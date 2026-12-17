@@ -6262,6 +6262,21 @@
                     "timestamp": {
                         "type": "string",
                         "format": "date-time"
+                    },
+                    "tags": {
+                        "description": "List of free-form tags that can be filtered by when listing messages.\n\nThis field currently exists only for compatibility with the Svix Cloud API. If you want message tags in Svix Server OSS, please open an issue.",
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        },
+                        "uniqueItems": true,
+                        "nullable": true
+                    },
+                    "deliverAt": {
+                        "description": "The date and time at which the message will be delivered.\n\nThis field currently exists only for compatibility with the Svix Cloud API. If you want scheduled delivery in Svix Server OSS, please open an issue.",
+                        "type": "string",
+                        "format": "date-time",
+                        "nullable": true
                     }
                 }
             },
@@ -6557,6 +6572,19 @@
                     "featureFlagsQuery": {
                         "description": "Array value filter for feature flags.\n\nThis field currently exists only for compatibility with the Svix Cloud API. If you want array value filters in Svix Server OSS, please open an issue.",
                         "type": "string",
+                        "nullable": true
+                    },
+                    "groupName": {
+                        "description": "The event type group's name.\n\nThis field currently exists only for compatibility with the Svix Cloud API. If you want event type groups in Svix Server OSS, please open an issue.",
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "descriptionTranslations": {
+                        "description": "Translated descriptions keyed by BCP 47 language tag.\n\nThis field currently exists only for compatibility with the Svix Cloud API. If you want translated descriptions in Svix Server OSS, please open an issue.",
+                        "type": "object",
+                        "additionalProperties": {
+                            "type": "string"
+                        },
                         "nullable": true
                     }
                 }
@@ -6925,6 +6953,11 @@
                     "timestamp": {
                         "type": "string",
                         "format": "date-time"
+                    },
+                    "msg": {
+                        "description": "The message that this attempt delivers.\n\nThis field currently exists only for compatibility with the Svix Cloud API. If you want the message in attempt responses in Svix Server OSS, please open an issue.",
+                        "$ref": "#/components/schemas/MessageOut",
+                        "nullable": true
                     }
                 }
             },
@@ -7211,6 +7244,21 @@
                     "timestamp": {
                         "type": "string",
                         "format": "date-time"
+                    },
+                    "tags": {
+                        "description": "List of free-form tags that can be filtered by when listing messages.\n\nThis field currently exists only for compatibility with the Svix Cloud API. If you want message tags in Svix Server OSS, please open an issue.",
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        },
+                        "uniqueItems": true,
+                        "nullable": true
+                    },
+                    "deliverAt": {
+                        "description": "The date and time at which the message will be delivered.\n\nThis field currently exists only for compatibility with the Svix Cloud API. If you want scheduled delivery in Svix Server OSS, please open an issue.",
+                        "type": "string",
+                        "format": "date-time",
+                        "nullable": true
                     }
                 }
             },

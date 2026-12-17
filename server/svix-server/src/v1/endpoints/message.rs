@@ -210,6 +210,18 @@ pub struct MessageOut {
     pub id: MessageId,
     #[serde(rename = "timestamp")]
     pub created_at: DateTime<Utc>,
+    /// List of free-form tags that can be filtered by when listing messages.
+    ///
+    /// This field currently exists only for compatibility with the Svix Cloud API.
+    /// If you want message tags in Svix Server OSS, please open an issue.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub tags: Option<BTreeSet<String>>,
+    /// The date and time at which the message will be delivered.
+    ///
+    /// This field currently exists only for compatibility with the Svix Cloud API.
+    /// If you want scheduled delivery in Svix Server OSS, please open an issue.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub deliver_at: Option<DateTime<Utc>>,
 }
 
 impl MessageOut {
@@ -244,6 +256,8 @@ impl MessageOut {
             channels: model.channels,
             id: model.id,
             created_at: model.created_at.into(),
+            tags: None,
+            deliver_at: None,
         }
     }
 }

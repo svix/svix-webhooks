@@ -382,7 +382,13 @@ class ObjectSchema(Schema):
                         context.error(
                             f"property {property} is required by libs, not in OSS"
                         )
-                        continue
+                    elif context.check_mode == CheckMode.RESPONSE:
+                        # The SDKs expose this property, but OSS never returns it.
+                        context.error(
+                            f"response property {property} is in libs, not in OSS. "
+                            "Add it to the response type in svix-server."
+                        )
+                    continue
                 case (ours, None):
                     if ours_is_required:
                         context.error(
