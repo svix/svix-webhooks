@@ -3,63 +3,26 @@ package svix
 
 import (
 	"fmt"
-	"net/http"
-	"net/url"
 	"regexp"
 	"runtime"
-	"strings"
-	"time"
 
 	"github.com/svix/svix-webhooks/v2/go/internal"
 )
 
-type (
-	SvixOptions struct {
-		ServerUrl        *url.URL
-		HTTPClient       *http.Client
-		TransportWrapper func(http.RoundTripper) http.RoundTripper
-		RetrySchedule    *[]time.Duration
-		Debug            bool
-	}
-	Svix struct {
-		// hidden field. allows me to override the user agent in `SvixHttpClient.DefaultHeaders["User-Agent"]`
-		// to override the user agent use `SetUseragentSuffix`
-		client *internal.SvixHttpClient
-	}
-)
+type Svix struct {
+	// hidden field. allows me to override the user agent in `SvixHttpClient.DefaultHeaders["User-Agent"]`
+	// to override the user agent use `SetUseragentSuffix`
+	client *internal.SvixHttpClient
+}
 
 func New(token string, options *SvixOptions) (*Svix, error) {
-	svixHttpClient := internal.DefaultSvixHttpClient(getDefaultBaseUrl(token))
-
-	if options != nil {
-		if options.ServerUrl != nil {
-			svixHttpClient.BaseURL = options.ServerUrl.String()
-		}
-		if options.RetrySchedule != nil {
-			if len(*options.RetrySchedule) > 5 {
-				return nil, fmt.Errorf("number of retries must not exceed 5")
-			}
-			svixHttpClient.RetrySchedule = *options.RetrySchedule
-
-		}
-		if options.HTTPClient != nil {
-			svixHttpClient.HTTPClient = options.HTTPClient
-		}
-		if options.TransportWrapper != nil {
-			// Wrap a copy, so that a caller-provided client is not modified.
-			httpClient := *svixHttpClient.HTTPClient
-			httpClient.Transport = options.TransportWrapper(httpClient.Transport)
-			svixHttpClient.HTTPClient = &httpClient
-		}
-		svixHttpClient.Debug = options.Debug
-
+	httpClient, err := options.makeHttpClient(token)
+	if err != nil {
+		return nil, err
 	}
 
-	svixHttpClient.DefaultHeaders["Authorization"] = fmt.Sprintf("Bearer %s", token)
-	svixHttpClient.DefaultHeaders["User-Agent"] = fmt.Sprintf("svix-libs/%s/go go/%s", Version, runtime.Version())
-
 	svx := Svix{
-		client: &svixHttpClient,
+		client: &httpClient,
 	}
 	return &svx, nil
 }
@@ -102,25 +65,5 @@ func (s Svix) SetUserAgentSuffix(userAgentSuffix string) error {
 	s.client.DefaultHeaders["User-Agent"] = fmt.Sprintf("svix-libs/%s/go/%s go/%s", Version, userAgentSuffix, runtime.Version())
 	return nil
 }
-
-func getDefaultBaseUrl(token string) string {
-	var tokenParts = strings.Split(token, ".")
-	var region = tokenParts[len(tokenParts)-1]
-	switch region {
-	case "us":
-		return "https://api.us.svix.com"
-	case "eu":
-		return "https://api.eu.svix.com"
-	case "in":
-		return "https://api.in.svix.com"
-	case "ca":
-		return "https://api.ca.svix.com"
-	case "au":
-		return "https://api.au.svix.com"
-	default:
-		return "https://api.svix.com"
-	}
-}
-
 
 {% do set_summary_filename("svix.go") -%}
