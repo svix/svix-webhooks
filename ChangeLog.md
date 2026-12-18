@@ -6,6 +6,7 @@ The Svix Server changelog has moved to [server/ChangeLog.md](./server/ChangeLog.
 The Svix Bridge changelog has moved to [bridge/ChangeLog.md](./bridge/ChangeLog.md).
 
 ## Unreleased
+* Libs/Go: Don't modify the caller's `HTTPClient` when `TransportWrapper` is set
 * Libs: Add Azure Service Bus as a stream sink and destination type
 * Libs/All **(Breaking)**: Add the `terminate` option to `endpoint.mcpEvents.unsubscribe`, which now returns `McpEventsUnsubscribeOut`
 * Libs/All **(Breaking)**: `ingest.source.rotateToken` now takes a `RotateTokenIn` argument with an optional grace period. The old token stays valid for 24 hours by default
