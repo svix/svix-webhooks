@@ -19,7 +19,7 @@ type SvixOptions struct {
 	Debug            bool
 }
 
-func (options *SvixOptions) makeHttpClient(token string) (internal.SvixHttpClient, error) {
+func (options *SvixOptions) makeHttpClient(token string) (*internal.SvixHttpClient, error) {
 	svixHttpClient := internal.DefaultSvixHttpClient(getDefaultBaseUrl(token))
 
 	if options != nil {
@@ -28,7 +28,7 @@ func (options *SvixOptions) makeHttpClient(token string) (internal.SvixHttpClien
 		}
 		if options.RetrySchedule != nil {
 			if len(*options.RetrySchedule) > 5 {
-				return internal.SvixHttpClient{}, fmt.Errorf("number of retries must not exceed 5")
+				return nil, fmt.Errorf("number of retries must not exceed 5")
 			}
 			svixHttpClient.RetrySchedule = *options.RetrySchedule
 		}
@@ -47,7 +47,7 @@ func (options *SvixOptions) makeHttpClient(token string) (internal.SvixHttpClien
 	svixHttpClient.DefaultHeaders["Authorization"] = fmt.Sprintf("Bearer %s", token)
 	svixHttpClient.DefaultHeaders["User-Agent"] = fmt.Sprintf("svix-libs/%s/go go/%s", Version, runtime.Version())
 
-	return svixHttpClient, nil
+	return &svixHttpClient, nil
 }
 
 func getDefaultBaseUrl(token string) string {

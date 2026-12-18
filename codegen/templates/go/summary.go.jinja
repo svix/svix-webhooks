@@ -22,7 +22,7 @@ func New(token string, options *SvixOptions) (*Svix, error) {
 	}
 
 	svx := Svix{
-		client: &httpClient,
+		client: httpClient,
 	}
 	return &svx, nil
 }
