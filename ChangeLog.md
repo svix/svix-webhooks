@@ -17,6 +17,7 @@ The Svix Bridge changelog has moved to [bridge/ChangeLog.md](./bridge/ChangeLog.
 * Libs/PHP: Respect the `numRetries` and `retryScheduleMs` options, which were previously ignored
 * Libs/Rust: Bump MSRV to 1.89.0
 * Libs/Go, Rust, Java, Kotlin, C#: Use the official Standard Webhooks libraries for webhook signing and verification
+* Libs/JavaScript: Retry requests when reading a successful response body times out or the connection drops
 
 ## Version 2.11.2
 * Libs/Javascript: Add Bun compatibility regression tests
