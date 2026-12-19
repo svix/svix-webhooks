@@ -13,7 +13,7 @@ defaults:
 jobs:
   check-fmt:
     name: Check formatting
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     steps:
       - uses: actions/checkout@v7.0.1
 
@@ -27,7 +27,7 @@ jobs:
 
   cargo-sort:
     name: 'Run cargo-sort'
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     steps:
       - uses: actions/checkout@v7.0.1
         name: Checkout
@@ -42,7 +42,7 @@ jobs:
 
   hadolint:
     name: Run Hadolint
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     steps:
       - uses: actions/checkout@v7.0.1
       - uses: hadolint/hadolint-action@v3.5.0
@@ -51,7 +51,7 @@ jobs:
 
   test-versions:
     name: CLI Lint
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     strategy:
       matrix:
         # keep this in sync with svix-cli/Cargo.toml MSRV

@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: © 2022 Svix Authors
 // SPDX-License-Identifier: MIT
 
+use std::collections::HashMap;
+
 use aide::axum::{
     ApiRouter,
     routing::{get_with, post, post_with},
@@ -366,6 +368,18 @@ pub struct EventTypeOut {
     /// If you want array value filters in Svix Server OSS, please open an issue.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub feature_flags_query: Option<String>,
+    /// The event type group's name.
+    ///
+    /// This field currently exists only for compatibility with the Svix Cloud API.
+    /// If you want event type groups in Svix Server OSS, please open an issue.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub group_name: Option<String>,
+    /// Translated descriptions keyed by BCP 47 language tag.
+    ///
+    /// This field currently exists only for compatibility with the Svix Cloud API.
+    /// If you want translated descriptions in Svix Server OSS, please open an issue.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub description_translations: Option<HashMap<String, String>>,
 }
 
 impl EventTypeOut {
@@ -392,6 +406,8 @@ impl From<eventtype::Model> for EventTypeOut {
                 .map(|feature_flag| FeatureFlagSet::from([feature_flag])),
             feature_flag: model.feature_flag,
             feature_flags_query: None,
+            group_name: None,
+            description_translations: None,
 
             created_at: model.created_at.into(),
             updated_at: model.updated_at.into(),

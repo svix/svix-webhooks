@@ -1,14 +1,20 @@
 # Changelog
 
 ## Unreleased
+* Add `tags` and `deliverAt` to `MessageOut`, `groupName` and `descriptionTranslations` to `EventTypeOut`, and `msg` to `MessageAttemptOut` for cloud API parity (Svix Server OSS never sets them for now)
 
-## Version 1.106.0
+## Version 1.107.0
 * Replace `jemalloc` with `mimalloc`
+* Change the base image for our Docker releases from Debian to [Wolfi](https://github.com/wolfi-dev)
 * Add `CatchPanicLayer` to more-cleanly handle any panics in handlers
 * Drop log level for end-of-stream to TRACE
 * The `webhook-id`, `webhook-timestamp`, and `webhook-signature` headers are now blocked from being overridden by EndpointHeaders regardless of the whitelabel-headers configuration for an application. `svix-id`, `svix-timestamp`, and `svix-signature` were already blocked.
 * Add `featureFlags` (plural) to event types API for cloud API parity; only a single value is supported for now
 * Add `channelsQuery` to `EndpointOut` and `featureFlagsQuery` to `EventTypeOut` for cloud API parity / future SDK compatibility (both always `null` for now)
+
+## Version 1.106.0
+Failed the publishing workflow and thus never fully released. The git tag contains all the changes
+from version 1.107.0 except the change of the Docker base image, but using it is discouraged.
 
 ## Version 1.105.0
 * Read at most 20000 bytes of an endpoint's response body instead of buffering it whole and truncating afterwards, so

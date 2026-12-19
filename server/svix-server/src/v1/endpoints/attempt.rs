@@ -81,6 +81,12 @@ pub struct MessageAttemptOut {
 
     #[serde(rename = "timestamp")]
     pub created_at: DateTime<Utc>,
+    /// The message that this attempt delivers.
+    ///
+    /// This field currently exists only for compatibility with the Svix Cloud API.
+    /// If you want the message in attempt responses in Svix Server OSS, please open an issue.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub msg: Option<MessageOut>,
 }
 
 impl From<messageattempt::Model> for MessageAttemptOut {
@@ -98,6 +104,7 @@ impl From<messageattempt::Model> for MessageAttemptOut {
 
             id: model.id,
             created_at: model.created_at.into(),
+            msg: None,
         }
     }
 }
