@@ -130,7 +130,7 @@ module Svix
           if v.is_a?(Array)
             encoded_query_pairs.append("#{k}=" + CGI.escape(v.sort.join(",")))
           elsif v.is_a?(Time)
-            encoded_query_pairs.append("#{k}=#{CGI.escape(v.utc.to_datetime.rfc3339)}")
+            encoded_query_pairs.append("#{k}=#{CGI.escape(v.getutc.to_datetime.rfc3339)}")
           else
             encoded_query_pairs.append("#{k}=#{CGI.escape(v.to_s)}")
           end
