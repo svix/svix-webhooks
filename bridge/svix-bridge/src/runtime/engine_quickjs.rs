@@ -35,6 +35,43 @@ pub enum ScriptError {
     OutOfMemory,
 }
 
+impl From<rquickjs::CaughtError<'_>> for ScriptError {
+    fn from(e: rquickjs::CaughtError<'_>) -> Self {
+        match e {
+            rquickjs::CaughtError::Exception(exc) => match exc.message().as_deref() {
+                Some("interrupted") => Self::ProcessTimeout,
+                Some("out of memory") => Self::OutOfMemory,
+                _ => Self::ExecutionException {
+                    message: exc
+                        .message()
+                        .unwrap_or_else(|| "<unknown error>".to_string()),
+                    stack: exc.stack(),
+                },
+            },
+            rquickjs::CaughtError::Error(err) => {
+                let stringified = format!("{err:?}");
+                Self::ExecutionException {
+                    message: stringified,
+                    stack: None,
+                }
+            }
+            rquickjs::CaughtError::Value(v) => {
+                // OOM is represented by raising `null` as an exception, instead of some dedicated
+                // singleton
+                if v.is_null() {
+                    Self::OutOfMemory
+                } else {
+                    let stringified = format!("{v:?}");
+                    Self::ExecutionException {
+                        message: stringified,
+                        stack: None,
+                    }
+                }
+            }
+        }
+    }
+}
+
 #[derive(Clone, Trace, JsLifetime)]
 #[rquickjs::class(frozen)]
 struct Console {}
@@ -97,41 +134,6 @@ fn set_timeout<'js>(
     Class::instance(ctx, Timeout { abort })
 }
 
-fn handle_caught_error(e: rquickjs::CaughtError<'_>) -> ScriptError {
-    match e {
-        rquickjs::CaughtError::Exception(exc) => match exc.message().as_deref() {
-            Some("interrupted") => ScriptError::ProcessTimeout,
-            Some("out of memory") => ScriptError::OutOfMemory,
-            _ => ScriptError::ExecutionException {
-                message: exc
-                    .message()
-                    .unwrap_or_else(|| "<unknown error>".to_string()),
-                stack: exc.stack(),
-            },
-        },
-        rquickjs::CaughtError::Error(err) => {
-            let stringified = format!("{err:?}");
-            ScriptError::ExecutionException {
-                message: stringified,
-                stack: None,
-            }
-        }
-        rquickjs::CaughtError::Value(v) => {
-            // OOM is represented by raising `null` as an exception, instead of some dedicated
-            // singleton
-            if v.is_null() {
-                ScriptError::OutOfMemory
-            } else {
-                let stringified = format!("{v:?}");
-                ScriptError::ExecutionException {
-                    message: stringified,
-                    stack: None,
-                }
-            }
-        }
-    }
-}
-
 #[tracing::instrument(skip_all, level="debug", fields(error=Empty, runtime_us=Empty, max_memory_bytes=Empty))]
 pub async fn run_script(
     input: TransformerInput,
@@ -173,7 +175,7 @@ async fn init_context(
             globals
                 .set("setTimeout", Func::from(set_timeout))
                 .map_err(ScriptError::InternalError)?;
-            Ok(())
+            Ok::<_, ScriptError>(())
         })
         .await?;
     Ok(context)
@@ -196,19 +198,18 @@ async fn exec_script<'a>(
 ) -> Result<rquickjs::Value<'a>, ScriptError> {
     let future = ctx
         .eval_with_options::<Promise<'_>, String>(script, options())
-        .catch(&ctx)
-        .map_err(handle_caught_error)?;
+        .catch(&ctx)?;
     // A script can await a promise that never settles, and while it does so no JavaScript is
     // running for the interrupt handler to interrupt, so the same deadline is enforced here
     // too.
-    tokio::time::timeout_at(
+    let value = tokio::time::timeout_at(
         tokio::time::Instant::from_std(deadline),
         future.into_future::<rquickjs::Value<'_>>(),
     )
     .await
     .map_err(|_elapsed| ScriptError::ProcessTimeout)?
-    .catch(&ctx)
-    .map_err(handle_caught_error)
+    .catch(&ctx)?;
+    Ok(value)
 }
 
 async fn run_script_inner(
@@ -229,7 +230,7 @@ async fn run_script_inner(
             globals
                 .set("script_input", serialized)
                 .map_err(ScriptError::InternalError)?;
-            Ok(())
+            Ok::<_, ScriptError>(())
         })
         .instrument(tracing::debug_span!("rquickjs_serialize"))
         .await?;
@@ -240,7 +241,7 @@ async fn run_script_inner(
         .await;
 
     let value = context
-        .async_with(async |ctx| {
+        .async_with(async |ctx| -> Result<_, ScriptError> {
             // The script is evaluated as an async function (see `promise` above), so awaiting here
             // lets `handler` be async as well; awaiting a plain value is a no-op.
             script.push_str(";\n await handler(script_input)");
