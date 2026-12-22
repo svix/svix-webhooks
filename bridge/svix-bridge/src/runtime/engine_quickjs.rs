@@ -9,6 +9,7 @@ use rquickjs::{
     class::Trace,
     context::EvalOptions,
     function::{Opt, Rest},
+    markers::ParallelSend,
     prelude::Func,
 };
 use svix_bridge_types::{TransformerInput, TransformerOutput};
@@ -22,6 +23,8 @@ pub enum ScriptError {
     SetupError(rquickjs::Error),
     #[error("unexpected QuickJS error: {0}")]
     NotAnException(rquickjs::Error),
+    #[error("failed to resolve JobError value: {0}")]
+    MissingJobErrorValue(rquickjs::Error),
     #[error("unable to serialize input: {0}")]
     InvalidInput(rquickjs_serde::Error),
     #[error("exception raised by JavaScript code: {message:?} {}", stack.as_deref().unwrap_or(""))]
@@ -35,6 +38,22 @@ pub enum ScriptError {
     ProcessTimeout,
     #[error("maximum RAM use exceeded")]
     OutOfMemory,
+}
+
+impl ScriptError {
+    fn from_caught_value(v: Value<'_>) -> Self {
+        // OOM is represented by raising `null` as an exception, instead of some dedicated
+        // singleton
+        if v.is_null() {
+            Self::OutOfMemory
+        } else {
+            let stringified = format!("{v:?}");
+            Self::ExecutionException {
+                message: stringified,
+                stack: None,
+            }
+        }
+    }
 }
 
 impl From<rquickjs::CaughtError<'_>> for ScriptError {
@@ -51,19 +70,7 @@ impl From<rquickjs::CaughtError<'_>> for ScriptError {
                 },
             },
             rquickjs::CaughtError::Error(err) => Self::NotAnException(err),
-            rquickjs::CaughtError::Value(v) => {
-                // OOM is represented by raising `null` as an exception, instead of some dedicated
-                // singleton
-                if v.is_null() {
-                    Self::OutOfMemory
-                } else {
-                    let stringified = format!("{v:?}");
-                    Self::ExecutionException {
-                        message: stringified,
-                        stack: None,
-                    }
-                }
-            }
+            rquickjs::CaughtError::Value(v) => Self::from_caught_value(v),
         }
     }
 }
@@ -237,7 +244,7 @@ async fn run_script_inner(
         .await;
 
     let value = context
-        .async_with(async |ctx| -> Result<_, ScriptError> {
+        .async_with_(async |ctx| -> Result<_, ScriptError> {
             // The script is evaluated as an async function (see `promise` above), so awaiting here
             // lets `handler` be async as well; awaiting a plain value is a no-op.
             script.push_str(";\n await handler(script_input)");
@@ -289,7 +296,7 @@ pub async fn validate_script(src: &str) -> Result<()> {
         .await;
 
     context
-        .async_with(async |ctx| {
+        .async_with_(async |ctx| {
             let mut script = "(function wrapper() { ".to_owned();
             script.push_str(src);
             script.push_str("})");
@@ -300,7 +307,40 @@ pub async fn validate_script(src: &str) -> Result<()> {
 
             Ok(())
         })
-        .await
+        .await?;
+    Ok(())
+}
+
+trait AsyncContextExt {
+    // rquickjs 0.15 changed async_with to return `Result<T, JobError>` instead of `T`,
+    // where JobError is just an identifier to a JS exception, if one was thrown.
+    //
+    // Resolving the exception value requires access to the runtime and another async call,
+    // so we encapsulate that whole dance in this helper function.
+    fn async_with_<R: ParallelSend + 'static>(
+        &self,
+        fut: impl for<'js> AsyncFnOnce(Ctx<'js>) -> Result<R, ScriptError> + ParallelSend,
+    ) -> impl Future<Output = Result<R, ScriptError>>;
+}
+
+impl AsyncContextExt for rquickjs::AsyncContext {
+    async fn async_with_<R: ParallelSend + 'static>(
+        &self,
+        fut: impl for<'js> AsyncFnOnce(Ctx<'js>) -> Result<R, ScriptError> + ParallelSend,
+    ) -> Result<R, ScriptError> {
+        match self.async_with(fut).await {
+            Ok(r) => r,
+            Err(e) => {
+                self.with(|ctx| {
+                    let exc_value = e
+                        .into_value(&ctx)
+                        .map_err(ScriptError::MissingJobErrorValue)?;
+                    Err(ScriptError::from_caught_value(exc_value))
+                })
+                .await
+            }
+        }
+    }
 }
 
 #[cfg(test)]
