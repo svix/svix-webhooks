@@ -19,7 +19,7 @@ use tracing::{Instrument as _, field::Empty};
 #[derive(Error, Debug)]
 pub enum ScriptError {
     #[error("internal error setting up the JavaScript interpreter: {0}")]
-    InternalError(rquickjs::Error),
+    SetupError(rquickjs::Error),
     #[error("unable to serialize input: {0}")]
     InvalidInput(rquickjs_serde::Error),
     #[error("exception raised by JavaScript code: {message:?} {}", stack.as_deref().unwrap_or(""))]
@@ -162,19 +162,19 @@ async fn init_context(
 ) -> Result<rquickjs::AsyncContext, ScriptError> {
     let context = rquickjs::AsyncContext::full(runtime)
         .await
-        .map_err(ScriptError::InternalError)?;
+        .map_err(ScriptError::SetupError)?;
     context
         .with(move |ctx| {
             let globals = ctx.globals();
             globals
                 .set("console", Console {})
-                .map_err(ScriptError::InternalError)?;
+                .map_err(ScriptError::SetupError)?;
             globals
                 .set("clearTimeout", Func::from(clear_timeout))
-                .map_err(ScriptError::InternalError)?;
+                .map_err(ScriptError::SetupError)?;
             globals
                 .set("setTimeout", Func::from(set_timeout))
-                .map_err(ScriptError::InternalError)?;
+                .map_err(ScriptError::SetupError)?;
             Ok::<_, ScriptError>(())
         })
         .await?;
@@ -217,7 +217,7 @@ async fn run_script_inner(
     mut script: String,
     max_duration: Duration,
 ) -> Result<TransformerOutput, ScriptError> {
-    let runtime = rquickjs::AsyncRuntime::new().map_err(ScriptError::InternalError)?;
+    let runtime = rquickjs::AsyncRuntime::new().map_err(ScriptError::SetupError)?;
     runtime.set_memory_limit(MAX_RAM_BYTES).await;
 
     let context = init_context(&runtime).await?;
@@ -229,7 +229,7 @@ async fn run_script_inner(
                 rquickjs_serde::to_value(ctx, &input).map_err(ScriptError::InvalidInput)?;
             globals
                 .set("script_input", serialized)
-                .map_err(ScriptError::InternalError)?;
+                .map_err(ScriptError::SetupError)?;
             Ok::<_, ScriptError>(())
         })
         .instrument(tracing::debug_span!("rquickjs_serialize"))
@@ -280,7 +280,7 @@ async fn run_script_inner(
 
 /// Checks that the input parses as valid JavaScript, giving the parser's error back on failure.
 pub async fn validate_script(src: &str) -> Result<()> {
-    let runtime = rquickjs::AsyncRuntime::new().map_err(ScriptError::InternalError)?;
+    let runtime = rquickjs::AsyncRuntime::new().map_err(ScriptError::SetupError)?;
     runtime.set_memory_limit(MAX_RAM_BYTES).await;
 
     let max_duration = Duration::from_millis(20);
