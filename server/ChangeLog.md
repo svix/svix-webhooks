@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased
+
+## Version 1.107.1
 * Add `tags` and `deliverAt` to `MessageOut`, `groupName` and `descriptionTranslations` to `EventTypeOut`, and `msg` to `MessageAttemptOut` for cloud API parity (Svix Server OSS never sets them for now)
 * Bump dependencies for RUSTSEC-2026-0338, RUSTSEC-2026-0340, RUSTSEC-2026-0343, RUSTSEC-2026-0442, RUSTSEC-2026-0459, RUSTSEC-2026-0486, RUSTSEC-2026-0523, RUSTSEC-2026-0524 and RUSTSEC-2026-0538
 * Bump `hickory-resolver` to 0.26.4
