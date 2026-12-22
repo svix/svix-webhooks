@@ -20,6 +20,8 @@ use tracing::{Instrument as _, field::Empty};
 pub enum ScriptError {
     #[error("internal error setting up the JavaScript interpreter: {0}")]
     SetupError(rquickjs::Error),
+    #[error("unexpected QuickJS error: {0}")]
+    NotAnException(rquickjs::Error),
     #[error("unable to serialize input: {0}")]
     InvalidInput(rquickjs_serde::Error),
     #[error("exception raised by JavaScript code: {message:?} {}", stack.as_deref().unwrap_or(""))]
@@ -48,13 +50,7 @@ impl From<rquickjs::CaughtError<'_>> for ScriptError {
                     stack: exc.stack(),
                 },
             },
-            rquickjs::CaughtError::Error(err) => {
-                let stringified = format!("{err:?}");
-                Self::ExecutionException {
-                    message: stringified,
-                    stack: None,
-                }
-            }
+            rquickjs::CaughtError::Error(err) => Self::NotAnException(err),
             rquickjs::CaughtError::Value(v) => {
                 // OOM is represented by raising `null` as an exception, instead of some dedicated
                 // singleton
