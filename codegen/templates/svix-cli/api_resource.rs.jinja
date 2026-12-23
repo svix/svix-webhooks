@@ -1,4 +1,8 @@
 // this file is @generated
+
+#![allow(unknown_lints)]
+#![allow(clippy::large_unopt_stack_frames)]
+
 {% set resource_type_name = resource.name | to_upper_camel_case -%}
 {% set resource_id_name %}{{ resource.name | to_snake_case }}_id{% endset -%}
 {% if resource.name == "application" %}{% set resource_id_name = "app_id" %}{% endif -%}
@@ -166,11 +170,10 @@ pub struct {{ resource_type_name }}Args {
     pub command: {{ resource_type_name }}Commands,
 }
 
-#[allow(clippy::large_enum_variant)]
 #[derive(Subcommand)]
 pub enum {{ resource_type_name }}Commands {
     {% for name, sub in resource.subresources | items -%}
-        {{ name | to_upper_camel_case }}({{ sub.name | to_upper_camel_case }}Args),
+        {{ name | to_upper_camel_case }}(Box<{{ sub.name | to_upper_camel_case }}Args>),
     {% endfor -%}
 
     {% for op in resource.operations -%}
@@ -227,7 +230,7 @@ pub enum {{ resource_type_name }}Commands {
             {# query / header parameters -#}
             {% if has_params -%}
             #[clap(flatten)]
-            options: {{ resource_type_name }}{{ op.name | to_upper_camel_case }}Options,
+            options: Box<{{ resource_type_name }}{{ op.name | to_upper_camel_case }}Options>,
             {% endif -%}
         },
     {% endfor %}
@@ -309,9 +312,9 @@ impl {{ resource_type_name }}Commands {
                                     (op.query_params | selectattr("required") | length > 0) or
                                     (op.header_params | selectattr("required") | length > 0) -%}
                                 {%- if has_required_params -%}
-                                    options.into(),
+                                    (*options).into(),
                                 {% else -%}
-                                    Some(options.into()),
+                                    Some((*options).into()),
                                 {% endif -%}
                             {% endif -%}
                         )

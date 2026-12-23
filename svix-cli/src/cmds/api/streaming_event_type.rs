@@ -1,4 +1,8 @@
 // this file is @generated
+
+#![allow(unknown_lints)]
+#![allow(clippy::large_unopt_stack_frames)]
+
 use clap::{Args, Subcommand};
 use svix::api::Svix;
 #[allow(unused_imports)]
@@ -84,7 +88,6 @@ pub struct StreamingEventTypeArgs {
     pub command: StreamingEventTypeCommands,
 }
 
-#[allow(clippy::large_enum_variant)]
 #[derive(Subcommand)]
 pub enum StreamingEventTypeCommands {
     /// List of all the organization's event types for streaming.
@@ -113,7 +116,7 @@ pub enum StreamingEventTypeCommands {
 }\n")]
     List {
         #[clap(flatten)]
-        options: StreamingEventTypeListOptions,
+        options: Box<StreamingEventTypeListOptions>,
     },
     /// Create an event type for Streams.
     #[command(help_template = concat!(
@@ -144,7 +147,7 @@ pub enum StreamingEventTypeCommands {
     Create {
         stream_event_type_in: crate::json::JsonOf<StreamEventTypeIn>,
         #[clap(flatten)]
-        options: StreamingEventTypeCreateOptions,
+        options: Box<StreamingEventTypeCreateOptions>,
     },
     /// Get an event type.
     #[command(help_template = concat!(
@@ -211,7 +214,7 @@ pub enum StreamingEventTypeCommands {
     Delete {
         name: String,
         #[clap(flatten)]
-        options: StreamingEventTypeDeleteOptions,
+        options: Box<StreamingEventTypeDeleteOptions>,
     },
     /// Patch an event type for Streams.
     #[command(help_template = concat!(
@@ -255,7 +258,7 @@ impl StreamingEventTypeCommands {
                 let resp = client
                     .streaming()
                     .event_type()
-                    .list(Some(options.into()))
+                    .list(Some((*options).into()))
                     .await?;
                 crate::json::print_json_output(&resp, color_mode)?;
             }
@@ -266,7 +269,7 @@ impl StreamingEventTypeCommands {
                 let resp = client
                     .streaming()
                     .event_type()
-                    .create(stream_event_type_in.into_inner(), Some(options.into()))
+                    .create(stream_event_type_in.into_inner(), Some((*options).into()))
                     .await?;
                 crate::json::print_json_output(&resp, color_mode)?;
             }
@@ -289,7 +292,7 @@ impl StreamingEventTypeCommands {
                 client
                     .streaming()
                     .event_type()
-                    .delete(name, Some(options.into()))
+                    .delete(name, Some((*options).into()))
                     .await?;
             }
             Self::Patch {

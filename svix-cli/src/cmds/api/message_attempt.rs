@@ -1,4 +1,8 @@
 // this file is @generated
+
+#![allow(unknown_lints)]
+#![allow(clippy::large_unopt_stack_frames)]
+
 use clap::{Args, Subcommand};
 use svix::api::Svix;
 #[allow(unused_imports)]
@@ -334,7 +338,6 @@ pub struct MessageAttemptArgs {
     pub command: MessageAttemptCommands,
 }
 
-#[allow(clippy::large_enum_variant)]
 #[derive(Subcommand)]
 pub enum MessageAttemptCommands {
     /// List attempts by endpoint id
@@ -388,7 +391,7 @@ pub enum MessageAttemptCommands {
         app_id: String,
         endpoint_id: String,
         #[clap(flatten)]
-        options: MessageAttemptListByEndpointOptions,
+        options: Box<MessageAttemptListByEndpointOptions>,
     },
     /// List attempts by message ID.
     ///
@@ -441,7 +444,7 @@ pub enum MessageAttemptCommands {
         app_id: String,
         msg_id: String,
         #[clap(flatten)]
-        options: MessageAttemptListByMsgOptions,
+        options: Box<MessageAttemptListByMsgOptions>,
     },
     /// List messages for a particular endpoint.
     ///
@@ -487,7 +490,7 @@ pub enum MessageAttemptCommands {
         app_id: String,
         endpoint_id: String,
         #[clap(flatten)]
-        options: MessageAttemptListAttemptedMessagesOptions,
+        options: Box<MessageAttemptListAttemptedMessagesOptions>,
     },
     /// List endpoints attempted by a given message.
     ///
@@ -528,7 +531,7 @@ pub enum MessageAttemptCommands {
         app_id: String,
         msg_id: String,
         #[clap(flatten)]
-        options: MessageAttemptListAttemptedDestinationsOptions,
+        options: Box<MessageAttemptListAttemptedDestinationsOptions>,
     },
     /// `msg_id`: Use a message id or a message `eventId`
     #[command(help_template = concat!(
@@ -572,7 +575,7 @@ pub enum MessageAttemptCommands {
         msg_id: String,
         attempt_id: String,
         #[clap(flatten)]
-        options: MessageAttemptGetOptions,
+        options: Box<MessageAttemptGetOptions>,
     },
     /// Deletes the given attempt's response body.
     ///
@@ -608,7 +611,7 @@ pub enum MessageAttemptCommands {
         msg_id: String,
         endpoint_id: String,
         #[clap(flatten)]
-        options: MessageAttemptResendOptions,
+        options: Box<MessageAttemptResendOptions>,
     },
 }
 
@@ -626,7 +629,7 @@ impl MessageAttemptCommands {
             } => {
                 let resp = client
                     .message_attempt()
-                    .list_by_endpoint(app_id, endpoint_id, Some(options.into()))
+                    .list_by_endpoint(app_id, endpoint_id, Some((*options).into()))
                     .await?;
                 crate::json::print_json_output(&resp, color_mode)?;
             }
@@ -637,7 +640,7 @@ impl MessageAttemptCommands {
             } => {
                 let resp = client
                     .message_attempt()
-                    .list_by_msg(app_id, msg_id, Some(options.into()))
+                    .list_by_msg(app_id, msg_id, Some((*options).into()))
                     .await?;
                 crate::json::print_json_output(&resp, color_mode)?;
             }
@@ -648,7 +651,7 @@ impl MessageAttemptCommands {
             } => {
                 let resp = client
                     .message_attempt()
-                    .list_attempted_messages(app_id, endpoint_id, Some(options.into()))
+                    .list_attempted_messages(app_id, endpoint_id, Some((*options).into()))
                     .await?;
                 crate::json::print_json_output(&resp, color_mode)?;
             }
@@ -659,7 +662,7 @@ impl MessageAttemptCommands {
             } => {
                 let resp = client
                     .message_attempt()
-                    .list_attempted_destinations(app_id, msg_id, Some(options.into()))
+                    .list_attempted_destinations(app_id, msg_id, Some((*options).into()))
                     .await?;
                 crate::json::print_json_output(&resp, color_mode)?;
             }
@@ -671,7 +674,7 @@ impl MessageAttemptCommands {
             } => {
                 let resp = client
                     .message_attempt()
-                    .get(app_id, msg_id, attempt_id, Some(options.into()))
+                    .get(app_id, msg_id, attempt_id, Some((*options).into()))
                     .await?;
                 crate::json::print_json_output(&resp, color_mode)?;
             }
@@ -693,7 +696,7 @@ impl MessageAttemptCommands {
             } => {
                 let resp = client
                     .message_attempt()
-                    .resend(app_id, msg_id, endpoint_id, Some(options.into()))
+                    .resend(app_id, msg_id, endpoint_id, Some((*options).into()))
                     .await?;
                 crate::json::print_json_output(&resp, color_mode)?;
             }

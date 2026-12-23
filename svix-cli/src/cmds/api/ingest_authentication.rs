@@ -1,4 +1,8 @@
 // this file is @generated
+
+#![allow(unknown_lints)]
+#![allow(clippy::large_unopt_stack_frames)]
+
 use clap::{Args, Subcommand};
 use svix::api::Svix;
 #[allow(unused_imports)]
@@ -26,7 +30,6 @@ pub struct IngestAuthenticationArgs {
     pub command: IngestAuthenticationCommands,
 }
 
-#[allow(clippy::large_enum_variant)]
 #[derive(Subcommand)]
 pub enum IngestAuthenticationCommands {
     /// Get access to the Ingest Source Consumer Portal.
@@ -52,7 +55,7 @@ pub enum IngestAuthenticationCommands {
         ingest_source_consumer_portal_access_in:
             Option<crate::json::JsonOf<IngestSourceConsumerPortalAccessIn>>,
         #[clap(flatten)]
-        options: IngestAuthenticationConsumerPortalAccessOptions,
+        options: Box<IngestAuthenticationConsumerPortalAccessOptions>,
     },
 }
 
@@ -76,7 +79,7 @@ impl IngestAuthenticationCommands {
                         ingest_source_consumer_portal_access_in
                             .unwrap_or_default()
                             .into_inner(),
-                        Some(options.into()),
+                        Some((*options).into()),
                     )
                     .await?;
                 crate::json::print_json_output(&resp, color_mode)?;

@@ -5,6 +5,7 @@ on:
 
 env:
   CARGO_TERM_COLOR: always
+  CARGO_BUILD_WARNINGS: deny
 
 defaults:
   run:
@@ -78,7 +79,7 @@ jobs:
           tool: nextest
 
       - name: Clippy
-        run: cargo clippy --locked --all-targets --all-features -- -D warnings
+        run: cargo clippy --locked --all-targets --all-features
 
       - name: Run tests
         run: cargo nextest run

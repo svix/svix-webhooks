@@ -1,4 +1,8 @@
 // this file is @generated
+
+#![allow(unknown_lints)]
+#![allow(clippy::large_unopt_stack_frames)]
+
 use clap::{Args, Subcommand};
 use svix::api::Svix;
 #[allow(unused_imports)]
@@ -104,7 +108,6 @@ pub struct EventTypeArgs {
     pub command: EventTypeCommands,
 }
 
-#[allow(clippy::large_enum_variant)]
 #[derive(Subcommand)]
 pub enum EventTypeCommands {
     /// Return the list of event types.
@@ -159,7 +162,7 @@ pub enum EventTypeCommands {
 }\n")]
     List {
         #[clap(flatten)]
-        options: EventTypeListOptions,
+        options: Box<EventTypeListOptions>,
     },
     /// Create new or unarchive existing event type.
     ///
@@ -245,7 +248,7 @@ pub enum EventTypeCommands {
     Create {
         event_type_in: crate::json::JsonOf<EventTypeIn>,
         #[clap(flatten)]
-        options: EventTypeCreateOptions,
+        options: Box<EventTypeCreateOptions>,
     },
     /// Given an OpenAPI spec, create new or update existing event types.
     ///
@@ -338,7 +341,7 @@ pub enum EventTypeCommands {
     ImportOpenapi {
         event_type_import_open_api_in: Option<crate::json::JsonOf<EventTypeImportOpenApiIn>>,
         #[clap(flatten)]
-        options: EventTypeImportOpenapiOptions,
+        options: Box<EventTypeImportOpenapiOptions>,
     },
     /// Get an event type.
     #[command(help_template = concat!(
@@ -483,7 +486,7 @@ pub enum EventTypeCommands {
     Delete {
         event_type_name: String,
         #[clap(flatten)]
-        options: EventTypeDeleteOptions,
+        options: Box<EventTypeDeleteOptions>,
     },
     /// Partially update an event type.
     #[command(help_template = concat!(
@@ -573,7 +576,7 @@ impl EventTypeCommands {
     ) -> anyhow::Result<()> {
         match self {
             Self::List { options } => {
-                let resp = client.event_type().list(Some(options.into())).await?;
+                let resp = client.event_type().list(Some((*options).into())).await?;
                 crate::json::print_json_output(&resp, color_mode)?;
             }
             Self::Create {
@@ -582,7 +585,7 @@ impl EventTypeCommands {
             } => {
                 let resp = client
                     .event_type()
-                    .create(event_type_in.into_inner(), Some(options.into()))
+                    .create(event_type_in.into_inner(), Some((*options).into()))
                     .await?;
                 crate::json::print_json_output(&resp, color_mode)?;
             }
@@ -596,7 +599,7 @@ impl EventTypeCommands {
                         event_type_import_open_api_in
                             .unwrap_or_default()
                             .into_inner(),
-                        Some(options.into()),
+                        Some((*options).into()),
                     )
                     .await?;
                 crate::json::print_json_output(&resp, color_mode)?;
@@ -621,7 +624,7 @@ impl EventTypeCommands {
             } => {
                 client
                     .event_type()
-                    .delete(event_type_name, Some(options.into()))
+                    .delete(event_type_name, Some((*options).into()))
                     .await?;
             }
             Self::Patch {
