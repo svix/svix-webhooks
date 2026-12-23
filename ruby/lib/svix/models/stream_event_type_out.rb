@@ -12,8 +12,23 @@ module Svix
     attr_accessor :deprecated
     attr_accessor :archived
     attr_accessor :feature_flags
+    # Array value filter for feature flags.
+    #
+    # Mutually exclusive with `feature_flags`. See [docs] for the filter syntax.
+    #
+    # [docs]: https://docs.svix.com/array-value-filters
+    attr_accessor :feature_flags_query
 
-    ALL_FIELD ||= ["name", "description", "created_at", "updated_at", "deprecated", "archived", "feature_flags"].freeze
+    ALL_FIELD ||= [
+      "name",
+      "description",
+      "created_at",
+      "updated_at",
+      "deprecated",
+      "archived",
+      "feature_flags",
+      "feature_flags_query"
+    ].freeze
     private_constant :ALL_FIELD
 
     def initialize(attributes = {})
@@ -41,6 +56,7 @@ module Svix
       attrs["deprecated"] = attributes["deprecated"]
       attrs["archived"] = attributes["archived"]
       attrs["feature_flags"] = attributes["featureFlags"]
+      attrs["feature_flags_query"] = attributes["featureFlagsQuery"]
       new(attrs)
     end
 
@@ -53,6 +69,7 @@ module Svix
       out["deprecated"] = Svix::serialize_primitive(@deprecated) unless @deprecated.nil?
       out["archived"] = Svix::serialize_primitive(@archived) unless @archived.nil?
       out["featureFlags"] = Svix::serialize_primitive(@feature_flags) unless @feature_flags.nil?
+      out["featureFlagsQuery"] = Svix::serialize_primitive(@feature_flags_query) unless @feature_flags_query.nil?
       out
     end
 

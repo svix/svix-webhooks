@@ -15,6 +15,7 @@ enum class BackgroundTaskType : ToQueryParam {
     @SerialName("application.stats") APPLICATION_STATS,
     @SerialName("message.broadcast") MESSAGE_BROADCAST,
     @SerialName("sdk.generate") SDK_GENERATE,
+    @SerialName("audit-log.export") AUDIT_LOG_EXPORT,
     @SerialName("event-type.aggregate") EVENT_TYPE_AGGREGATE,
     @SerialName("application.purge_content") APPLICATION_PURGE_CONTENT,
     @SerialName("endpoint.bulk-replay") ENDPOINT_BULK_REPLAY;

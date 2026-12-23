@@ -30,6 +30,9 @@ namespace Svix.Models
         [JsonProperty("featureFlags")]
         public List<string>? FeatureFlags { get; set; } = null;
 
+        [JsonProperty("featureFlagsQuery")]
+        public string? FeatureFlagsQuery { get; set; } = null;
+
         public override string ToString()
         {
             StringBuilder sb = new StringBuilder();
@@ -43,6 +46,7 @@ namespace Svix.Models
             sb.Append("  AllowedEventTypes: ").Append(AllowedEventTypes).Append('\n');
             sb.Append("  Transformation: ").Append(Transformation).Append('\n');
             sb.Append("  FeatureFlags: ").Append(FeatureFlags).Append('\n');
+            sb.Append("  FeatureFlagsQuery: ").Append(FeatureFlagsQuery).Append('\n');
             sb.Append("}\n");
             return sb.ToString();
         }

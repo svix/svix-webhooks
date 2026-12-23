@@ -173,6 +173,7 @@ pub enum EnvironmentCommands {
     \"allowedEventTypes\": [\"user.signup\",\"user.deleted\"],
     \"transformation\": \"function handler(webhook) { /* ... */ }\",
     \"featureFlags\": [\"...\"],
+    \"featureFlagsQuery\": \"...\",
     \"productType\": \"Dispatch\"
   }]
 }\n")]

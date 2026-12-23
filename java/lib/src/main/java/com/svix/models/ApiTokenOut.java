@@ -35,7 +35,7 @@ public class ApiTokenOut {
     }
 
     /**
-     * Get token
+     * The API key secret. This is only returned when the key is created.
      *
      * @return token
      */
@@ -54,7 +54,7 @@ public class ApiTokenOut {
     }
 
     /**
-     * Get id
+     * The API key's ID.
      *
      * @return id
      */
@@ -73,7 +73,7 @@ public class ApiTokenOut {
     }
 
     /**
-     * Get name
+     * The API key's name.
      *
      * @return name
      */
@@ -92,7 +92,7 @@ public class ApiTokenOut {
     }
 
     /**
-     * Get createdAt
+     * When the API key was created.
      *
      * @return createdAt
      */
@@ -111,7 +111,7 @@ public class ApiTokenOut {
     }
 
     /**
-     * Get expiresAt
+     * When the API key expires. Null means it does not expire.
      *
      * @return expiresAt
      */
@@ -139,7 +139,8 @@ public class ApiTokenOut {
     }
 
     /**
-     * Get scopes
+     * The scopes assigned to this API key. Each scope is a `resource:Action` pair, such as
+     * `message:Read`. Null means the key is unrestricted.
      *
      * @return scopes
      */

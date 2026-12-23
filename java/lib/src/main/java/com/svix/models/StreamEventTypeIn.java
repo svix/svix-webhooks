@@ -22,6 +22,7 @@ public class StreamEventTypeIn {
     @JsonProperty private String name;
     @JsonProperty private String description;
     @JsonProperty private Set<String> featureFlags;
+    @JsonProperty private String featureFlagsQuery;
     @JsonProperty private Boolean deprecated;
     @JsonProperty private Boolean archived;
 
@@ -91,6 +92,29 @@ public class StreamEventTypeIn {
 
     public void setFeatureFlags(Set<String> featureFlags) {
         this.featureFlags = featureFlags;
+    }
+
+    public StreamEventTypeIn featureFlagsQuery(String featureFlagsQuery) {
+        this.featureFlagsQuery = featureFlagsQuery;
+        return this;
+    }
+
+    /**
+     * Array value filter for feature flags.
+     *
+     * <p>Mutually exclusive with `feature_flags`. See [docs] for the filter syntax.
+     *
+     * <p>[docs]: https://docs.svix.com/array-value-filters
+     *
+     * @return featureFlagsQuery
+     */
+    @javax.annotation.Nullable
+    public String getFeatureFlagsQuery() {
+        return featureFlagsQuery;
+    }
+
+    public void setFeatureFlagsQuery(String featureFlagsQuery) {
+        this.featureFlagsQuery = featureFlagsQuery;
     }
 
     public StreamEventTypeIn deprecated(Boolean deprecated) {

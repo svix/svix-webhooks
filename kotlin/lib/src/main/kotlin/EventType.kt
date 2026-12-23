@@ -8,6 +8,7 @@ import com.svix.kotlin.models.EventTypeIn
 import com.svix.kotlin.models.EventTypeOut
 import com.svix.kotlin.models.EventTypePatch
 import com.svix.kotlin.models.EventTypeUpsertIn
+import com.svix.kotlin.models.ExportEventTypeJsonOut
 import com.svix.kotlin.models.ListResponseEventTypeOut
 import com.svix.kotlin.models.Ordering
 import okhttp3.Headers
@@ -36,6 +37,11 @@ data class EventTypeListOptions(
 )
 
 data class EventTypeCreateOptions(val idempotencyKey: String? = null)
+
+data class EventTypeExportOpenapiJsonOptions(
+    /** Maximum number of event types to export. */
+    val limit: UInt? = null
+)
 
 data class EventTypeImportOpenapiOptions(val idempotencyKey: String? = null)
 
@@ -91,6 +97,17 @@ class EventType(private val client: SvixHttpClient) {
             headers = headers.build(),
             reqBody = eventTypeIn,
         )
+    }
+
+    /**
+     * Exports an OpenAPI specification for event types, suitable for passing to a code generator.
+     */
+    suspend fun exportOpenapiJson(
+        options: EventTypeExportOpenapiJsonOptions = EventTypeExportOpenapiJsonOptions()
+    ): ExportEventTypeJsonOut {
+        val url = client.newUrlBuilder().encodedPath("/api/v1/event-type/export/openapi.json")
+        options.limit?.let { url.addQueryParameter("limit", serializeQueryParam(it)) }
+        return client.executeRequest<Any, ExportEventTypeJsonOut>("GET", url.build())
     }
 
     /**

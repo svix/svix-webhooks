@@ -12,6 +12,16 @@ pub struct StreamEventTypePatch {
     #[serde(default, skip_serializing_if = "JsOption::is_undefined")]
     pub feature_flags: JsOption<std::collections::BTreeSet<String>>,
 
+    /// Array value filter for feature flags.
+    ///
+    /// Mutually exclusive with `feature_flags`. See [docs] for the filter
+    /// syntax.
+    ///
+    /// [docs]: https://docs.svix.com/array-value-filters
+    #[serde(rename = "featureFlagsQuery")]
+    #[serde(default, skip_serializing_if = "JsOption::is_undefined")]
+    pub feature_flags_query: JsOption<String>,
+
     #[serde(skip_serializing_if = "Option::is_none")]
     pub deprecated: Option<bool>,
 
@@ -24,6 +34,7 @@ impl StreamEventTypePatch {
         Self {
             description: JsOption::Undefined,
             feature_flags: JsOption::Undefined,
+            feature_flags_query: JsOption::Undefined,
             deprecated: None,
             archived: None,
         }

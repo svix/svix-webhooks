@@ -10,6 +10,14 @@ export interface ConnectorUpsertIn {
   allowedEventTypes?: string[] | null;
   transformation: string;
   featureFlags?: string[] | null;
+  /**
+   * Array value filter for feature flags.
+   *
+   * Mutually exclusive with `feature_flags`. See [docs] for the filter syntax.
+   *
+   * [docs]: https://docs.svix.com/array-value-filters
+   */
+  featureFlagsQuery?: string | null;
 }
 
 export const ConnectorUpsertInSerializer = {
@@ -26,6 +34,7 @@ export const ConnectorUpsertInSerializer = {
       allowedEventTypes: object["allowedEventTypes"],
       transformation: object["transformation"],
       featureFlags: object["featureFlags"],
+      featureFlagsQuery: object["featureFlagsQuery"],
     };
   },
 
@@ -40,6 +49,7 @@ export const ConnectorUpsertInSerializer = {
       allowedEventTypes: self.allowedEventTypes,
       transformation: self.transformation,
       featureFlags: self.featureFlags,
+      featureFlagsQuery: self.featureFlagsQuery,
     };
   },
 };

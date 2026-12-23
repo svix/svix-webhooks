@@ -6,6 +6,7 @@ export enum BackgroundTaskType {
   ApplicationStats = "application.stats",
   MessageBroadcast = "message.broadcast",
   SdkGenerate = "sdk.generate",
+  AuditLogExport = "audit-log.export",
   EventTypeAggregate = "event-type.aggregate",
   ApplicationPurgeContent = "application.purge_content",
   EndpointBulkReplay = "endpoint.bulk-replay",

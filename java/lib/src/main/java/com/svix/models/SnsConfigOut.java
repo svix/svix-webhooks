@@ -11,6 +11,8 @@ import com.svix.Utils;
 import lombok.EqualsAndHashCode;
 import lombok.ToString;
 
+import java.net.URI;
+
 @ToString
 @EqualsAndHashCode
 @JsonInclude(JsonInclude.Include.NON_NULL)
@@ -21,6 +23,7 @@ public class SnsConfigOut {
     @JsonProperty private String accessKeyId;
     @JsonProperty private String roleArn;
     @JsonProperty private String externalId;
+    @JsonProperty private URI endpointUrl;
 
     public SnsConfigOut() {}
 
@@ -117,6 +120,25 @@ public class SnsConfigOut {
 
     public void setExternalId(String externalId) {
         this.externalId = externalId;
+    }
+
+    public SnsConfigOut endpointUrl(URI endpointUrl) {
+        this.endpointUrl = endpointUrl;
+        return this;
+    }
+
+    /**
+     * Get endpointUrl
+     *
+     * @return endpointUrl
+     */
+    @javax.annotation.Nullable
+    public URI getEndpointUrl() {
+        return endpointUrl;
+    }
+
+    public void setEndpointUrl(URI endpointUrl) {
+        this.endpointUrl = endpointUrl;
     }
 
     /**

@@ -7,6 +7,7 @@ module Svix
     APPLICATION_STATS = "application.stats".freeze
     MESSAGE_BROADCAST = "message.broadcast".freeze
     SDK_GENERATE = "sdk.generate".freeze
+    AUDIT_LOG_EXPORT = "audit-log.export".freeze
     EVENT_TYPE_AGGREGATE = "event-type.aggregate".freeze
     APPLICATION_PURGE_CONTENT = "application.purge_content".freeze
     ENDPOINT_BULK_REPLAY = "endpoint.bulk-replay".freeze
@@ -18,6 +19,7 @@ module Svix
         APPLICATION_STATS,
         MESSAGE_BROADCAST,
         SDK_GENERATE,
+        AUDIT_LOG_EXPORT,
         EVENT_TYPE_AGGREGATE,
         APPLICATION_PURGE_CONTENT,
         ENDPOINT_BULK_REPLAY

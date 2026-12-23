@@ -70,6 +70,20 @@ impl From<EventTypeCreateOptions> for svix::api::EventTypeCreateOptions {
 }
 
 #[derive(Args, Clone)]
+pub struct EventTypeExportOpenapiJsonOptions {
+    /// Maximum number of event types to export.
+    #[arg(long)]
+    pub limit: Option<u32>,
+}
+
+impl From<EventTypeExportOpenapiJsonOptions> for svix::api::EventTypeExportOpenapiJsonOptions {
+    fn from(value: EventTypeExportOpenapiJsonOptions) -> Self {
+        let EventTypeExportOpenapiJsonOptions { limit } = value;
+        Self { limit }
+    }
+}
+
+#[derive(Args, Clone)]
 pub struct EventTypeImportOpenapiOptions {
     #[arg(long)]
     pub idempotency_key: Option<String>,
@@ -246,6 +260,25 @@ pub enum EventTypeCommands {
         event_type_in: crate::json::JsonOf<EventTypeIn>,
         #[clap(flatten)]
         options: EventTypeCreateOptions,
+    },
+    /// Exports an OpenAPI specification for event types, suitable for passing to a code
+    /// generator.
+    #[command(help_template = concat!(
+            "{about-with-newline}\n",
+            "{usage-heading} {usage}\n\n",
+            "Example: svix event-type export-openapi-json\n",
+            "{after-help}",
+            "\n",
+            "{all-args}",
+        ))]
+    #[command(after_help = "Example response:
+{
+  \"openapiSchema\": {\"key\": \"...\"},
+  \"truncated\": true
+}\n")]
+    ExportOpenapiJson {
+        #[clap(flatten)]
+        options: EventTypeExportOpenapiJsonOptions,
     },
     /// Given an OpenAPI spec, create new or update existing event types.
     ///
@@ -583,6 +616,13 @@ impl EventTypeCommands {
                 let resp = client
                     .event_type()
                     .create(event_type_in.into_inner(), Some(options.into()))
+                    .await?;
+                crate::json::print_json_output(&resp, color_mode)?;
+            }
+            Self::ExportOpenapiJson { options } => {
+                let resp = client
+                    .event_type()
+                    .export_openapi_json(Some(options.into()))
                     .await?;
                 crate::json::print_json_output(&resp, color_mode)?;
             }

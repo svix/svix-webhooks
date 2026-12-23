@@ -13,9 +13,6 @@ func newManagement(client *internal.SvixHttpClient) Management {
 	return Management{client}
 }
 
-func (management Management) Authentication() ManagementAuthentication {
-	return newManagementAuthentication(management.client)
-}
 func (management Management) Environment() ManagementEnvironment {
 	return newManagementEnvironment(management.client)
 }

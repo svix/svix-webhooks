@@ -23,13 +23,16 @@ namespace Svix.Models
         [EnumMember(Value = "sdk.generate")]
         SdkGenerate = 5,
 
+        [EnumMember(Value = "audit-log.export")]
+        AuditLogExport = 6,
+
         [EnumMember(Value = "event-type.aggregate")]
-        EventTypeAggregate = 6,
+        EventTypeAggregate = 7,
 
         [EnumMember(Value = "application.purge_content")]
-        ApplicationPurgeContent = 7,
+        ApplicationPurgeContent = 8,
 
         [EnumMember(Value = "endpoint.bulk-replay")]
-        EndpointBulkReplay = 8,
+        EndpointBulkReplay = 9,
     }
 }

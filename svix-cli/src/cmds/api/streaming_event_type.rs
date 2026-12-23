@@ -105,7 +105,8 @@ pub enum StreamingEventTypeCommands {
     \"updatedAt\": \"2030-01-01T00:00:00Z\",
     \"deprecated\": true,
     \"archived\": true,
-    \"featureFlags\": [\"cool-new-feature\"]
+    \"featureFlags\": [\"cool-new-feature\"],
+    \"featureFlagsQuery\": \"...\"
   }],
   \"iterator\": \"iterator\",
   \"prevIterator\": \"-iterator\",
@@ -129,6 +130,7 @@ pub enum StreamingEventTypeCommands {
   \"name\": \"user.signup\",
   \"description\": \"...\",
   \"featureFlags\": [\"cool-new-feature\"],
+  \"featureFlagsQuery\": \"...\",
   \"deprecated\": true,
   \"archived\": true
 }\n\nExample response:
@@ -139,7 +141,8 @@ pub enum StreamingEventTypeCommands {
   \"updatedAt\": \"2030-01-01T00:00:00Z\",
   \"deprecated\": true,
   \"archived\": true,
-  \"featureFlags\": [\"cool-new-feature\"]
+  \"featureFlags\": [\"cool-new-feature\"],
+  \"featureFlagsQuery\": \"...\"
 }\n")]
     Create {
         stream_event_type_in: crate::json::JsonOf<StreamEventTypeIn>,
@@ -163,7 +166,8 @@ pub enum StreamingEventTypeCommands {
   \"updatedAt\": \"2030-01-01T00:00:00Z\",
   \"deprecated\": true,
   \"archived\": true,
-  \"featureFlags\": [\"cool-new-feature\"]
+  \"featureFlags\": [\"cool-new-feature\"],
+  \"featureFlagsQuery\": \"...\"
 }\n")]
     Get { name: String },
     /// Create or update or create a event type for Streams.
@@ -180,6 +184,7 @@ pub enum StreamingEventTypeCommands {
   \"name\": \"user.signup\",
   \"description\": \"...\",
   \"featureFlags\": [\"cool-new-feature\"],
+  \"featureFlagsQuery\": \"...\",
   \"deprecated\": true,
   \"archived\": true
 }\n\nExample response:
@@ -190,7 +195,8 @@ pub enum StreamingEventTypeCommands {
   \"updatedAt\": \"2030-01-01T00:00:00Z\",
   \"deprecated\": true,
   \"archived\": true,
-  \"featureFlags\": [\"cool-new-feature\"]
+  \"featureFlags\": [\"cool-new-feature\"],
+  \"featureFlagsQuery\": \"...\"
 }\n")]
     Upsert {
         name: String,
@@ -226,6 +232,7 @@ pub enum StreamingEventTypeCommands {
 {
   \"description\": \"...\",
   \"featureFlags\": [\"cool-new-feature\"],
+  \"featureFlagsQuery\": \"...\",
   \"deprecated\": true,
   \"archived\": true
 }\n\nExample response:
@@ -236,7 +243,8 @@ pub enum StreamingEventTypeCommands {
   \"updatedAt\": \"2030-01-01T00:00:00Z\",
   \"deprecated\": true,
   \"archived\": true,
-  \"featureFlags\": [\"cool-new-feature\"]
+  \"featureFlags\": [\"cool-new-feature\"],
+  \"featureFlagsQuery\": \"...\"
 }\n")]
     Patch {
         name: String,

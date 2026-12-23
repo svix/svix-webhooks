@@ -33,6 +33,16 @@ pub struct ConnectorIn {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub feature_flags: Option<std::collections::BTreeSet<String>>,
 
+    /// Array value filter for feature flags.
+    ///
+    /// Mutually exclusive with `feature_flags`. See [docs] for the filter
+    /// syntax.
+    ///
+    /// [docs]: https://docs.svix.com/array-value-filters
+    #[serde(rename = "featureFlagsQuery")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub feature_flags_query: Option<String>,
+
     #[serde(rename = "productType")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub product_type: Option<ConnectorProduct>,
@@ -50,6 +60,7 @@ impl ConnectorIn {
             allowed_event_types: None,
             transformation,
             feature_flags: None,
+            feature_flags_query: None,
             product_type: None,
         }
     }

@@ -10,6 +10,7 @@ public enum BackgroundTaskType implements ToQueryParam {
     APPLICATION_STATS("application.stats"),
     MESSAGE_BROADCAST("message.broadcast"),
     SDK_GENERATE("sdk.generate"),
+    AUDIT_LOG_EXPORT("audit-log.export"),
     EVENT_TYPE_AGGREGATE("event-type.aggregate"),
     APPLICATION_PURGE_CONTENT("application.purge_content"),
     ENDPOINT_BULK_REPLAY("endpoint.bulk-replay");
