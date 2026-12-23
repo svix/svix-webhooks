@@ -118,6 +118,7 @@ pub enum ConnectorCommands {
   \"allowedEventTypes\": [\"user.signup\",\"user.deleted\"],
   \"transformation\": \"function handler(webhook) { /* ... */ }\",
   \"featureFlags\": [\"...\"],
+  \"featureFlagsQuery\": \"...\",
   \"productType\": \"Dispatch\"
 }\n\nExample response:
 {
@@ -188,7 +189,8 @@ pub enum ConnectorCommands {
   \"instructions\": \"Markdown-formatted instructions\",
   \"allowedEventTypes\": [\"user.signup\",\"user.deleted\"],
   \"transformation\": \"function handler(webhook) { /* ... */ }\",
-  \"featureFlags\": [\"cool-new-feature\"]
+  \"featureFlags\": [\"cool-new-feature\"],
+  \"featureFlagsQuery\": \"...\"
 }\n\nExample response:
 {
   \"id\": \"trtmpl_1srOrx2ZWZBpBUvZwXKQmoEYga2\",
@@ -239,7 +241,8 @@ pub enum ConnectorCommands {
   \"instructions\": \"...\",
   \"allowedEventTypes\": [\"user.signup\",\"user.deleted\"],
   \"transformation\": \"...\",
-  \"featureFlags\": [\"cool-new-feature\"]
+  \"featureFlags\": [\"cool-new-feature\"],
+  \"featureFlagsQuery\": \"...\"
 }\n\nExample response:
 {
   \"id\": \"trtmpl_1srOrx2ZWZBpBUvZwXKQmoEYga2\",

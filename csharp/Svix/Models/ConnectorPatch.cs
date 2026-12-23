@@ -48,6 +48,11 @@ namespace Svix.Models
 
         public bool ShouldSerializeFeatureFlags() => !FeatureFlags.IsUnset;
 
+        [JsonProperty("featureFlagsQuery")]
+        public MaybeUnset<string?> FeatureFlagsQuery { get; set; } = MaybeUnset<string?>.Unset();
+
+        public bool ShouldSerializeFeatureFlagsQuery() => !FeatureFlagsQuery.IsUnset;
+
         public override string ToString()
         {
             StringBuilder sb = new StringBuilder();
@@ -61,6 +66,7 @@ namespace Svix.Models
             sb.Append("  AllowedEventTypes: ").Append(AllowedEventTypes).Append('\n');
             sb.Append("  Transformation: ").Append(Transformation).Append('\n');
             sb.Append("  FeatureFlags: ").Append(FeatureFlags).Append('\n');
+            sb.Append("  FeatureFlagsQuery: ").Append(FeatureFlagsQuery).Append('\n');
             sb.Append("}\n");
             return sb.ToString();
         }

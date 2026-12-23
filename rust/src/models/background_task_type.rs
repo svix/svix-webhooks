@@ -15,6 +15,8 @@ pub enum BackgroundTaskType {
     MessageBroadcast,
     #[serde(rename = "sdk.generate")]
     SdkGenerate,
+    #[serde(rename = "audit-log.export")]
+    AuditLogExport,
     #[serde(rename = "event-type.aggregate")]
     EventTypeAggregate,
     #[serde(rename = "application.purge_content")]
@@ -31,6 +33,7 @@ impl fmt::Display for BackgroundTaskType {
             Self::ApplicationStats => "application.stats",
             Self::MessageBroadcast => "message.broadcast",
             Self::SdkGenerate => "sdk.generate",
+            Self::AuditLogExport => "audit-log.export",
             Self::EventTypeAggregate => "event-type.aggregate",
             Self::ApplicationPurgeContent => "application.purge_content",
             Self::EndpointBulkReplay => "endpoint.bulk-replay",

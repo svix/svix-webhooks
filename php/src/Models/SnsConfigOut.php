@@ -15,6 +15,7 @@ class SnsConfigOut implements \JsonSerializable
         public readonly ?string $accessKeyId = null,
         public readonly ?string $roleArn = null,
         public readonly ?string $externalId = null,
+        public readonly ?string $endpointUrl = null,
         array $setFields = [],
     ) {
         $this->setFields = $setFields;
@@ -33,6 +34,7 @@ class SnsConfigOut implements \JsonSerializable
             accessKeyId: null,
             roleArn: null,
             externalId: null,
+            endpointUrl: null,
             setFields: ['topicArn' => true, 'region' => true]
         );
     }
@@ -48,6 +50,7 @@ class SnsConfigOut implements \JsonSerializable
             accessKeyId: $accessKeyId,
             roleArn: $this->roleArn,
             externalId: $this->externalId,
+            endpointUrl: $this->endpointUrl,
             setFields: $setFields
         );
     }
@@ -63,6 +66,7 @@ class SnsConfigOut implements \JsonSerializable
             accessKeyId: $this->accessKeyId,
             roleArn: $roleArn,
             externalId: $this->externalId,
+            endpointUrl: $this->endpointUrl,
             setFields: $setFields
         );
     }
@@ -78,6 +82,23 @@ class SnsConfigOut implements \JsonSerializable
             accessKeyId: $this->accessKeyId,
             roleArn: $this->roleArn,
             externalId: $externalId,
+            endpointUrl: $this->endpointUrl,
+            setFields: $setFields
+        );
+    }
+
+    public function withEndpointUrl(?string $endpointUrl): self
+    {
+        $setFields = $this->setFields;
+        $setFields['endpointUrl'] = true;
+
+        return new self(
+            topicArn: $this->topicArn,
+            region: $this->region,
+            accessKeyId: $this->accessKeyId,
+            roleArn: $this->roleArn,
+            externalId: $this->externalId,
+            endpointUrl: $endpointUrl,
             setFields: $setFields
         );
     }
@@ -97,6 +118,9 @@ class SnsConfigOut implements \JsonSerializable
         if (isset($this->setFields['externalId'])) {
             $data['externalId'] = $this->externalId;
         }
+        if (isset($this->setFields['endpointUrl'])) {
+            $data['endpointUrl'] = $this->endpointUrl;
+        }
 
         return \Svix\Utils::newStdClassIfArrayIsEmpty($data);
     }
@@ -111,7 +135,8 @@ class SnsConfigOut implements \JsonSerializable
             region: \Svix\Utils::deserializeString($data, 'region', true, 'SnsConfigOut'),
             accessKeyId: \Svix\Utils::deserializeString($data, 'accessKeyId', false, 'SnsConfigOut'),
             roleArn: \Svix\Utils::deserializeString($data, 'roleArn', false, 'SnsConfigOut'),
-            externalId: \Svix\Utils::deserializeString($data, 'externalId', false, 'SnsConfigOut')
+            externalId: \Svix\Utils::deserializeString($data, 'externalId', false, 'SnsConfigOut'),
+            endpointUrl: \Svix\Utils::getValFromJson($data, 'endpointUrl', false, 'SnsConfigOut')
         );
     }
 

@@ -9,6 +9,12 @@ type (
 	AggregateEventTypesOut                    = models.AggregateEventTypesOut
 	AirwallexConfig                           = models.AirwallexConfig
 	AirwallexConfigOut                        = models.AirwallexConfigOut
+	ApiKeyCensoredOut                         = models.ApiKeyCensoredOut
+	ApiKeyExpireIn                            = models.ApiKeyExpireIn
+	ApiKeyIn                                  = models.ApiKeyIn
+	ApiKeyOut                                 = models.ApiKeyOut
+	ApiKeyPatch                               = models.ApiKeyPatch
+	ApiKeyUpdate                              = models.ApiKeyUpdate
 	ApiTokenOut                               = models.ApiTokenOut
 	AppPortalAccessIn                         = models.AppPortalAccessIn
 	AppPortalAccessOut                        = models.AppPortalAccessOut
@@ -119,6 +125,7 @@ type (
 	EventTypeOut                              = models.EventTypeOut
 	EventTypePatch                            = models.EventTypePatch
 	EventTypeUpsertIn                         = models.EventTypeUpsertIn
+	ExportEventTypeJsonOut                    = models.ExportEventTypeJsonOut
 	ExpungeAllContentsOut                     = models.ExpungeAllContentsOut
 	FifoEndpointConfigIn                      = models.FifoEndpointConfigIn
 	GenericWebhookConfig                      = models.GenericWebhookConfig
@@ -151,6 +158,7 @@ type (
 	IntegrationKeyOut                         = models.IntegrationKeyOut
 	IntegrationOut                            = models.IntegrationOut
 	IntegrationUpdate                         = models.IntegrationUpdate
+	ListResponseApiKeyCensoredOut             = models.ListResponseApiKeyCensoredOut
 	ListResponseApplicationOut                = models.ListResponseApplicationOut
 	ListResponseBackgroundTaskOut             = models.ListResponseBackgroundTaskOut
 	ListResponseConnectorOut                  = models.ListResponseConnectorOut

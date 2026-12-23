@@ -75,6 +75,10 @@ func (svix Svix) Integration() Integration {
 	return newIntegration(svix.client)
 }
 
+func (svix Svix) Management() Management {
+	return newManagement(svix.client)
+}
+
 func (svix Svix) Message() Message {
 	return newMessage(svix.client)
 }

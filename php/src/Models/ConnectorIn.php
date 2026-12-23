@@ -13,6 +13,11 @@ class ConnectorIn implements \JsonSerializable
      * @param string|null       $uid               the Connector's UID
      * @param list<string>|null $allowedEventTypes
      * @param list<string>|null $featureFlags
+     * @param string|null       $featureFlagsQuery Array value filter for feature flags.
+     *
+     * Mutually exclusive with `feature_flags`. See [docs] for the filter syntax.
+     *
+     * [docs]: https://docs.svix.com/array-value-filters
      */
     private function __construct(
         public readonly string $name,
@@ -24,6 +29,7 @@ class ConnectorIn implements \JsonSerializable
         public readonly ?string $instructions = null,
         public readonly ?array $allowedEventTypes = null,
         public readonly ?array $featureFlags = null,
+        public readonly ?string $featureFlagsQuery = null,
         public readonly ?ConnectorProduct $productType = null,
         array $setFields = [],
     ) {
@@ -47,6 +53,7 @@ class ConnectorIn implements \JsonSerializable
             allowedEventTypes: null,
             transformation: $transformation,
             featureFlags: null,
+            featureFlagsQuery: null,
             productType: null,
             setFields: ['name' => true, 'transformation' => true]
         );
@@ -67,6 +74,7 @@ class ConnectorIn implements \JsonSerializable
             allowedEventTypes: $this->allowedEventTypes,
             transformation: $this->transformation,
             featureFlags: $this->featureFlags,
+            featureFlagsQuery: $this->featureFlagsQuery,
             productType: $this->productType,
             setFields: $setFields
         );
@@ -87,6 +95,7 @@ class ConnectorIn implements \JsonSerializable
             allowedEventTypes: $this->allowedEventTypes,
             transformation: $this->transformation,
             featureFlags: $this->featureFlags,
+            featureFlagsQuery: $this->featureFlagsQuery,
             productType: $this->productType,
             setFields: $setFields
         );
@@ -107,6 +116,7 @@ class ConnectorIn implements \JsonSerializable
             allowedEventTypes: $this->allowedEventTypes,
             transformation: $this->transformation,
             featureFlags: $this->featureFlags,
+            featureFlagsQuery: $this->featureFlagsQuery,
             productType: $this->productType,
             setFields: $setFields
         );
@@ -127,6 +137,7 @@ class ConnectorIn implements \JsonSerializable
             allowedEventTypes: $this->allowedEventTypes,
             transformation: $this->transformation,
             featureFlags: $this->featureFlags,
+            featureFlagsQuery: $this->featureFlagsQuery,
             productType: $this->productType,
             setFields: $setFields
         );
@@ -147,6 +158,7 @@ class ConnectorIn implements \JsonSerializable
             allowedEventTypes: $this->allowedEventTypes,
             transformation: $this->transformation,
             featureFlags: $this->featureFlags,
+            featureFlagsQuery: $this->featureFlagsQuery,
             productType: $this->productType,
             setFields: $setFields
         );
@@ -167,6 +179,7 @@ class ConnectorIn implements \JsonSerializable
             allowedEventTypes: $allowedEventTypes,
             transformation: $this->transformation,
             featureFlags: $this->featureFlags,
+            featureFlagsQuery: $this->featureFlagsQuery,
             productType: $this->productType,
             setFields: $setFields
         );
@@ -187,6 +200,28 @@ class ConnectorIn implements \JsonSerializable
             allowedEventTypes: $this->allowedEventTypes,
             transformation: $this->transformation,
             featureFlags: $featureFlags,
+            featureFlagsQuery: $this->featureFlagsQuery,
+            productType: $this->productType,
+            setFields: $setFields
+        );
+    }
+
+    public function withFeatureFlagsQuery(?string $featureFlagsQuery): self
+    {
+        $setFields = $this->setFields;
+        $setFields['featureFlagsQuery'] = true;
+
+        return new self(
+            name: $this->name,
+            uid: $this->uid,
+            logo: $this->logo,
+            description: $this->description,
+            kind: $this->kind,
+            instructions: $this->instructions,
+            allowedEventTypes: $this->allowedEventTypes,
+            transformation: $this->transformation,
+            featureFlags: $this->featureFlags,
+            featureFlagsQuery: $featureFlagsQuery,
             productType: $this->productType,
             setFields: $setFields
         );
@@ -207,6 +242,7 @@ class ConnectorIn implements \JsonSerializable
             allowedEventTypes: $this->allowedEventTypes,
             transformation: $this->transformation,
             featureFlags: $this->featureFlags,
+            featureFlagsQuery: $this->featureFlagsQuery,
             productType: $productType,
             setFields: $setFields
         );
@@ -239,6 +275,9 @@ class ConnectorIn implements \JsonSerializable
         if (isset($this->setFields['featureFlags'])) {
             $data['featureFlags'] = $this->featureFlags;
         }
+        if (isset($this->setFields['featureFlagsQuery'])) {
+            $data['featureFlagsQuery'] = $this->featureFlagsQuery;
+        }
         if (isset($this->setFields['productType'])) {
             $data['productType'] = $this->productType;
         }
@@ -261,6 +300,7 @@ class ConnectorIn implements \JsonSerializable
             allowedEventTypes: \Svix\Utils::getValFromJson($data, 'allowedEventTypes', false, 'ConnectorIn'),
             transformation: \Svix\Utils::deserializeString($data, 'transformation', true, 'ConnectorIn'),
             featureFlags: \Svix\Utils::getValFromJson($data, 'featureFlags', false, 'ConnectorIn'),
+            featureFlagsQuery: \Svix\Utils::deserializeString($data, 'featureFlagsQuery', false, 'ConnectorIn'),
             productType: \Svix\Utils::deserializeObject($data, 'productType', false, 'ConnectorIn', [ConnectorProduct::class, 'fromMixed'])
         );
     }

@@ -7,4 +7,5 @@ type SnsConfigOut struct {
 	AccessKeyId *string `json:"accessKeyId,omitempty"`
 	RoleArn     *string `json:"roleArn,omitempty"`
 	ExternalId  *string `json:"externalId,omitempty"`
+	EndpointUrl *string `json:"endpointUrl,omitempty"`
 }

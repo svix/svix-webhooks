@@ -15,6 +15,7 @@ const (
 	BACKGROUNDTASKTYPE_APPLICATION_STATS         BackgroundTaskType = "application.stats"
 	BACKGROUNDTASKTYPE_MESSAGE_BROADCAST         BackgroundTaskType = "message.broadcast"
 	BACKGROUNDTASKTYPE_SDK_GENERATE              BackgroundTaskType = "sdk.generate"
+	BACKGROUNDTASKTYPE_AUDIT_LOG_EXPORT          BackgroundTaskType = "audit-log.export"
 	BACKGROUNDTASKTYPE_EVENT_TYPE_AGGREGATE      BackgroundTaskType = "event-type.aggregate"
 	BACKGROUNDTASKTYPE_APPLICATION_PURGE_CONTENT BackgroundTaskType = "application.purge_content"
 	BACKGROUNDTASKTYPE_ENDPOINT_BULK_REPLAY      BackgroundTaskType = "endpoint.bulk-replay"
@@ -26,6 +27,7 @@ var allowedBackgroundTaskType = []BackgroundTaskType{
 	"application.stats",
 	"message.broadcast",
 	"sdk.generate",
+	"audit-log.export",
 	"event-type.aggregate",
 	"application.purge_content",
 	"endpoint.bulk-replay",
@@ -52,6 +54,7 @@ var BackgroundTaskTypeFromString = map[string]BackgroundTaskType{
 	"application.stats":         BACKGROUNDTASKTYPE_APPLICATION_STATS,
 	"message.broadcast":         BACKGROUNDTASKTYPE_MESSAGE_BROADCAST,
 	"sdk.generate":              BACKGROUNDTASKTYPE_SDK_GENERATE,
+	"audit-log.export":          BACKGROUNDTASKTYPE_AUDIT_LOG_EXPORT,
 	"event-type.aggregate":      BACKGROUNDTASKTYPE_EVENT_TYPE_AGGREGATE,
 	"application.purge_content": BACKGROUNDTASKTYPE_APPLICATION_PURGE_CONTENT,
 	"endpoint.bulk-replay":      BACKGROUNDTASKTYPE_ENDPOINT_BULK_REPLAY,

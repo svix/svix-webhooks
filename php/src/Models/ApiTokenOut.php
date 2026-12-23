@@ -10,7 +10,12 @@ class ApiTokenOut implements \JsonSerializable
     private array $setFields = [];
 
     /**
-     * @param list<string>|null $scopes
+     * @param string                  $token     The API key secret. This is only returned when the key is created.
+     * @param string                  $id        the API key's ID
+     * @param string|null             $name      the API key's name
+     * @param \DateTimeImmutable      $createdAt when the API key was created
+     * @param \DateTimeImmutable|null $expiresAt When the API key expires. Null means it does not expire.
+     * @param list<string>|null       $scopes    The scopes assigned to this API key. Each scope is a `resource:Action` pair, such as `message:Read`. Null means the key is unrestricted.
      */
     private function __construct(
         public readonly string $token,

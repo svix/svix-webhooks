@@ -10,6 +10,7 @@ from ..models import (
     EventTypeOut,
     EventTypePatch,
     EventTypeUpsertIn,
+    ExportEventTypeJsonOut,
     ListResponseEventTypeOut,
 )
 from .common import ApiBaseAsync, ApiBaseSync, BaseOptions, serialize_params
@@ -55,6 +56,19 @@ class EventTypeCreateOptions(BaseOptions):
         return serialize_params(
             {
                 "idempotency-key": self.idempotency_key,
+            }
+        )
+
+
+@dataclass
+class EventTypeExportOpenapiJsonOptions(BaseOptions):
+    limit: t.Optional[int] = None
+    """Maximum number of event types to export."""
+
+    def _query_params(self) -> t.Dict[str, str]:
+        return serialize_params(
+            {
+                "limit": self.limit,
             }
         )
 
@@ -118,6 +132,23 @@ class EventTypeAsync(ApiBaseAsync):
             json_body=event_type_in.model_dump_json(exclude_unset=True, by_alias=True),
         )
         return EventTypeOut.model_validate(response.json())
+
+    async def export_openapi_json(
+        self,
+        options: EventTypeExportOpenapiJsonOptions = (
+            EventTypeExportOpenapiJsonOptions()
+        ),
+    ) -> ExportEventTypeJsonOut:
+        """Exports an OpenAPI specification for event types, suitable for passing to a code
+        generator."""
+        response = await self._request_asyncio(
+            method="get",
+            path="/api/v1/event-type/export/openapi.json",
+            path_params={},
+            query_params=options._query_params(),
+            header_params=options._header_params(),
+        )
+        return ExportEventTypeJsonOut.model_validate(response.json())
 
     async def import_openapi(
         self,
@@ -239,6 +270,23 @@ class EventType(ApiBaseSync):
             json_body=event_type_in.model_dump_json(exclude_unset=True, by_alias=True),
         )
         return EventTypeOut.model_validate(response.json())
+
+    def export_openapi_json(
+        self,
+        options: EventTypeExportOpenapiJsonOptions = (
+            EventTypeExportOpenapiJsonOptions()
+        ),
+    ) -> ExportEventTypeJsonOut:
+        """Exports an OpenAPI specification for event types, suitable for passing to a code
+        generator."""
+        response = self._request_sync(
+            method="get",
+            path="/api/v1/event-type/export/openapi.json",
+            path_params={},
+            query_params=options._query_params(),
+            header_params=options._header_params(),
+        )
+        return ExportEventTypeJsonOut.model_validate(response.json())
 
     def import_openapi(
         self,

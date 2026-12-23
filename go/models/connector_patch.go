@@ -16,6 +16,12 @@ type ConnectorPatch struct {
 	AllowedEventTypes utils.Nullable[[]string] `json:"allowedEventTypes"`
 	Transformation    *string                  `json:"transformation,omitempty"`
 	FeatureFlags      utils.Nullable[[]string] `json:"featureFlags"`
+	// Array value filter for feature flags.
+	//
+	// Mutually exclusive with `feature_flags`. See [docs] for the filter syntax.
+	//
+	// [docs]: https://docs.svix.com/array-value-filters
+	FeatureFlagsQuery utils.Nullable[string] `json:"featureFlagsQuery"`
 }
 
 func (o ConnectorPatch) MarshalJSON() ([]byte, error) {
@@ -43,6 +49,9 @@ func (o ConnectorPatch) MarshalJSON() ([]byte, error) {
 	}
 	if o.FeatureFlags.IsSet() {
 		toSerialize["featureFlags"] = o.FeatureFlags
+	}
+	if o.FeatureFlagsQuery.IsSet() {
+		toSerialize["featureFlagsQuery"] = o.FeatureFlagsQuery
 	}
 	return json.Marshal(toSerialize)
 }

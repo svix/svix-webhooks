@@ -16,6 +16,8 @@ pub enum AuthenticationSource {
     GlobalAuthToken,
     #[serde(rename = "McpToken")]
     McpToken,
+    #[serde(rename = "AgentJwt")]
+    AgentJwt,
     #[serde(rename = "Unknown")]
     Unknown,
 }
@@ -28,6 +30,7 @@ impl fmt::Display for AuthenticationSource {
             Self::RegionalAuthToken => "RegionalAuthToken",
             Self::GlobalAuthToken => "GlobalAuthToken",
             Self::McpToken => "McpToken",
+            Self::AgentJwt => "AgentJwt",
             Self::Unknown => "Unknown",
         };
         f.write_str(value)

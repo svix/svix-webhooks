@@ -4,11 +4,17 @@ require "json"
 
 module Svix
   class ApiTokenOut
+    # The API key secret. This is only returned when the key is created.
     attr_accessor :token
+    # The API key's ID.
     attr_accessor :id
+    # The API key's name.
     attr_accessor :name
+    # When the API key was created.
     attr_accessor :created_at
+    # When the API key expires. Null means it does not expire.
     attr_accessor :expires_at
+    # The scopes assigned to this API key. Each scope is a `resource:Action` pair, such as `message:Read`. Null means the key is unrestricted.
     attr_accessor :scopes
 
     ALL_FIELD ||= ["token", "id", "name", "created_at", "expires_at", "scopes"].freeze

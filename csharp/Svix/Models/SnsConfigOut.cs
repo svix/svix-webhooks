@@ -21,6 +21,9 @@ namespace Svix.Models
         [JsonProperty("externalId")]
         public string? ExternalId { get; set; } = null;
 
+        [JsonProperty("endpointUrl")]
+        public string? EndpointUrl { get; set; } = null;
+
         public override string ToString()
         {
             StringBuilder sb = new StringBuilder();
@@ -31,6 +34,7 @@ namespace Svix.Models
             sb.Append("  AccessKeyId: ").Append(AccessKeyId).Append('\n');
             sb.Append("  RoleArn: ").Append(RoleArn).Append('\n');
             sb.Append("  ExternalId: ").Append(ExternalId).Append('\n');
+            sb.Append("  EndpointUrl: ").Append(EndpointUrl).Append('\n');
             sb.Append("}\n");
             return sb.ToString();
         }
