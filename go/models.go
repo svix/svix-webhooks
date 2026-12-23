@@ -26,6 +26,13 @@ type (
 	AzureBlobStorageConfigIn                  = models.AzureBlobStorageConfigIn
 	AzureBlobStorageConfigOut                 = models.AzureBlobStorageConfigOut
 	AzureBlobStorageConfigPatch               = models.AzureBlobStorageConfigPatch
+	AzureServiceBusAuthIn                     = models.AzureServiceBusAuthIn
+	AzureServiceBusAuthOut                    = models.AzureServiceBusAuthOut
+	AzureServiceBusConfigIn                   = models.AzureServiceBusConfigIn
+	AzureServiceBusConfigOut                  = models.AzureServiceBusConfigOut
+	AzureServiceBusConfigPatch                = models.AzureServiceBusConfigPatch
+	AzureServiceBusSasAuthIn                  = models.AzureServiceBusSasAuthIn
+	AzureServiceBusSasAuthOut                 = models.AzureServiceBusSasAuthOut
 	BackgroundTaskOut                         = models.BackgroundTaskOut
 	BackgroundTaskStatus                      = models.BackgroundTaskStatus
 	BackgroundTaskType                        = models.BackgroundTaskType
@@ -45,6 +52,7 @@ type (
 	ClickhouseConfigIn                        = models.ClickhouseConfigIn
 	ClickhouseConfigOut                       = models.ClickhouseConfigOut
 	ClickhouseConfigPatch                     = models.ClickhouseConfigPatch
+	ClientSecretJwtParamsIn                   = models.ClientSecretJwtParamsIn
 	ConnectorIn                               = models.ConnectorIn
 	ConnectorKind                             = models.ConnectorKind
 	ConnectorOut                              = models.ConnectorOut
@@ -79,6 +87,12 @@ type (
 	EndpointHeadersPatchIn                    = models.EndpointHeadersPatchIn
 	EndpointIn                                = models.EndpointIn
 	EndpointMessageOut                        = models.EndpointMessageOut
+	EndpointMtlsConfigIn                      = models.EndpointMtlsConfigIn
+	EndpointMtlsConfigOut                     = models.EndpointMtlsConfigOut
+	EndpointMtlsOut                           = models.EndpointMtlsOut
+	EndpointOauthConfigIn                     = models.EndpointOauthConfigIn
+	EndpointOauthConfigOut                    = models.EndpointOauthConfigOut
+	EndpointOauthOut                          = models.EndpointOauthOut
 	EndpointOut                               = models.EndpointOut
 	EndpointPatch                             = models.EndpointPatch
 	EndpointSecretOut                         = models.EndpointSecretOut
@@ -155,11 +169,13 @@ type (
 	ListResponseStreamOut                     = models.ListResponseStreamOut
 	ListResponseStreamSinkOut                 = models.ListResponseStreamSinkOut
 	McpEventsDeliveryMode                     = models.McpEventsDeliveryMode
+	McpEventsErrorIn                          = models.McpEventsErrorIn
 	McpEventsSubscribeDeliveryIn              = models.McpEventsSubscribeDeliveryIn
 	McpEventsSubscribeIn                      = models.McpEventsSubscribeIn
 	McpEventsSubscribeOut                     = models.McpEventsSubscribeOut
 	McpEventsUnsubscribeDeliveryIn            = models.McpEventsUnsubscribeDeliveryIn
 	McpEventsUnsubscribeIn                    = models.McpEventsUnsubscribeIn
+	McpEventsUnsubscribeOut                   = models.McpEventsUnsubscribeOut
 	MergeConfig                               = models.MergeConfig
 	MergeConfigOut                            = models.MergeConfigOut
 	MessageAttemptOut                         = models.MessageAttemptOut
@@ -175,6 +191,9 @@ type (
 	MetaConfigOut                             = models.MetaConfigOut
 	NangoConfig                               = models.NangoConfig
 	NangoConfigOut                            = models.NangoConfigOut
+	Oauth2AuthMethodInOut                     = models.Oauth2AuthMethodInOut
+	Oauth2GrantTypeInOut                      = models.Oauth2GrantTypeInOut
+	OauthJwsSigningAlgorithm                  = models.OauthJwsSigningAlgorithm
 	OpenClawConfig                            = models.OpenClawConfig
 	OpenClawConfigOut                         = models.OpenClawConfigOut
 	OperationalWebhookEndpointHeadersIn       = models.OperationalWebhookEndpointHeadersIn
@@ -216,6 +235,7 @@ type (
 	ReplayOut                                 = models.ReplayOut
 	RotatePollerTokenIn                       = models.RotatePollerTokenIn
 	RotateSubscriptionIn2                     = models.RotateSubscriptionIn2
+	RotateTokenIn                             = models.RotateTokenIn
 	RotateTokenOut                            = models.RotateTokenOut
 	RutterConfig                              = models.RutterConfig
 	RutterConfigOut                           = models.RutterConfigOut

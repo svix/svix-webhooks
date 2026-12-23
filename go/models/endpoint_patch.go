@@ -17,8 +17,17 @@ type EndpointPatch struct {
 	Url          *string                  `json:"url,omitempty"`
 	Disabled     *bool                    `json:"disabled,omitempty"`
 	EventTypes   utils.Nullable[[]string] `json:"eventTypes"`
-	Channels     utils.Nullable[[]string] `json:"channels"`
-	Metadata     *map[string]string       `json:"metadata,omitempty"`
+	// List of message channels this endpoint listens to (omit for all).
+	//
+	// Mutually exclusive with `channels_query`.
+	Channels utils.Nullable[[]string] `json:"channels"`
+	// Array value filter for message channels this endpoint listens to.
+	//
+	// Mutually exclusive with `channels`. See [docs] for the filter syntax.
+	//
+	// [docs]: https://docs.svix.com/array-value-filters
+	ChannelsQuery utils.Nullable[string] `json:"channelsQuery"`
+	Metadata      *map[string]string     `json:"metadata,omitempty"`
 }
 
 func (o EndpointPatch) MarshalJSON() ([]byte, error) {
@@ -43,6 +52,9 @@ func (o EndpointPatch) MarshalJSON() ([]byte, error) {
 	}
 	if o.Channels.IsSet() {
 		toSerialize["channels"] = o.Channels
+	}
+	if o.ChannelsQuery.IsSet() {
+		toSerialize["channelsQuery"] = o.ChannelsQuery
 	}
 	if o.Metadata != nil {
 		toSerialize["metadata"] = o.Metadata

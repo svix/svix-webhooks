@@ -120,7 +120,7 @@ fn warn_if_risky_redis_pending_timeout(cfg: &Configuration) {
         return;
     }
 
-    let http_timeout = cfg.worker_request_timeout as u64;
+    let http_timeout = cfg.worker_request_timeout.as_secs();
     let pending = cfg.redis_pending_duration_secs;
 
     if pending < http_timeout + BUFFER_SECS {
@@ -206,11 +206,13 @@ pub async fn run_with_prefix(
         cache: cache.clone(),
         op_webhooks: op_webhook_sender.clone(),
     };
-    let v1_router = v1::router(cfg.clone()).with_state::<()>(app_state);
+    let v1_router = v1::router(&cfg).with_state::<()>(app_state.clone());
+    let ingest_router = v1::ingest_router(&cfg).with_state::<()>(app_state);
 
     // Initialize all routes which need to be part of OpenAPI first.
     let app = ApiRouter::new()
         .nest_api_service("/api/v1", v1_router)
+        .nest_api_service("/ingest/api/v1", ingest_router)
         .finish_api(&mut openapi);
 
     openapi::postprocess_spec(&mut openapi);

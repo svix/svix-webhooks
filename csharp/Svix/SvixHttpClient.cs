@@ -14,7 +14,8 @@ namespace Svix
     )
     {
         private readonly List<int> retryScheduleMilliseconds = retryScheduleMilliseconds;
-        private readonly string serverUrl = serverUrl.TrimEnd('/');
+        private readonly string serverUrl =
+            Utils.ValidateServerUrl(serverUrl)?.TrimEnd('/') ?? Utils.DEFAULT_SERVER_URL;
         private readonly HttpClient _httpClient = new();
         private readonly string _token = token;
         private readonly JsonSerializerSettings patchJsonOptions = new()
@@ -99,7 +100,11 @@ namespace Svix
                 try
                 {
                     var response = await _httpClient.SendAsync(request, cancellationToken);
-                    if ((int)response.StatusCode < 500)
+                    // 423 Locked is retried, alongside 5xx.
+                    if (
+                        (int)response.StatusCode < 500
+                        && response.StatusCode != HttpStatusCode.Locked
+                    )
                     {
                         return await FilterResponseForErrors<T>(response, cancellationToken);
                     }

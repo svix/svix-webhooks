@@ -16,7 +16,7 @@ use Svix\Version;
 class SvixHttpClient
 {
     /** @var int[] Retry schedule in milliseconds - defines sleep time before each retry attempt */
-    private array $retryScheduleMs = [50, 100];
+    private array $retryScheduleMs;
 
     public function __construct(
         private string $baseUrl,
@@ -27,6 +27,16 @@ class SvixHttpClient
         // Strip trailing slashes so that `https://api.svix.com/` does not
         // produce request URLs such as `https://api.svix.com//api/v1/app`.
         $this->baseUrl = rtrim($baseUrl, '/');
+
+        if ($opts->retryScheduleMs !== null) {
+            $this->retryScheduleMs = array_values($opts->retryScheduleMs);
+        } else {
+            // Exponential backoff starting at 50 ms
+            $this->retryScheduleMs = [];
+            for ($i = 0; $i < ($opts->numRetries ?? 2); $i++) {
+                $this->retryScheduleMs[] = 50 * 2 ** $i;
+            }
+        }
     }
 
     public function newReq(
@@ -115,7 +125,7 @@ class SvixHttpClient
                 ];
 
                 // Check if we should retry based on status code
-                if ($statusCode >= 500 && $attempt < $maxRetries) {
+                if (($statusCode >= 500 || $statusCode === 423) && $attempt < $maxRetries) {
                     $this->sleepFromSchedule($attempt);
                     $attempt++;
                     continue;
@@ -148,7 +158,7 @@ class SvixHttpClient
                     ];
 
                     // Check if we should retry based on status code
-                    if ($statusCode >= 500 && $attempt < $maxRetries) {
+                    if (($statusCode >= 500 || $statusCode === 423) && $attempt < $maxRetries) {
                         $this->sleepFromSchedule($attempt);
                         $attempt++;
                         continue;
@@ -296,7 +306,7 @@ function dumpHttpResponse(ResponseInterface $response, bool $body = true): strin
     return $dump;
 }
 
-function logHttpRequestResponse(RequestInterface $request, ResponseInterface $response)
+function logHttpRequestResponse(RequestInterface $request, ?ResponseInterface $response)
 {
     if (getenv("SVIX_DEBUG")) {
         $output = dumpHttpRequest($request) . "\n";

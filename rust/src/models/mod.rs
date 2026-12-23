@@ -25,6 +25,13 @@ mod auto_config_subscription_out;
 mod azure_blob_storage_config_in;
 mod azure_blob_storage_config_out;
 mod azure_blob_storage_config_patch;
+mod azure_service_bus_auth_in;
+mod azure_service_bus_auth_out;
+mod azure_service_bus_config_in;
+mod azure_service_bus_config_out;
+mod azure_service_bus_config_patch;
+mod azure_service_bus_sas_auth_in;
+mod azure_service_bus_sas_auth_out;
 mod background_task_out;
 mod background_task_status;
 mod background_task_type;
@@ -44,6 +51,7 @@ mod checkbook_config_out;
 mod clickhouse_config_in;
 mod clickhouse_config_out;
 mod clickhouse_config_patch;
+mod client_secret_jwt_params_in;
 mod connector_in;
 mod connector_kind;
 mod connector_out;
@@ -78,6 +86,12 @@ mod endpoint_headers_out;
 mod endpoint_headers_patch_in;
 mod endpoint_in;
 mod endpoint_message_out;
+mod endpoint_mtls_config_in;
+mod endpoint_mtls_config_out;
+mod endpoint_mtls_out;
+mod endpoint_oauth_config_in;
+mod endpoint_oauth_config_out;
+mod endpoint_oauth_out;
 mod endpoint_out;
 mod endpoint_patch;
 mod endpoint_secret_out;
@@ -154,11 +168,13 @@ mod list_response_stream_event_type_out;
 mod list_response_stream_out;
 mod list_response_stream_sink_out;
 mod mcp_events_delivery_mode;
+mod mcp_events_error_in;
 mod mcp_events_subscribe_delivery_in;
 mod mcp_events_subscribe_in;
 mod mcp_events_subscribe_out;
 mod mcp_events_unsubscribe_delivery_in;
 mod mcp_events_unsubscribe_in;
+mod mcp_events_unsubscribe_out;
 mod merge_config;
 mod merge_config_out;
 mod message_attempt_out;
@@ -174,6 +190,9 @@ mod meta_config;
 mod meta_config_out;
 mod nango_config;
 mod nango_config_out;
+mod oauth2_auth_method_in_out;
+mod oauth2_grant_type_in_out;
+mod oauth_jws_signing_algorithm;
 mod open_claw_config;
 mod open_claw_config_out;
 mod operational_webhook_endpoint_headers_in;
@@ -218,6 +237,7 @@ mod replay_in;
 mod replay_out;
 mod rotate_poller_token_in;
 mod rotate_subscription_in2;
+mod rotate_token_in;
 mod rotate_token_out;
 mod rutter_config;
 mod rutter_config_out;
@@ -319,6 +339,13 @@ pub use self::{
     azure_blob_storage_config_in::AzureBlobStorageConfigIn,
     azure_blob_storage_config_out::AzureBlobStorageConfigOut,
     azure_blob_storage_config_patch::AzureBlobStorageConfigPatch,
+    azure_service_bus_auth_in::AzureServiceBusAuthIn,
+    azure_service_bus_auth_out::AzureServiceBusAuthOut,
+    azure_service_bus_config_in::AzureServiceBusConfigIn,
+    azure_service_bus_config_out::AzureServiceBusConfigOut,
+    azure_service_bus_config_patch::AzureServiceBusConfigPatch,
+    azure_service_bus_sas_auth_in::AzureServiceBusSasAuthIn,
+    azure_service_bus_sas_auth_out::AzureServiceBusSasAuthOut,
     background_task_out::BackgroundTaskOut,
     background_task_status::BackgroundTaskStatus,
     background_task_type::BackgroundTaskType,
@@ -338,6 +365,7 @@ pub use self::{
     clickhouse_config_in::ClickhouseConfigIn,
     clickhouse_config_out::ClickhouseConfigOut,
     clickhouse_config_patch::ClickhouseConfigPatch,
+    client_secret_jwt_params_in::ClientSecretJwtParamsIn,
     connector_in::ConnectorIn,
     connector_kind::ConnectorKind,
     connector_out::ConnectorOut,
@@ -372,6 +400,12 @@ pub use self::{
     endpoint_headers_patch_in::EndpointHeadersPatchIn,
     endpoint_in::EndpointIn,
     endpoint_message_out::EndpointMessageOut,
+    endpoint_mtls_config_in::EndpointMtlsConfigIn,
+    endpoint_mtls_config_out::EndpointMtlsConfigOut,
+    endpoint_mtls_out::EndpointMtlsOut,
+    endpoint_oauth_config_in::EndpointOauthConfigIn,
+    endpoint_oauth_config_out::EndpointOauthConfigOut,
+    endpoint_oauth_out::EndpointOauthOut,
     endpoint_out::EndpointOut,
     endpoint_patch::EndpointPatch,
     endpoint_secret_out::EndpointSecretOut,
@@ -448,11 +482,13 @@ pub use self::{
     list_response_stream_out::ListResponseStreamOut,
     list_response_stream_sink_out::ListResponseStreamSinkOut,
     mcp_events_delivery_mode::McpEventsDeliveryMode,
+    mcp_events_error_in::McpEventsErrorIn,
     mcp_events_subscribe_delivery_in::McpEventsSubscribeDeliveryIn,
     mcp_events_subscribe_in::McpEventsSubscribeIn,
     mcp_events_subscribe_out::McpEventsSubscribeOut,
     mcp_events_unsubscribe_delivery_in::McpEventsUnsubscribeDeliveryIn,
     mcp_events_unsubscribe_in::McpEventsUnsubscribeIn,
+    mcp_events_unsubscribe_out::McpEventsUnsubscribeOut,
     merge_config::MergeConfig,
     merge_config_out::MergeConfigOut,
     message_attempt_out::MessageAttemptOut,
@@ -468,6 +504,9 @@ pub use self::{
     meta_config_out::MetaConfigOut,
     nango_config::NangoConfig,
     nango_config_out::NangoConfigOut,
+    oauth2_auth_method_in_out::Oauth2AuthMethodInOut,
+    oauth2_grant_type_in_out::Oauth2GrantTypeInOut,
+    oauth_jws_signing_algorithm::OauthJwsSigningAlgorithm,
     open_claw_config::OpenClawConfig,
     open_claw_config_out::OpenClawConfigOut,
     operational_webhook_endpoint_headers_in::OperationalWebhookEndpointHeadersIn,
@@ -512,6 +551,7 @@ pub use self::{
     replay_out::ReplayOut,
     rotate_poller_token_in::RotatePollerTokenIn,
     rotate_subscription_in2::RotateSubscriptionIn2,
+    rotate_token_in::RotateTokenIn,
     rotate_token_out::RotateTokenOut,
     rutter_config::RutterConfig,
     rutter_config_out::RutterConfigOut,

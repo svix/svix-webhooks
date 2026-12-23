@@ -16,9 +16,9 @@ jobs:
     name: Check formatting
     runs-on: ubuntu-26.04
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7.0.1
 
-      - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # v1
+      - uses: dtolnay/rust-toolchain@v1
         with:
           toolchain: nightly
           components: rustfmt
@@ -30,9 +30,9 @@ jobs:
     name: Check for unused dependencies
     runs-on: ubuntu-26.04
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7.0.1
 
-      - uses: taiki-e/install-action@86f7a0ffb25f40114606501a311ebcfaf882ea32 # v2.88.0
+      - uses: taiki-e/install-action@v2.90.11
         with:
           tool: cargo-machete
 
@@ -42,11 +42,11 @@ jobs:
     name: 'Run cargo-sort'
     runs-on: ubuntu-26.04
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7.0.1
         name: Checkout
 
       - name: Install cargo sort
-        uses: taiki-e/install-action@86f7a0ffb25f40114606501a311ebcfaf882ea32 # v2.88.0
+        uses: taiki-e/install-action@v2.90.11
         with:
           tool: cargo-sort@2.1.3
 
@@ -59,16 +59,16 @@ jobs:
     strategy:
       matrix:
         # keep this in sync with server/Cargo.toml
-        rust: ["1.95.0", stable, beta]
+        rust: ["1.100.1", stable, beta]
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7.0.1
 
-      - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # v1
+      - uses: dtolnay/rust-toolchain@v1
         with:
           toolchain: ${{ matrix.rust }}
           components: clippy
 
-      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      - uses: Swatinem/rust-cache@v2.9.3
         with:
           workspaces: "server -> target"
           # only save the cache on the main branch
@@ -78,16 +78,9 @@ jobs:
           prefix-key: "server-${{ matrix.rust }}"
 
       - name: Install nextest
-        uses: taiki-e/install-action@86f7a0ffb25f40114606501a311ebcfaf882ea32 # v2.88.0
+        uses: taiki-e/install-action@v2.90.11
         with:
           tool: nextest
-
-      - name: Update lockfile
-        # If it's the MSRV job, rather than stable or beta
-        if: ${{ startsWith(matrix.rust, '1.') }}
-        run: cargo update
-        env:
-          CARGO_RESOLVER_INCOMPATIBLE_RUST_VERSIONS: fallback
 
       - name: Build
         run: cargo test --all-features --no-run --locked
@@ -97,6 +90,14 @@ jobs:
 
       - name: Check for uncommitted OpenAPI changes
         run: ./generate-openapi.sh --check
+
+      - name: Check OpenAPI compatibility with the SDKs
+        env:
+          SVIX_OPENAPI_INCLUDE_OSS_STUBS: "1"
+        run: |
+          cargo run -p generate-openapi > "$RUNNER_TEMP/openapi-with-stubs.json"
+          python3 ../tools/validate_openapi_compatibility.py \
+            "$RUNNER_TEMP/openapi-with-stubs.json" ../codegen/lib-openapi.json
 
       - name: Start dependencies
         run: docker compose -f "testing-docker-compose.yml" up -d

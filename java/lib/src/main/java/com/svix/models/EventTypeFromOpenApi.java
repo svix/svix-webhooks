@@ -25,6 +25,7 @@ public class EventTypeFromOpenApi {
     @JsonProperty private Boolean deprecated;
     @JsonProperty private String groupName;
     @JsonProperty private Set<String> featureFlags;
+    @JsonProperty private String featureFlagsQuery;
 
     public EventTypeFromOpenApi() {}
 
@@ -149,6 +150,25 @@ public class EventTypeFromOpenApi {
 
     public void setFeatureFlags(Set<String> featureFlags) {
         this.featureFlags = featureFlags;
+    }
+
+    public EventTypeFromOpenApi featureFlagsQuery(String featureFlagsQuery) {
+        this.featureFlagsQuery = featureFlagsQuery;
+        return this;
+    }
+
+    /**
+     * Get featureFlagsQuery
+     *
+     * @return featureFlagsQuery
+     */
+    @javax.annotation.Nullable
+    public String getFeatureFlagsQuery() {
+        return featureFlagsQuery;
+    }
+
+    public void setFeatureFlagsQuery(String featureFlagsQuery) {
+        this.featureFlagsQuery = featureFlagsQuery;
     }
 
     /**

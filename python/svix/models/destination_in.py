@@ -5,6 +5,7 @@ from pydantic import ModelWrapValidatorHandler, model_validator
 from typing_extensions import Self
 
 from .azure_blob_storage_config_in import AzureBlobStorageConfigIn
+from .azure_service_bus_config_in import AzureServiceBusConfigIn
 from .big_query_config_in import BigQueryConfigIn
 from .clickhouse_config_in import ClickhouseConfigIn
 from .common import BaseModel
@@ -80,6 +81,7 @@ class DestinationIn(BaseModel):
         t.Literal["elasticSearch"],
         t.Literal["postHog"],
         t.Literal["segment"],
+        t.Literal["azureServiceBus"],
     ]
     config: t.Union[
         t.Dict[str, t.Any],
@@ -101,6 +103,7 @@ class DestinationIn(BaseModel):
         ElasticSearchConfigIn,
         PostHogConfigIn,
         SegmentSinkConfigIn,
+        AzureServiceBusConfigIn,
     ]
 
     @model_validator(mode="wrap")
@@ -157,6 +160,10 @@ class DestinationIn(BaseModel):
             output.config = PostHogConfigIn.model_validate(data.get("config", {}))
         elif output.type == "segment":
             output.config = SegmentSinkConfigIn.model_validate(data.get("config", {}))
+        elif output.type == "azureServiceBus":
+            output.config = AzureServiceBusConfigIn.model_validate(
+                data.get("config", {})
+            )
         else:
             raise ValueError(f"Unexpected type `{output.type}`")
         return output

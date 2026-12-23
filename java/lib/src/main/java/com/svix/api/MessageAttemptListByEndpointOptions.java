@@ -26,10 +26,22 @@ public class MessageAttemptListByEndpointOptions {
     /** Filter response based on the HTTP status code */
     StatusCodeClass statusCodeClass;
 
-    /** Filter response based on the channel */
+    /**
+     * Filter response based on the channel.
+     *
+     * <p>Can be a plain value or an [array value filter][docs].
+     *
+     * <p>[docs]: https://docs.svix.com/array-value-filters
+     */
     String channel;
 
-    /** Filter response based on the tag */
+    /**
+     * Filter response based on the tag.
+     *
+     * <p>Can be a plain value or an [array value filter][docs].
+     *
+     * <p>[docs]: https://docs.svix.com/array-value-filters
+     */
     String tag;
 
     /** Only include items created before a certain date */

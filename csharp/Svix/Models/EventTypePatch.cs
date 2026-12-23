@@ -38,6 +38,11 @@ namespace Svix.Models
 
         public bool ShouldSerializeFeatureFlags() => !FeatureFlags.IsUnset;
 
+        [JsonProperty("featureFlagsQuery")]
+        public MaybeUnset<string?> FeatureFlagsQuery { get; set; } = MaybeUnset<string?>.Unset();
+
+        public bool ShouldSerializeFeatureFlagsQuery() => !FeatureFlagsQuery.IsUnset;
+
         [JsonProperty("groupName")]
         public MaybeUnset<string?> GroupName { get; set; } = MaybeUnset<string?>.Unset();
 
@@ -54,6 +59,7 @@ namespace Svix.Models
             sb.Append("  Deprecated: ").Append(Deprecated).Append('\n');
             sb.Append("  Schemas: ").Append(Schemas).Append('\n');
             sb.Append("  FeatureFlags: ").Append(FeatureFlags).Append('\n');
+            sb.Append("  FeatureFlagsQuery: ").Append(FeatureFlagsQuery).Append('\n');
             sb.Append("  GroupName: ").Append(GroupName).Append('\n');
             sb.Append("}\n");
             return sb.ToString();

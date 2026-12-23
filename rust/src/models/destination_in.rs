@@ -2,7 +2,8 @@
 use serde::{Deserialize, Serialize};
 
 use super::{
-    azure_blob_storage_config_in::AzureBlobStorageConfigIn, big_query_config_in::BigQueryConfigIn,
+    azure_blob_storage_config_in::AzureBlobStorageConfigIn,
+    azure_service_bus_config_in::AzureServiceBusConfigIn, big_query_config_in::BigQueryConfigIn,
     clickhouse_config_in::ClickhouseConfigIn, destination_status_in::DestinationStatusIn,
     elastic_search_config_in::ElasticSearchConfigIn, event_bridge_config_in::EventBridgeConfigIn,
     fifo_endpoint_config_in::FifoEndpointConfigIn,
@@ -108,4 +109,6 @@ pub enum DestinationInConfig {
     PostHog(PostHogConfigIn),
     #[serde(rename = "segment")]
     Segment(SegmentSinkConfigIn),
+    #[serde(rename = "azureServiceBus")]
+    AzureServiceBus(AzureServiceBusConfigIn),
 }

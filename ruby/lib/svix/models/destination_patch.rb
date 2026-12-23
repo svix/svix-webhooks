@@ -3,6 +3,7 @@
 require "json"
 
 require_relative "./azure_blob_storage_config_patch"
+require_relative "./azure_service_bus_config_patch"
 require_relative "./big_query_config_patch"
 require_relative "./clickhouse_config_patch"
 require_relative "./destination_status_in"
@@ -93,6 +94,9 @@ module Svix
 
     class Segment < SegmentSinkConfigPatch
     end
+
+    class AzureServiceBus < AzureServiceBusConfigPatch
+    end
   end
 
   class DestinationPatch
@@ -127,7 +131,8 @@ module Svix
       DestinationPatchConfig::Postgres => "postgres",
       DestinationPatchConfig::ElasticSearch => "elasticSearch",
       DestinationPatchConfig::PostHog => "postHog",
-      DestinationPatchConfig::Segment => "segment"
+      DestinationPatchConfig::Segment => "segment",
+      DestinationPatchConfig::AzureServiceBus => "azureServiceBus"
     }
     private_constant :TYPE_TO_NAME
     NAME_TO_TYPE = TYPE_TO_NAME.invert

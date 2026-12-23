@@ -36,7 +36,7 @@ class MessageIn(BaseModel):
     """List of free-form tags that can be filtered by when listing messages"""
 
     transformations_params: t.Optional[t.Dict[str, t.Any]] = None
-    """Extra parameters to pass to Transformations (for future use)"""
+    """Extra parameters to pass to Transformations"""
 
     deliver_at: t.Optional[datetime] = None
     """The date and time at which the message will be delivered.

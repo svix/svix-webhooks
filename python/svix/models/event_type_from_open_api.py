@@ -18,3 +18,5 @@ class EventTypeFromOpenApi(BaseModel):
     """The event type group's name"""
 
     feature_flags: t.Optional[t.List[str]] = None
+
+    feature_flags_query: t.Optional[str] = None

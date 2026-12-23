@@ -21,7 +21,7 @@ type BatchMessageIn struct {
 	Payload               map[string]any  `json:"payload"`
 	Channels              []string        `json:"channels,omitempty"`              // List of free-form identifiers that endpoints can filter by
 	Tags                  []string        `json:"tags,omitempty"`                  // List of free-form tags that can be filtered by when listing messages
-	TransformationsParams *map[string]any `json:"transformationsParams,omitempty"` // Extra parameters to pass to Transformations (for future use)
+	TransformationsParams *map[string]any `json:"transformationsParams,omitempty"` // Extra parameters to pass to Transformations
 	// The date and time at which the message will be delivered.
 	//
 	// Note that this time is best-effort-only. Must be at least one minute

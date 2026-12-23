@@ -1,27 +1,29 @@
 using System;
-using System.Runtime.CompilerServices;
 
 namespace Svix
 {
     internal static class Utils
     {
-        // Borrowed from Stripe-dotnet https://github.com/stripe/stripe-dotnet/blob/7b62c461d7c0cf2c9e06dce5e564b374a9d232e0/src/Stripe.net/Infrastructure/StringUtils.cs#L30
-        // basically identical to SecureCompare from Rails::ActiveSupport used in our ruby lib
-        [MethodImpl(MethodImplOptions.NoOptimization)]
-        public static bool SecureCompare(ReadOnlySpan<char> a, ReadOnlySpan<char> b)
+        internal static string? ValidateServerUrl(string? serverUrl)
         {
-            if (a.Length != b.Length)
+            if (string.IsNullOrWhiteSpace(serverUrl))
             {
-                return false;
+                return null;
             }
 
-            var result = 0;
-            for (var i = 0; i < a.Length; i++)
+            Uri? uri;
+            if (Uri.TryCreate(serverUrl, UriKind.Absolute, out uri))
             {
-                result |= a[i] ^ b[i];
+                if (uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps)
+                {
+                    return serverUrl;
+                }
             }
 
-            return result == 0;
+            throw new ArgumentException(
+                $"serverUrl must be an absolute URL starting with http:// or https://, got '{serverUrl}'",
+                nameof(serverUrl)
+            );
         }
 
         internal static string DefaultServerUrlFromToken(string token)

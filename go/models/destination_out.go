@@ -10,6 +10,7 @@ import (
 // When creating an DestinationOut, use the appropriate config structure based on the Type:
 //   - "pollingEndpoint": No config needed (nil or just ignore the config field)
 //   - "azureBlobStorage": Use AzureBlobStorageConfigOut
+//   - "azureServiceBus": Use AzureServiceBusConfigOut
 //   - "bigQuery": Use BigQueryConfigOut
 //   - "clickhouse": Use ClickhouseConfigOut
 //   - "elasticSearch": Use ElasticSearchConfigOut
@@ -67,6 +68,7 @@ const (
 	DestinationOutTypeElasticSearch      DestinationOutType = "elasticSearch"
 	DestinationOutTypePostHog            DestinationOutType = "postHog"
 	DestinationOutTypeSegment            DestinationOutType = "segment"
+	DestinationOutTypeAzureServiceBus    DestinationOutType = "azureServiceBus"
 )
 
 type DestinationOutConfig interface {
@@ -92,6 +94,7 @@ func (PostgresConfigOut) isDestinationOutConfig()           {}
 func (ElasticSearchConfigOut) isDestinationOutConfig()      {}
 func (PostHogConfigOut) isDestinationOutConfig()            {}
 func (SegmentSinkConfigOut) isDestinationOutConfig()        {}
+func (AzureServiceBusConfigOut) isDestinationOutConfig()    {}
 
 func (i *DestinationOut) UnmarshalJSON(data []byte) error {
 	type Alias DestinationOut
@@ -109,6 +112,10 @@ func (i *DestinationOut) UnmarshalJSON(data []byte) error {
 	case "pollingEndpoint":
 	case "azureBlobStorage":
 		var c AzureBlobStorageConfigOut
+		err = json.Unmarshal(aux.Config, &c)
+		i.Config = c
+	case "azureServiceBus":
+		var c AzureServiceBusConfigOut
 		err = json.Unmarshal(aux.Config, &c)
 		i.Config = c
 	case "bigQuery":
@@ -218,4 +225,5 @@ var DestinationOutTypeFromString = map[string]DestinationOutType{
 	"elasticSearch":      DestinationOutTypeElasticSearch,
 	"postHog":            DestinationOutTypePostHog,
 	"segment":            DestinationOutTypeSegment,
+	"azureServiceBus":    DestinationOutTypeAzureServiceBus,
 }

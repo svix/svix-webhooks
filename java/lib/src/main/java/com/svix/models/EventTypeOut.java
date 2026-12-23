@@ -33,6 +33,7 @@ public class EventTypeOut {
     @JsonProperty private String groupName;
     @JsonProperty private Set<String> featureFlags;
     @JsonProperty private String featureFlag;
+    @JsonProperty private String featureFlagsQuery;
 
     public EventTypeOut() {}
 
@@ -262,6 +263,29 @@ public class EventTypeOut {
 
     public void setFeatureFlag(String featureFlag) {
         this.featureFlag = featureFlag;
+    }
+
+    public EventTypeOut featureFlagsQuery(String featureFlagsQuery) {
+        this.featureFlagsQuery = featureFlagsQuery;
+        return this;
+    }
+
+    /**
+     * Array value filter for feature flags.
+     *
+     * <p>Mutually exclusive with `feature_flags`. See [docs] for the filter syntax.
+     *
+     * <p>[docs]: https://docs.svix.com/array-value-filters
+     *
+     * @return featureFlagsQuery
+     */
+    @javax.annotation.Nullable
+    public String getFeatureFlagsQuery() {
+        return featureFlagsQuery;
+    }
+
+    public void setFeatureFlagsQuery(String featureFlagsQuery) {
+        this.featureFlagsQuery = featureFlagsQuery;
     }
 
     /**

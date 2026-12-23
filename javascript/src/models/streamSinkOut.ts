@@ -3,6 +3,10 @@ import {
   type AzureBlobStorageConfigOut,
   AzureBlobStorageConfigOutSerializer,
 } from "./azureBlobStorageConfigOut";
+import {
+  type AzureServiceBusConfigOut,
+  AzureServiceBusConfigOutSerializer,
+} from "./azureServiceBusConfigOut";
 import { type BigQueryConfigOut, BigQueryConfigOutSerializer } from "./bigQueryConfigOut";
 import {
   type ClickhouseConfigOut,
@@ -170,6 +174,11 @@ interface StreamSinkOutSegment {
   config: SegmentSinkConfigOut;
 }
 
+interface StreamSinkOutAzureServiceBus {
+  type: "azureServiceBus";
+  config: AzureServiceBusConfigOut;
+}
+
 export type StreamSinkOut = _StreamSinkOutFields &
   (
     | StreamSinkOutPoller
@@ -192,6 +201,7 @@ export type StreamSinkOut = _StreamSinkOutFields &
     | StreamSinkOutElasticSearch
     | StreamSinkOutPostHog
     | StreamSinkOutSegment
+    | StreamSinkOutAzureServiceBus
   );
 
 export const StreamSinkOutSerializer = {
@@ -241,6 +251,8 @@ export const StreamSinkOutSerializer = {
           return PostHogConfigOutSerializer._fromJsonObject(object["config"]);
         case "segment":
           return SegmentSinkConfigOutSerializer._fromJsonObject(object["config"]);
+        case "azureServiceBus":
+          return AzureServiceBusConfigOutSerializer._fromJsonObject(object["config"]);
         default:
           throw new Error(`Unexpected type: ${type}`);
       }
@@ -328,6 +340,9 @@ export const StreamSinkOutSerializer = {
         break;
       case "segment":
         config = SegmentSinkConfigOutSerializer._toJsonObject(self.config);
+        break;
+      case "azureServiceBus":
+        config = AzureServiceBusConfigOutSerializer._toJsonObject(self.config);
         break;
     }
 

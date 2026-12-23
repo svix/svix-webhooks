@@ -81,6 +81,10 @@ pub enum EndpointMcpEventsCommands {
     /// Forward an MCP server's `events/unsubscribe` requests here. The
     /// subscription's endpoint is deleted. Unsubscribing from a subscription that
     /// doesn't exist succeeds, so this can be repeated.
+    ///
+    /// To end a subscription on the server's side, e.g. when a user removes it,
+    /// set `terminate` to also tell the subscriber that it ended. The response's
+    /// `terminatedDelivered` says whether the subscriber acknowledged it.
     #[command(help_template = concat!(
             "{about-with-newline}\n",
             "{usage-heading} {usage}\n\n",
@@ -96,7 +100,15 @@ pub enum EndpointMcpEventsCommands {
   \"delivery\": {
     \"mode\": \"webhook\",
     \"url\": \"...\"
+  },
+  \"terminate\": {
+    \"code\": 123,
+    \"message\": \"...\",
+    \"data\": {\"key\": \"...\"}
   }
+}\n\nExample response:
+{
+  \"terminatedDelivered\": true
 }\n")]
     Unsubscribe {
         app_id: String,
@@ -134,7 +146,7 @@ impl EndpointMcpEventsCommands {
                 mcp_events_unsubscribe_in,
                 options,
             } => {
-                client
+                let resp = client
                     .endpoint()
                     .mcp_events()
                     .unsubscribe(
@@ -143,6 +155,7 @@ impl EndpointMcpEventsCommands {
                         Some(options.into()),
                     )
                     .await?;
+                crate::json::print_json_output(&resp, color_mode)?;
             }
         }
 

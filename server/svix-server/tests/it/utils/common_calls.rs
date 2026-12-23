@@ -65,6 +65,7 @@ pub fn default_test_endpoint() -> EndpointIn {
         disabled: Default::default(),
         event_types: Default::default(),
         channels: Default::default(),
+        channels_query: Default::default(),
         key: Default::default(),
         metadata: Default::default(),
     }
@@ -199,6 +200,8 @@ pub fn event_type_in(
         deleted: false,
         schemas: schema.into().map(|s| serde_json::from_value(s).unwrap()),
         feature_flag: None,
+        feature_flags: None,
+        feature_flags_query: None,
         deprecated: false,
     })
 }

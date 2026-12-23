@@ -6,6 +6,40 @@ The Svix Server changelog has moved to [server/ChangeLog.md](./server/ChangeLog.
 The Svix Bridge changelog has moved to [bridge/ChangeLog.md](./bridge/ChangeLog.md).
 
 ## Unreleased
+* Libs/Go: Don't modify the caller's `HTTPClient` when `TransportWrapper` is set
+* Libs: Add Azure Service Bus as a stream sink and destination type
+* Libs/All **(Breaking)**: Add the `terminate` option to `endpoint.mcpEvents.unsubscribe`, which now returns `McpEventsUnsubscribeOut`
+* Libs/All **(Breaking)**: `ingest.source.rotateToken` now takes a `RotateTokenIn` argument with an optional grace period. The old token stays valid for 24 hours by default
+* Libs: Message and attempt list filters for channels and tags now accept array value filters
+* Libs/C#: Use the token's region for the server URL when `SvixOptions` is passed without a `serverUrl`
+* Libs/Ruby: Drop support for Ruby 3.2, which is EOL upstream
+* Libs/PHP: Fix `TypeError` on connection errors when the `debug` option is enabled
+* Libs/PHP: Respect the `numRetries` and `retryScheduleMs` options, which were previously ignored
+* Libs/Rust: Bump MSRV to 1.89.0
+* Libs/Go, Rust, Java, Kotlin, C#: Use the official Standard Webhooks libraries for webhook signing and verification
+
+## Version 2.11.2
+* Libs/Javascript: Add Bun compatibility regression tests
+* Attempt to fix Java release again
+* Bump standardwebhooks to 1.3.0 in JavaScript and Python libs
+* Replace syntect and tui-syntax-highlight with arborium
+
+## Version 2.11.1
+* Attempt to fix Java release
+
+## Version 2.11.0
+* Libs/C#: Improve retry logic (retry on HTTP 423)
+* Libs/Go: Improve retry logic (retry on HTTP 423)
+* Libs/Java: Use maven instead of gradle, publish proper docs jar on release
+* Libs/Kotlin: `Webhook` constructors now throw `EmptyWebhookSecretException` for an empty secret, like the Java SDK
+* Libs/PHP: Improve retry logic (retry on HTTP 423)
+* Libs/Ruby: Retry HTTP 423 Locked responses, like the other SDKs
+* Libs/Ruby, Libs/PHP: Webhook verification now lowercases the header names
+  before looking them up, so header sets like `Svix-Id` (as returned by PHP's
+  `getallheaders()` and by Rack) verify instead of failing with
+  "Missing required headers"
+* Libs/Rust: Improve retry logic (retry on HTTP 423)
+* Libs/All: Update to latest Svix Cloud spec
 
 ## Version 2.10.0
 * Libs/JavaScript: Cancel discarded response bodies (part of retry logic)

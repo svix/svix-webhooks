@@ -8,17 +8,17 @@ env:
   CARGO_TERM_COLOR: always
 
 permissions:
-  contents: read
+  contents: write
   id-token: write
   packages: write
 
 jobs:
   get-version:
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     permissions:
       contents: read
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7.0.1
         with:
           fetch-depth: 0
           filter: tree:0
@@ -37,7 +37,7 @@ jobs:
 
   build:
     needs: [get-version]
-    uses: docker/github-builder/.github/workflows/build.yml@cbc9d42f8c89a55623392aadd03600965b80e963 # v1.18.1
+    uses: docker/github-builder/.github/workflows/build.yml@bb1eb9fb69408ac52395fb21f49c6b52d564529a # v1.20.0
     permissions:
       contents: read # to fetch the repository content
       id-token: write # for signing attestation(s) with GitHub OIDC Token
@@ -71,27 +71,27 @@ jobs:
   release-to-dockerhub:
     environment: release
     needs: [get-version, build]
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     steps:
       - name: Checkout
-        uses: actions/checkout@v7
+        uses: actions/checkout@v7.0.1
       - name: Install regctl
-        uses: iarekylew00t/regctl-installer@fc03facb7a858d44637c8823b7f0db3c26b0658e # v4.0.17
+        uses: iarekylew00t/regctl-installer@v4.0.17
       - name: Log in to GHCR
-        uses: docker/login-action@81c6f93d4bc991e510b342a00b419b3bb4efc5c6 # v4.7.0
+        uses: docker/login-action@v4.8.0
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
       - name: Log in to Docker Hub
-        uses: docker/login-action@81c6f93d4bc991e510b342a00b419b3bb4efc5c6 # v4.7.0
+        uses: docker/login-action@v4.8.0
         with:
           registry: docker.io
           username: ${{ secrets.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
       - name: Recompute meta tags
         id: meta
-        uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6.2.0
+        uses: docker/metadata-action@v6.2.0
         with:
           images: ghcr.io/svix/svix-bridge-staging
           sep-tags: " "
@@ -109,3 +109,12 @@ jobs:
             echo "Copying $source to $dest"
             regctl image copy "$source" "$dest"
           done
+
+  gh-release:
+    needs: [get-version, release-to-dockerhub]
+    permissions:
+      contents: write
+    runs-on: ubuntu-24.04
+    steps:
+      # un-draft release that should have been created up-front. also creates the git tag.
+      - run: gh release edit "bridge-${{ needs.get-version.outputs.version }}" --target "${{ github.sha }}" --draft=false

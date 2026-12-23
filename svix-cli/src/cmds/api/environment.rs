@@ -88,7 +88,8 @@ pub enum EnvironmentCommands {
     \"updatedAt\": \"2030-01-01T00:00:00Z\",
     \"groupName\": \"user\",
     \"featureFlags\": [\"cool-new-feature\"],
-    \"featureFlag\": \"...\"
+    \"featureFlag\": \"...\",
+    \"featureFlagsQuery\": \"...\"
   }],
   \"settings\": {\"key\": \"...\"},
   \"connectors\": [{
@@ -158,7 +159,8 @@ pub enum EnvironmentCommands {
       }
     },
     \"groupName\": \"user\",
-    \"featureFlags\": [\"cool-new-feature\"]
+    \"featureFlags\": [\"cool-new-feature\"],
+    \"featureFlagsQuery\": \"...\"
   }],
   \"settings\": {\"key\": \"...\"},
   \"connectors\": [{

@@ -4,6 +4,7 @@ package models
 type SettingsInternalOut struct {
 	ShowSvixBrandFooter    *bool                  `json:"showSvixBrandFooter,omitempty"`
 	WhitelabelLogo         *string                `json:"whitelabelLogo,omitempty"`
+	IpAllowlist            []string               `json:"ipAllowlist,omitempty"`
 	RetryPolicy            []int32                `json:"retryPolicy,omitempty"`
 	RequireEndpointChannel *bool                  `json:"requireEndpointChannel,omitempty"`
 	WhitelabelHeaders      *bool                  `json:"whitelabelHeaders,omitempty"`
@@ -47,5 +48,6 @@ type SettingsInternalOut struct {
 	ShowFeatureTooltips           *bool                   `json:"showFeatureTooltips,omitempty"`
 	WebhooksAutoConfig            *bool                   `json:"webhooksAutoConfig,omitempty"`
 	EndpointsPerAppLimit          *uint32                 `json:"endpointsPerAppLimit,omitempty"`
+	ChannelsPerEndpointLimit      *uint32                 `json:"channelsPerEndpointLimit,omitempty"`
 	McpToken                      *bool                   `json:"mcpToken,omitempty"`
 }

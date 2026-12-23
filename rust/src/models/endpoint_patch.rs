@@ -29,8 +29,20 @@ pub struct EndpointPatch {
     #[serde(default, skip_serializing_if = "JsOption::is_undefined")]
     pub event_types: JsOption<std::collections::BTreeSet<String>>,
 
+    /// List of message channels this endpoint listens to (omit for all).
+    ///
+    /// Mutually exclusive with `channels_query`.
     #[serde(default, skip_serializing_if = "JsOption::is_undefined")]
     pub channels: JsOption<std::collections::BTreeSet<String>>,
+
+    /// Array value filter for message channels this endpoint listens to.
+    ///
+    /// Mutually exclusive with `channels`. See [docs] for the filter syntax.
+    ///
+    /// [docs]: https://docs.svix.com/array-value-filters
+    #[serde(rename = "channelsQuery")]
+    #[serde(default, skip_serializing_if = "JsOption::is_undefined")]
+    pub channels_query: JsOption<String>,
 
     #[serde(skip_serializing_if = "Option::is_none")]
     pub metadata: Option<std::collections::BTreeMap<String, String>>,
@@ -46,6 +58,7 @@ impl EndpointPatch {
             disabled: None,
             event_types: JsOption::Undefined,
             channels: JsOption::Undefined,
+            channels_query: JsOption::Undefined,
             metadata: None,
         }
     }

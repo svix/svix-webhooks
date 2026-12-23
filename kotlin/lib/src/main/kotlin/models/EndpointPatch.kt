@@ -18,6 +18,19 @@ data class EndpointPatch(
     val url: String? = null,
     val disabled: Boolean? = null,
     val eventTypes: MaybeUnset<Set<String>> = MaybeUnset.Unset,
+    /**
+     * List of message channels this endpoint listens to (omit for all).
+     *
+     * Mutually exclusive with `channels_query`.
+     */
     val channels: MaybeUnset<Set<String>> = MaybeUnset.Unset,
+    /**
+     * Array value filter for message channels this endpoint listens to.
+     *
+     * Mutually exclusive with `channels`. See [docs] for the filter syntax.
+     *
+     * [docs]: https://docs.svix.com/array-value-filters
+     */
+    val channelsQuery: MaybeUnset<String> = MaybeUnset.Unset,
     val metadata: Map<String, String>? = null,
 )

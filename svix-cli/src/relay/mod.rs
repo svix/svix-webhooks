@@ -29,13 +29,12 @@ use tokio_tungstenite::{
     MaybeTlsStream, WebSocketStream,
 };
 
-use crate::relay::{
-    message::{MessageOut, MessageOutEvent, MessageOutStart},
-    token::generate_token,
+use crate::{
+    relay::message::{MessageOut, MessageOutEvent, MessageOutStart},
+    utils::generate_play_token,
 };
 
 mod message;
-pub mod token;
 
 // Defaults
 const DEFAULT_API_HOST: &str = "api.relay.svix.com";
@@ -258,7 +257,7 @@ pub async fn listen(
             eprintln!("Failed to connect to Webhook Relay: {e:#}");
             if e.downcast_ref::<TokenInUse>().is_some() && allow_token_rotation {
                 eprintln!("Generating a new token for this session.");
-                client.token = format!("c_{}", generate_token()?);
+                client.token = format!("c_{}", generate_play_token()?);
             }
         } else {
             eprintln!("Failed to connect to Webhook Relay");

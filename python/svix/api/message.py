@@ -29,7 +29,11 @@ class MessageListOptions(BaseOptions):
     iterator: t.Optional[str] = None
     """The iterator returned from a prior invocation"""
     channel: t.Optional[str] = None
-    """Filter response based on the channel."""
+    """Filter response based on the channel.
+
+Can be a plain value or an [array value filter][docs].
+
+[docs]: https://docs.svix.com/array-value-filters"""
     before: t.Optional[datetime] = None
     """Only include items created before a certain date."""
     after: t.Optional[datetime] = None
@@ -40,7 +44,11 @@ class MessageListOptions(BaseOptions):
 Defaults to `false` in v2+ of the Svix SDKs, `true` in v1 or when manually making a request
 without specifying this parameter."""
     tag: t.Optional[str] = None
-    """Filter messages matching the provided tag."""
+    """Filter messages matching the provided tag.
+
+Can be a plain value or an [array value filter][docs].
+
+[docs]: https://docs.svix.com/array-value-filters"""
     event_types: t.Optional[t.List[str]] = None
     """Filter response based on the event type"""
 
@@ -240,12 +248,13 @@ class MessageAsync(ApiBaseAsync):
         batch_create_messages_in: BatchCreateMessagesIn,
         options: MessageCreateBatchOptions = (MessageCreateBatchOptions()),
     ) -> EmptyResponse:
-        """Creates a batch of messages in a fire-or-forget fashion.
+        """Creates one or more messages in a fire-or-forget fashion.
 
-        This is the fastest and most-scalable way to create messages, but doesn't allow you to detect
-        if your message failed certain validation steps (e.g., the `eventId` uniqueness check), and
-        doesn't provide any back-pressure in the event of rate-limit exhaustion. Otherwise very similar
-        to the `v1.create.message` action.
+
+        It works much like the `v1.create.message` action but is optimized for throughput, so it
+        skips per-message validation feedback (such as the `eventId` uniqueness check) and doesn't
+        apply back-pressure when rate limits are reached. If you need either of those guarantees,
+        use `v1.create.message` instead.
 
         The entire batch may not exceed 5MB, and each individual payload may not exceed 1MiB; it's
         generally a good idea to keep webhook payloads under 40KiB."""
@@ -445,12 +454,13 @@ class Message(ApiBaseSync):
         batch_create_messages_in: BatchCreateMessagesIn,
         options: MessageCreateBatchOptions = (MessageCreateBatchOptions()),
     ) -> EmptyResponse:
-        """Creates a batch of messages in a fire-or-forget fashion.
+        """Creates one or more messages in a fire-or-forget fashion.
 
-        This is the fastest and most-scalable way to create messages, but doesn't allow you to detect
-        if your message failed certain validation steps (e.g., the `eventId` uniqueness check), and
-        doesn't provide any back-pressure in the event of rate-limit exhaustion. Otherwise very similar
-        to the `v1.create.message` action.
+
+        It works much like the `v1.create.message` action but is optimized for throughput, so it
+        skips per-message validation feedback (such as the `eventId` uniqueness check) and doesn't
+        apply back-pressure when rate limits are reached. If you need either of those guarantees,
+        use `v1.create.message` instead.
 
         The entire batch may not exceed 5MB, and each individual payload may not exceed 1MiB; it's
         generally a good idea to keep webhook payloads under 40KiB."""

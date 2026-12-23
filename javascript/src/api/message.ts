@@ -39,7 +39,13 @@ export interface MessageListOptions {
   limit?: number;
   /** The iterator returned from a prior invocation */
   iterator?: string | null;
-  /** Filter response based on the channel. */
+  /**
+   * Filter response based on the channel.
+   *
+   * Can be a plain value or an [array value filter][docs].
+   *
+   * [docs]: https://docs.svix.com/array-value-filters
+   */
   channel?: string;
   /** Only include items created before a certain date. */
   before?: Date | null;
@@ -52,7 +58,13 @@ export interface MessageListOptions {
    * without specifying this parameter.
    */
   withContent?: boolean;
-  /** Filter messages matching the provided tag. */
+  /**
+   * Filter messages matching the provided tag.
+   *
+   * Can be a plain value or an [array value filter][docs].
+   *
+   * [docs]: https://docs.svix.com/array-value-filters
+   */
   tag?: string;
   /** Filter response based on the event type */
   eventTypes?: string[];
@@ -166,12 +178,13 @@ export class Message {
   }
 
   /**
-   * Creates a batch of messages in a fire-or-forget fashion.
+   * Creates one or more messages in a fire-or-forget fashion.
    *
-   * This is the fastest and most-scalable way to create messages, but doesn't allow you to detect
-   * if your message failed certain validation steps (e.g., the `eventId` uniqueness check), and
-   * doesn't provide any back-pressure in the event of rate-limit exhaustion. Otherwise very similar
-   * to the `v1.create.message` action.
+   *
+   * It works much like the `v1.create.message` action but is optimized for throughput, so it
+   * skips per-message validation feedback (such as the `eventId` uniqueness check) and doesn't
+   * apply back-pressure when rate limits are reached. If you need either of those guarantees,
+   * use `v1.create.message` instead.
    *
    * The entire batch may not exceed 5MB, and each individual payload may not exceed 1MiB; it's
    * generally a good idea to keep webhook payloads under 40KiB.

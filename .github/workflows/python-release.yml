@@ -14,13 +14,13 @@ jobs:
     permissions:
       id-token: write
     name: Build distributions
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     environment: release
 
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7.0.1
 
-      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+      - uses: astral-sh/setup-uv@v10.4.0
         with:
           python-version: '3.14'
 

@@ -181,22 +181,27 @@ pub enum IngestSourceCommands {
     ///
     /// This will rotate the ingest source's token, which is used to
     /// construct the unique `ingestUrl` for the source. Previous tokens
-    /// will remain valid for 48 hours after rotation. The token can be
-    /// rotated a maximum of three times within the 48-hour period.
+    /// will remain valid for the specified grace period (default 24 hours).
+    /// At most ten previous tokens can be valid at once, so a rotation with
+    /// a non-zero grace period is refused while ten are still unexpired.
     #[command(help_template = concat!(
             "{about-with-newline}\n",
             "{usage-heading} {usage}\n\n",
-            "Example: svix ingest source rotate-token src_abc000000000000000000\n",
+            "Example: svix ingest source rotate-token src_abc000000000000000000 {...}\n",
             "{after-help}",
             "\n",
             "{all-args}",
         ))]
-    #[command(after_help = "Example response:
+    #[command(after_help = "Example body:
+{
+  \"gracePeriodSeconds\": 123
+}\n\nExample response:
 {
   \"ingestUrl\": \"...\"
 }\n")]
     RotateToken {
         source_id: String,
+        rotate_token_in: Option<crate::json::JsonOf<RotateTokenIn>>,
         #[clap(flatten)]
         options: IngestSourceRotateTokenOptions,
     },
@@ -242,11 +247,19 @@ impl IngestSourceCommands {
             Self::Delete { source_id } => {
                 client.ingest().source().delete(source_id).await?;
             }
-            Self::RotateToken { source_id, options } => {
+            Self::RotateToken {
+                source_id,
+                rotate_token_in,
+                options,
+            } => {
                 let resp = client
                     .ingest()
                     .source()
-                    .rotate_token(source_id, Some(options.into()))
+                    .rotate_token(
+                        source_id,
+                        rotate_token_in.unwrap_or_default().into_inner(),
+                        Some(options.into()),
+                    )
                     .await?;
                 crate::json::print_json_output(&resp, color_mode)?;
             }

@@ -16,16 +16,16 @@ defaults:
 jobs:
   test-image:
     name: Server docker image CI
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
 
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7.0.1
 
       - name: Build server image
         run: docker compose build
 
       - name: Run server with docker-compose
-        run: docker compose up -d
+        run: docker compose -f docker-compose.yml -f docker-compose.testing-override.yml up --detach --wait
 
       - name: Check server container is up and running
         run: curl --retry 5 --retry-all-errors http://localhost:8071/api/v1/health/
@@ -40,10 +40,10 @@ jobs:
 
   hadolint:
     name: Server docker image hadolint
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
 
     steps:
-      - uses: actions/checkout@v7
-      - uses: hadolint/hadolint-action@06be81baf89a55ffd0e24b8f04a4185738dd3387 # v3.5.0
+      - uses: actions/checkout@v7.0.1
+      - uses: hadolint/hadolint-action@v3.5.0
         with:
           dockerfile: server/Dockerfile

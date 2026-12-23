@@ -9,6 +9,7 @@ use rquickjs::{
     class::Trace,
     context::EvalOptions,
     function::{Opt, Rest},
+    markers::ParallelSend,
     prelude::Func,
 };
 use svix_bridge_types::{TransformerInput, TransformerOutput};
@@ -19,7 +20,11 @@ use tracing::{Instrument as _, field::Empty};
 #[derive(Error, Debug)]
 pub enum ScriptError {
     #[error("internal error setting up the JavaScript interpreter: {0}")]
-    InternalError(rquickjs::Error),
+    SetupError(rquickjs::Error),
+    #[error("unexpected QuickJS error: {0}")]
+    NotAnException(rquickjs::Error),
+    #[error("failed to resolve JobError value: {0}")]
+    MissingJobErrorValue(rquickjs::Error),
     #[error("unable to serialize input: {0}")]
     InvalidInput(rquickjs_serde::Error),
     #[error("exception raised by JavaScript code: {message:?} {}", stack.as_deref().unwrap_or(""))]
@@ -33,6 +38,41 @@ pub enum ScriptError {
     ProcessTimeout,
     #[error("maximum RAM use exceeded")]
     OutOfMemory,
+}
+
+impl ScriptError {
+    fn from_caught_value(v: Value<'_>) -> Self {
+        // OOM is represented by raising `null` as an exception, instead of some dedicated
+        // singleton
+        if v.is_null() {
+            Self::OutOfMemory
+        } else {
+            let stringified = format!("{v:?}");
+            Self::ExecutionException {
+                message: stringified,
+                stack: None,
+            }
+        }
+    }
+}
+
+impl From<rquickjs::CaughtError<'_>> for ScriptError {
+    fn from(e: rquickjs::CaughtError<'_>) -> Self {
+        match e {
+            rquickjs::CaughtError::Exception(exc) => match exc.message().as_deref() {
+                Some("interrupted") => Self::ProcessTimeout,
+                Some("out of memory") => Self::OutOfMemory,
+                _ => Self::ExecutionException {
+                    message: exc
+                        .message()
+                        .unwrap_or_else(|| "<unknown error>".to_string()),
+                    stack: exc.stack(),
+                },
+            },
+            rquickjs::CaughtError::Error(err) => Self::NotAnException(err),
+            rquickjs::CaughtError::Value(v) => Self::from_caught_value(v),
+        }
+    }
 }
 
 #[derive(Clone, Trace, JsLifetime)]
@@ -97,41 +137,6 @@ fn set_timeout<'js>(
     Class::instance(ctx, Timeout { abort })
 }
 
-fn handle_caught_error(e: rquickjs::CaughtError<'_>) -> ScriptError {
-    match e {
-        rquickjs::CaughtError::Exception(exc) => match exc.message().as_deref() {
-            Some("interrupted") => ScriptError::ProcessTimeout,
-            Some("out of memory") => ScriptError::OutOfMemory,
-            _ => ScriptError::ExecutionException {
-                message: exc
-                    .message()
-                    .unwrap_or_else(|| "<unknown error>".to_string()),
-                stack: exc.stack(),
-            },
-        },
-        rquickjs::CaughtError::Error(err) => {
-            let stringified = format!("{err:?}");
-            ScriptError::ExecutionException {
-                message: stringified,
-                stack: None,
-            }
-        }
-        rquickjs::CaughtError::Value(v) => {
-            // OOM is represented by raising `null` as an exception, instead of some dedicated
-            // singleton
-            if v.is_null() {
-                ScriptError::OutOfMemory
-            } else {
-                let stringified = format!("{v:?}");
-                ScriptError::ExecutionException {
-                    message: stringified,
-                    stack: None,
-                }
-            }
-        }
-    }
-}
-
 #[tracing::instrument(skip_all, level="debug", fields(error=Empty, runtime_us=Empty, max_memory_bytes=Empty))]
 pub async fn run_script(
     input: TransformerInput,
@@ -155,32 +160,71 @@ pub async fn run_script(
 // TODO: move to cfg
 const MAX_RAM_BYTES: usize = 26_214_400;
 
-async fn run_script_inner(
-    input: TransformerInput,
-    mut script: String,
-    max_duration: Duration,
-) -> Result<TransformerOutput, ScriptError> {
-    let runtime = rquickjs::AsyncRuntime::new().map_err(ScriptError::InternalError)?;
-    runtime.set_memory_limit(MAX_RAM_BYTES).await;
-
-    let context = rquickjs::AsyncContext::full(&runtime)
+async fn init_context(
+    runtime: &rquickjs::AsyncRuntime,
+) -> Result<rquickjs::AsyncContext, ScriptError> {
+    let context = rquickjs::AsyncContext::full(runtime)
         .await
-        .map_err(ScriptError::InternalError)?;
+        .map_err(ScriptError::SetupError)?;
     context
         .with(move |ctx| {
             let globals = ctx.globals();
             globals
                 .set("console", Console {})
-                .map_err(ScriptError::InternalError)?;
+                .map_err(ScriptError::SetupError)?;
             globals
                 .set("clearTimeout", Func::from(clear_timeout))
-                .map_err(ScriptError::InternalError)?;
+                .map_err(ScriptError::SetupError)?;
             globals
                 .set("setTimeout", Func::from(set_timeout))
-                .map_err(ScriptError::InternalError)?;
-            Ok(())
+                .map_err(ScriptError::SetupError)?;
+            Ok::<_, ScriptError>(())
         })
         .await?;
+    Ok(context)
+}
+
+fn options() -> EvalOptions {
+    assign::assign!(EvalOptions::default(), {
+        global: true,
+        strict: false,
+        promise: true,
+        backtrace_barrier: true,
+        filename: Some("transformation_input.js".to_owned())
+    })
+}
+
+async fn exec_script<'a>(
+    ctx: Ctx<'a>,
+    script: String,
+    deadline: Instant,
+) -> Result<rquickjs::Value<'a>, ScriptError> {
+    let future = ctx
+        .eval_with_options::<Promise<'_>, String>(script, options())
+        .catch(&ctx)?;
+    // A script can await a promise that never settles, and while it does so no JavaScript is
+    // running for the interrupt handler to interrupt, so the same deadline is enforced here
+    // too.
+    let value = tokio::time::timeout_at(
+        tokio::time::Instant::from_std(deadline),
+        future.into_future::<rquickjs::Value<'_>>(),
+    )
+    .await
+    .map_err(|_elapsed| ScriptError::ProcessTimeout)?
+    .catch(&ctx)?;
+    Ok(value)
+}
+
+async fn run_script_inner(
+    input: TransformerInput,
+    mut script: String,
+    max_duration: Duration,
+) -> Result<TransformerOutput, ScriptError> {
+    let runtime = rquickjs::AsyncRuntime::new().map_err(ScriptError::SetupError)?;
+    runtime.set_memory_limit(MAX_RAM_BYTES).await;
+
+    let context = init_context(&runtime).await?;
+
     context
         .with(move |ctx| {
             let globals = ctx.globals();
@@ -188,8 +232,8 @@ async fn run_script_inner(
                 rquickjs_serde::to_value(ctx, &input).map_err(ScriptError::InvalidInput)?;
             globals
                 .set("script_input", serialized)
-                .map_err(ScriptError::InternalError)?;
-            Ok(())
+                .map_err(ScriptError::SetupError)?;
+            Ok::<_, ScriptError>(())
         })
         .instrument(tracing::debug_span!("rquickjs_serialize"))
         .await?;
@@ -200,36 +244,15 @@ async fn run_script_inner(
         .await;
 
     let value = context
-        .async_with(async |ctx| {
-            let options = assign::assign!(EvalOptions::default(), {
-                global: true,
-                strict: false,
-                promise: true,
-                backtrace_barrier: true,
-                filename: Some("transformation_input.js".to_owned())
-            });
-
+        .async_with_(async |ctx| -> Result<_, ScriptError> {
             // The script is evaluated as an async function (see `promise` above), so awaiting here
             // lets `handler` be async as well; awaiting a plain value is a no-op.
             script.push_str(";\n await handler(script_input)");
-            let span = tracing::debug_span!("rquickjs_execute");
 
-            let future = span.in_scope(|| {
-                ctx.eval_with_options::<Promise<'_>, String>(script, options)
-                    .catch(&ctx)
-                    .map_err(handle_caught_error)
-            })?;
-            // A script can await a promise that never settles, and while it does so no JavaScript is
-            // running for the interrupt handler to interrupt, so the same deadline is enforced here
-            // too.
-            let value = tokio::time::timeout_at(
-                tokio::time::Instant::from_std(start + max_duration),
-                future.into_future::<rquickjs::Value<'_>>().instrument(span),
-            )
-            .await
-            .map_err(|_elapsed| ScriptError::ProcessTimeout)?
-            .catch(&ctx)
-            .map_err(handle_caught_error)?;
+            let value = exec_script(ctx, script, start + max_duration)
+                .instrument(tracing::debug_span!("rquickjs_execute"))
+                .await?;
+
             // https://github.com/DelSkayn/rquickjs/issues/360
             let object = value.as_object().ok_or(ScriptError::InvalidPromise)?;
             let value: Value<'_> = object
@@ -258,6 +281,68 @@ async fn run_script_inner(
     Ok(value)
 }
 
+/// Checks that the input parses as valid JavaScript, giving the parser's error back on failure.
+pub async fn validate_script(src: &str) -> Result<()> {
+    let runtime = rquickjs::AsyncRuntime::new().map_err(ScriptError::SetupError)?;
+    runtime.set_memory_limit(MAX_RAM_BYTES).await;
+
+    let max_duration = Duration::from_millis(20);
+
+    let context = init_context(&runtime).await?;
+
+    let start = Instant::now();
+    runtime
+        .set_interrupt_handler(Some(Box::new(move || start.elapsed() > max_duration)))
+        .await;
+
+    context
+        .async_with_(async |ctx| {
+            let mut script = "(function wrapper() { ".to_owned();
+            script.push_str(src);
+            script.push_str("})");
+
+            exec_script(ctx, script, start + max_duration)
+                .instrument(tracing::debug_span!("rquickjs_validate"))
+                .await?;
+
+            Ok(())
+        })
+        .await?;
+    Ok(())
+}
+
+trait AsyncContextExt {
+    // rquickjs 0.15 changed async_with to return `Result<T, JobError>` instead of `T`,
+    // where JobError is just an identifier to a JS exception, if one was thrown.
+    //
+    // Resolving the exception value requires access to the runtime and another async call,
+    // so we encapsulate that whole dance in this helper function.
+    fn async_with_<R: ParallelSend + 'static>(
+        &self,
+        fut: impl for<'js> AsyncFnOnce(Ctx<'js>) -> Result<R, ScriptError> + ParallelSend,
+    ) -> impl Future<Output = Result<R, ScriptError>>;
+}
+
+impl AsyncContextExt for rquickjs::AsyncContext {
+    async fn async_with_<R: ParallelSend + 'static>(
+        &self,
+        fut: impl for<'js> AsyncFnOnce(Ctx<'js>) -> Result<R, ScriptError> + ParallelSend,
+    ) -> Result<R, ScriptError> {
+        match self.async_with(fut).await {
+            Ok(r) => r,
+            Err(e) => {
+                self.with(|ctx| {
+                    let exc_value = e
+                        .into_value(&ctx)
+                        .map_err(ScriptError::MissingJobErrorValue)?;
+                    Err(ScriptError::from_caught_value(exc_value))
+                })
+                .await
+            }
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use std::{
@@ -268,7 +353,7 @@ mod tests {
     use serde_json::json;
     use svix_bridge_types::{TransformerInput, TransformerOutput};
 
-    use super::{ScriptError, run_script_inner};
+    use super::{ScriptError, run_script_inner, validate_script};
 
     const MAX_RUNTIME: Duration = Duration::from_secs(5);
 
@@ -417,5 +502,62 @@ mod tests {
         assert!(dur >= Duration::from_millis(9));
         assert!(dur <= Duration::from_millis(100));
         Ok(())
+    }
+
+    #[tokio::test]
+    async fn test_validate_script_bad_syntax_is_err() {
+        assert_matches!(validate_script("let 123 = ';").await, Err(_));
+        assert_matches!(validate_script("function handler() {").await, Err(_));
+    }
+
+    #[tokio::test]
+    async fn test_validate_script_empty_handler_is_ok() {
+        assert_matches!(validate_script("function handler() { }").await, Ok(_));
+    }
+
+    #[tokio::test]
+    async fn test_validate_script_arrow_fn_is_ok() {
+        assert_matches!(
+            validate_script("const handler = () => ({ a: 123 })").await,
+            Ok(_)
+        );
+    }
+
+    /// Technically, this should be legal though the utility is questionable.
+    #[tokio::test]
+    async fn test_validate_script_empty_is_ok() {
+        assert_matches!(validate_script("").await, Ok(_));
+        assert_matches!(validate_script("    ").await, Ok(_));
+    }
+
+    #[tokio::test]
+    async fn test_validate_script_does_not_detect_nonexistent_function_calls() {
+        assert_matches!(
+            validate_script("function handler() { this_does_not_exist() }").await,
+            Ok(_)
+        );
+    }
+
+    #[tokio::test]
+    async fn test_validate_script_does_not_actually_run_the_script_mostly() {
+        assert_matches!(
+            validate_script("function handler() { while(1) { console.log('1'); } }").await,
+            Ok(_)
+        );
+        assert_matches!(
+            validate_script("while(1) { console.log('1'); }").await,
+            Ok(_)
+        );
+    }
+
+    #[tokio::test]
+    async fn test_validate_script_catches_clever_wrapper_escapes() {
+        // we prevent running the script by wrapping it in an anonymous function; a very clever
+        // malicious config writer could escape this by closing the curly braces. we still put
+        // a total timeout on execution, so the best they can do is annoy themselves
+        assert_matches!(
+            validate_script("});\nwhile(1) { console.log('1') } ; (function f() {").await,
+            Err(e) if e.to_string() == "maximum processing time exceeded"
+        );
     }
 }

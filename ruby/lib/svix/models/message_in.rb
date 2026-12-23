@@ -26,7 +26,7 @@ module Svix
     attr_accessor :application
     # List of free-form tags that can be filtered by when listing messages
     attr_accessor :tags
-    # Extra parameters to pass to Transformations (for future use)
+    # Extra parameters to pass to Transformations
     attr_accessor :transformations_params
     # The date and time at which the message will be delivered.
     #

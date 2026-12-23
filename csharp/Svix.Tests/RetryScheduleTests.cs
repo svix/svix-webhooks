@@ -6,7 +6,6 @@ using System.Threading.Tasks;
 using WireMock.RequestBuilders;
 using WireMock.ResponseBuilders;
 using WireMock.Server;
-using WireMock.Settings;
 using Xunit;
 
 namespace Svix.Tests
@@ -19,12 +18,9 @@ namespace Svix.Tests
 
         public RetryScheduleTests()
         {
-            var port = new Random().Next(5000, 6000);
-            baseUrl = "http://localhost:" + port;
+            stub = WireMockServer.Start();
+            baseUrl = stub.Url!;
             client = new SvixClient("", new SvixOptions(baseUrl));
-            stub = WireMockServer.Start(
-                new WireMockServerSettings { Urls = new[] { "http://+:" + port } }
-            );
         }
 
         public void Dispose() => Dispose(true);
@@ -85,6 +81,50 @@ namespace Svix.Tests
             var error = Assert.Throws<ApiException>(() => client.Application.List());
 
             Assert.Equal(statusCode, error.ErrorCode);
+            Assert.Single(stub.LogEntries);
+        }
+
+        [Fact]
+        public void Http423LockedIsRetriedAndLaterSuccessIsReturned()
+        {
+            var lockedClient = new SvixClient(
+                "",
+                new SvixOptions(baseUrl, retryScheduleMilliseconds: new List<int> { 1 })
+            );
+            stub.Given(Request.Create().WithPath("/api/v1/app"))
+                .InScenario("http-423")
+                .WillSetStateTo("unlocked")
+                .RespondWith(Response.Create().WithStatusCode(423).WithBody("{}"));
+            stub.Given(Request.Create().WithPath("/api/v1/app"))
+                .InScenario("http-423")
+                .WhenStateIs("unlocked")
+                .RespondWith(
+                    Response
+                        .Create()
+                        .WithStatusCode(200)
+                        .WithBody("""{"data":[],"iterator":null,"prevIterator":null,"done":true}""")
+                );
+
+            var result = lockedClient.Application.List();
+
+            Assert.Empty(result.Data);
+            Assert.True(result.Done);
+            Assert.Equal(2, stub.LogEntries.Count);
+            Assert.Throws<KeyNotFoundException>(() =>
+                stub.LogEntries[0].RequestMessage.Headers["svix-retry-count"]
+            );
+            Assert.Equal("1", stub.LogEntries[1].RequestMessage.Headers["svix-retry-count"]);
+        }
+
+        [Fact]
+        public void Http409ConflictIsNotRetried()
+        {
+            stub.Given(Request.Create().WithPath("/api/v1/app"))
+                .RespondWith(Response.Create().WithStatusCode(409).WithBody("{}"));
+
+            var error = Assert.Throws<ApiException>(() => client.Application.List());
+
+            Assert.Equal(409, error.ErrorCode);
             Assert.Single(stub.LogEntries);
         }
 

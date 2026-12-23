@@ -60,14 +60,15 @@ module Svix
       )
     end
 
-    def rotate_token(source_id, options = {})
+    def rotate_token(source_id, rotate_token_in, options = {})
       options = options.transform_keys(&:to_s)
       res = @client.execute_request(
         "POST",
         "/ingest/api/v1/source/#{source_id}/token/rotate",
         headers: {
           "idempotency-key" => options["idempotency-key"]
-        }
+        },
+        body: rotate_token_in
       )
       RotateTokenOut.deserialize(res)
     end

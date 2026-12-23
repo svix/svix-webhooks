@@ -12,8 +12,9 @@ module Svix
     # The event type group's name
     attr_accessor :group_name
     attr_accessor :feature_flags
+    attr_accessor :feature_flags_query
 
-    ALL_FIELD ||= ["name", "description", "schemas", "deprecated", "group_name", "feature_flags"].freeze
+    ALL_FIELD ||= ["name", "description", "schemas", "deprecated", "group_name", "feature_flags", "feature_flags_query"].freeze
     private_constant :ALL_FIELD
 
     def initialize(attributes = {})
@@ -40,6 +41,7 @@ module Svix
       attrs["deprecated"] = attributes["deprecated"]
       attrs["group_name"] = attributes["groupName"]
       attrs["feature_flags"] = attributes["featureFlags"]
+      attrs["feature_flags_query"] = attributes["featureFlagsQuery"]
       new(attrs)
     end
 
@@ -51,6 +53,7 @@ module Svix
       out["deprecated"] = Svix::serialize_primitive(@deprecated) unless @deprecated.nil?
       out["groupName"] = Svix::serialize_primitive(@group_name) unless @group_name.nil?
       out["featureFlags"] = Svix::serialize_primitive(@feature_flags) unless @feature_flags.nil?
+      out["featureFlagsQuery"] = Svix::serialize_primitive(@feature_flags_query) unless @feature_flags_query.nil?
       out
     end
 

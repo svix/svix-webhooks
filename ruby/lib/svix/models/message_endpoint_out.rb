@@ -21,6 +21,12 @@ module Svix
     attr_accessor :event_types
     # List of message channels this endpoint listens to (omit for all).
     attr_accessor :channels
+    # Array value filter for message channels this endpoint listens to.
+    #
+    # Mutually exclusive with `channels`. See [docs] for the filter syntax.
+    #
+    # [docs]: https://docs.svix.com/array-value-filters
+    attr_accessor :channels_query
     attr_accessor :created_at
     attr_accessor :updated_at
     # When the endpoint expires, if ever.
@@ -40,6 +46,7 @@ module Svix
       "disabled",
       "event_types",
       "channels",
+      "channels_query",
       "created_at",
       "updated_at",
       "expiry"
@@ -75,6 +82,7 @@ module Svix
       attrs["disabled"] = attributes["disabled"]
       attrs["event_types"] = attributes["eventTypes"]
       attrs["channels"] = attributes["channels"]
+      attrs["channels_query"] = attributes["channelsQuery"]
       attrs["created_at"] = DateTime.rfc3339(attributes["createdAt"]).to_time
       attrs["updated_at"] = DateTime.rfc3339(attributes["updatedAt"]).to_time
       attrs["expiry"] = DateTime.rfc3339(attributes["expiry"]).to_time if attributes["expiry"]
@@ -94,6 +102,7 @@ module Svix
       out["disabled"] = Svix::serialize_primitive(@disabled) unless @disabled.nil?
       out["eventTypes"] = Svix::serialize_primitive(@event_types) unless @event_types.nil?
       out["channels"] = Svix::serialize_primitive(@channels) unless @channels.nil?
+      out["channelsQuery"] = Svix::serialize_primitive(@channels_query) unless @channels_query.nil?
       out["createdAt"] = Svix::serialize_primitive(@created_at) unless @created_at.nil?
       out["updatedAt"] = Svix::serialize_primitive(@updated_at) unless @updated_at.nil?
       out["expiry"] = Svix::serialize_primitive(@expiry) unless @expiry.nil?
