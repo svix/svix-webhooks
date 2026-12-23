@@ -10,4 +10,5 @@ data class SnsConfigOut(
     val accessKeyId: String? = null,
     val roleArn: String? = null,
     val externalId: String? = null,
+    val endpointUrl: String? = null,
 )

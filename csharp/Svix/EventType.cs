@@ -42,6 +42,16 @@ namespace Svix
         }
     }
 
+    public class EventTypeExportOpenapiJsonOptions : SvixOptionsBase
+    {
+        public uint? Limit { get; set; }
+
+        public new Dictionary<string, string> QueryParams()
+        {
+            return SerializeParams(new Dictionary<string, object?> { { "limit", Limit } });
+        }
+    }
+
     public class EventTypeImportOpenapiOptions : SvixOptionsBase
     {
         public string? IdempotencyKey { get; set; }
@@ -193,6 +203,69 @@ namespace Svix
             catch (ApiException e)
             {
                 _client.Logger?.LogError(e, $"{nameof(Create)} failed");
+
+                throw;
+            }
+        }
+
+        /// <summary>
+        /// Exports an OpenAPI specification for event types, suitable for passing to a code
+        /// generator.
+        /// </summary>
+        public async Task<ExportEventTypeJsonOut> ExportOpenapiJsonAsync(
+            EventTypeExportOpenapiJsonOptions? options = null,
+            CancellationToken cancellationToken = default
+        )
+        {
+            if (options == null)
+            {
+                options = new EventTypeExportOpenapiJsonOptions();
+            }
+            try
+            {
+                var response =
+                    await _client.SvixHttpClient.SendRequestAsync<ExportEventTypeJsonOut>(
+                        method: HttpMethod.Get,
+                        path: "/api/v1/event-type/export/openapi.json",
+                        queryParams: options.QueryParams(),
+                        headerParams: options.HeaderParams(),
+                        cancellationToken: cancellationToken
+                    );
+                return response.Data;
+            }
+            catch (ApiException e)
+            {
+                _client.Logger?.LogError(e, $"{nameof(ExportOpenapiJsonAsync)} failed");
+
+                throw;
+            }
+        }
+
+        /// <summary>
+        /// Exports an OpenAPI specification for event types, suitable for passing to a code
+        /// generator.
+        /// </summary>
+        public ExportEventTypeJsonOut ExportOpenapiJson(
+            EventTypeExportOpenapiJsonOptions? options = null
+        )
+        {
+            if (options == null)
+            {
+                options = new EventTypeExportOpenapiJsonOptions();
+            }
+            try
+            {
+                var response = _client.SvixHttpClient.SendRequest<ExportEventTypeJsonOut>(
+                    method: HttpMethod.Get,
+                    path: "/api/v1/event-type/export/openapi.json",
+                    queryParams: options.QueryParams(),
+                    headerParams: options.HeaderParams()
+                );
+                return response.Data;
+            }
+            catch (ApiException e)
+            {
+                _client.Logger?.LogError(e, $"{nameof(ExportOpenapiJson)} failed");
 
                 throw;
             }

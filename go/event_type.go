@@ -41,6 +41,11 @@ type EventTypeCreateOptions struct {
 	IdempotencyKey *string
 }
 
+type EventTypeExportOpenapiJsonOptions struct {
+	// Maximum number of event types to export.
+	Limit *uint32
+}
+
 type EventTypeImportOpenapiOptions struct {
 	IdempotencyKey *string
 }
@@ -112,6 +117,34 @@ func (eventType EventType) Create(
 		nil,
 		headerMap,
 		&eventTypeIn,
+	)
+}
+
+// Exports an OpenAPI specification for event types, suitable for passing to a code
+// generator.
+func (eventType EventType) ExportOpenapiJson(
+	ctx context.Context,
+	o *EventTypeExportOpenapiJsonOptions,
+) (*models.ExportEventTypeJsonOut, error) {
+	var err error
+	queryMap := map[string]string{}
+	if o == nil {
+		opts := EventTypeExportOpenapiJsonOptions{}
+		o = &opts
+	}
+	internal.SerializeParamToMap("limit", o.Limit, queryMap, &err)
+	if err != nil {
+		return nil, err
+	}
+	return internal.ExecuteRequest[any, models.ExportEventTypeJsonOut](
+		ctx,
+		eventType.client,
+		"GET",
+		"/api/v1/event-type/export/openapi.json",
+		nil,
+		queryMap,
+		nil,
+		nil,
 	)
 }
 

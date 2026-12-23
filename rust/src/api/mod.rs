@@ -69,8 +69,8 @@ pub use self::{
     endpoint_transformation::EndpointTransformation,
     environment::{Environment, EnvironmentExportOptions, EnvironmentImportOptions},
     event_type::{
-        EventType, EventTypeCreateOptions, EventTypeDeleteOptions, EventTypeImportOpenapiOptions,
-        EventTypeListOptions,
+        EventType, EventTypeCreateOptions, EventTypeDeleteOptions,
+        EventTypeExportOpenapiJsonOptions, EventTypeImportOpenapiOptions, EventTypeListOptions,
     },
     health::Health,
     ingest::Ingest,

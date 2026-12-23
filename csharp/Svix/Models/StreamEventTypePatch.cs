@@ -17,6 +17,11 @@ namespace Svix.Models
 
         public bool ShouldSerializeFeatureFlags() => !FeatureFlags.IsUnset;
 
+        [JsonProperty("featureFlagsQuery")]
+        public MaybeUnset<string?> FeatureFlagsQuery { get; set; } = MaybeUnset<string?>.Unset();
+
+        public bool ShouldSerializeFeatureFlagsQuery() => !FeatureFlagsQuery.IsUnset;
+
         [JsonProperty("deprecated")]
         public bool? Deprecated { get; set; } = null;
 
@@ -34,6 +39,7 @@ namespace Svix.Models
             sb.Append("class StreamEventTypePatch {\n");
             sb.Append("  Description: ").Append(Description).Append('\n');
             sb.Append("  FeatureFlags: ").Append(FeatureFlags).Append('\n');
+            sb.Append("  FeatureFlagsQuery: ").Append(FeatureFlagsQuery).Append('\n');
             sb.Append("  Deprecated: ").Append(Deprecated).Append('\n');
             sb.Append("  Archived: ").Append(Archived).Append('\n');
             sb.Append("}\n");
