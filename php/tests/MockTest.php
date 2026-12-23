@@ -476,6 +476,20 @@ class MockTest extends TestCase
         }
     }
 
+    public function testHttp408RequestTimeoutIsRetriedAndLaterSuccessIsReturned(): void
+    {
+        $this->mockHandler->append(
+            new Response(408, [], '{"code":"REQUEST_TIMEOUT","detail":"Timed out reading request body after 9001s"}'),
+            new Response(200, [], MsgOut)
+        );
+
+        $svx = new \Svix\Svix("super_secret", new SvixOptions(debug: true), httpClient: $this->httpClient);
+        $svx->message->create("app_id", MessageIn::create("event-type", ["id" => "one"]));
+
+        $this->assertCount(2, $this->requestHistory);
+        $this->assertEquals('1', $this->requestHistory[1]['request']->getHeaderLine('svix-retry-count'));
+    }
+
     public function testHttp423LockedIsRetriedAndLaterSuccessIsReturned(): void
     {
         $this->mockHandler->append(

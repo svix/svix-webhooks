@@ -127,4 +127,4 @@ internal constructor(
 }
 
 private fun shouldRetry(statusCode: Int): Boolean =
-    statusCode >= 500 || statusCode == 423
+    statusCode >= 500 || statusCode == 423 || statusCode == 408

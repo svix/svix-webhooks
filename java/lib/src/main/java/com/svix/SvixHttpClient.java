@@ -57,7 +57,7 @@ public class SvixHttpClient {
     }
 
     private static boolean shouldRetry(int statusCode) {
-        return statusCode >= 500 || statusCode == 423;
+        return statusCode >= 500 || statusCode == 423 || statusCode == 408;
     }
 
     public <Req, Res> Res executeRequest(

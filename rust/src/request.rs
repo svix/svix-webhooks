@@ -7,7 +7,10 @@ use std::{
 };
 
 use chrono::{DateTime, Utc};
-use http::header::{HeaderValue, AUTHORIZATION, CONTENT_LENGTH, CONTENT_TYPE, USER_AGENT};
+use http::{
+    header::{HeaderValue, AUTHORIZATION, CONTENT_LENGTH, CONTENT_TYPE, USER_AGENT},
+    StatusCode,
+};
 use http_body_util::{BodyExt as _, Full};
 use hyper::body::Bytes;
 use itertools::Itertools as _;
@@ -178,10 +181,8 @@ impl Request {
             match res {
                 Ok(result) => return Ok(result),
                 e @ Err(Error::Validation(_)) => return e,
-                // 423 Locked is retried, alongside 5xx.
-                Err(Error::Http(err))
-                    if err.status.as_u16() < 500 && err.status.as_u16() != 423 =>
-                {
+                // 408 Request Timeout and 423 Locked is retried, alongside 5xx.
+                Err(Error::Http(err)) if !is_retriable_status(err.status) => {
                     return Err(Error::Http(err));
                 }
                 e @ Err(_) => {
@@ -270,6 +271,11 @@ impl Request {
 
         Ok(request)
     }
+}
+
+fn is_retriable_status(status: StatusCode) -> bool {
+    let status = status.as_u16();
+    status == 408 || status == 423 || status >= 500
 }
 
 pub(crate) trait QueryParamValue {

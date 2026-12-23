@@ -257,7 +257,7 @@ public class WiremockTests {
 
     @Test
     public void testRetryForStatus() throws Exception {
-        for (int status : new int[] {500, 423}) {
+        for (int status : new int[] {500, 423, 408}) {
             wireMockRule.resetAll();
 
             SvixOptions opts = new SvixOptions();

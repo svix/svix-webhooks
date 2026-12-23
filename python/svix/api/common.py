@@ -124,7 +124,11 @@ class WrappedResponse:
 
     def should_retry(self) -> bool:
         if self.response is not None:
-            return self.response.status_code == 423 or self.response.status_code >= 500
+            return (
+                self.response.status_code == 408
+                or self.response.status_code == 423
+                or self.response.status_code >= 500
+            )
         elif self.exception is not None:
             return True  # we only catch retriable errors
         else:
