@@ -1,4 +1,8 @@
 // this file is @generated
+
+#![allow(unknown_lints)]
+#![allow(clippy::large_unopt_stack_frames)]
+
 use clap::{Args, Subcommand};
 use svix::api::Svix;
 #[allow(unused_imports)]
@@ -68,10 +72,9 @@ pub struct StreamingSinkArgs {
     pub command: StreamingSinkCommands,
 }
 
-#[allow(clippy::large_enum_variant)]
 #[derive(Subcommand)]
 pub enum StreamingSinkCommands {
-    Transformation(StreamingSinkTransformationArgs),
+    Transformation(Box<StreamingSinkTransformationArgs>),
     /// List of all the stream's sinks.
     #[command(help_template = concat!(
             "{about-with-newline}\n",
@@ -91,7 +94,7 @@ pub enum StreamingSinkCommands {
     List {
         stream_id: String,
         #[clap(flatten)]
-        options: StreamingSinkListOptions,
+        options: Box<StreamingSinkListOptions>,
     },
     /// Creates a new sink.
     #[command(help_template = concat!(
@@ -131,7 +134,7 @@ pub enum StreamingSinkCommands {
         stream_id: String,
         stream_sink_in: crate::json::JsonOf<StreamSinkIn>,
         #[clap(flatten)]
-        options: StreamingSinkCreateOptions,
+        options: Box<StreamingSinkCreateOptions>,
     },
     /// Get a sink by id or uid.
     #[command(help_template = concat!(
@@ -300,7 +303,7 @@ pub enum StreamingSinkCommands {
         sink_id: String,
         endpoint_secret_rotate_in: Option<crate::json::JsonOf<EndpointSecretRotateIn>>,
         #[clap(flatten)]
-        options: StreamingSinkRotateSecretOptions,
+        options: Box<StreamingSinkRotateSecretOptions>,
     },
 }
 
@@ -318,7 +321,7 @@ impl StreamingSinkCommands {
                 let resp = client
                     .streaming()
                     .sink()
-                    .list(stream_id, Some(options.into()))
+                    .list(stream_id, Some((*options).into()))
                     .await?;
                 crate::json::print_json_output(&resp, color_mode)?;
             }
@@ -330,7 +333,11 @@ impl StreamingSinkCommands {
                 let resp = client
                     .streaming()
                     .sink()
-                    .create(stream_id, stream_sink_in.into_inner(), Some(options.into()))
+                    .create(
+                        stream_id,
+                        stream_sink_in.into_inner(),
+                        Some((*options).into()),
+                    )
                     .await?;
                 crate::json::print_json_output(&resp, color_mode)?;
             }
@@ -386,7 +393,7 @@ impl StreamingSinkCommands {
                         stream_id,
                         sink_id,
                         endpoint_secret_rotate_in.unwrap_or_default().into_inner(),
-                        Some(options.into()),
+                        Some((*options).into()),
                     )
                     .await?;
                 crate::json::print_json_output(&resp, color_mode)?;

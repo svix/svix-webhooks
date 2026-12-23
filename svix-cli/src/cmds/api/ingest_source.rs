@@ -1,4 +1,8 @@
 // this file is @generated
+
+#![allow(unknown_lints)]
+#![allow(clippy::large_unopt_stack_frames)]
+
 use clap::{Args, Subcommand};
 use svix::api::Svix;
 #[allow(unused_imports)]
@@ -67,7 +71,6 @@ pub struct IngestSourceArgs {
     pub command: IngestSourceCommands,
 }
 
-#[allow(clippy::large_enum_variant)]
 #[derive(Subcommand)]
 pub enum IngestSourceCommands {
     /// List of all the organization's Ingest Sources.
@@ -88,7 +91,7 @@ pub enum IngestSourceCommands {
 }\n")]
     List {
         #[clap(flatten)]
-        options: IngestSourceListOptions,
+        options: Box<IngestSourceListOptions>,
     },
     /// Create Ingest Source.
     #[command(help_template = concat!(
@@ -117,7 +120,7 @@ pub enum IngestSourceCommands {
     Create {
         ingest_source_in: crate::json::JsonOf<IngestSourceIn>,
         #[clap(flatten)]
-        options: IngestSourceCreateOptions,
+        options: Box<IngestSourceCreateOptions>,
     },
     /// Get an Ingest Source by id or uid.
     #[command(help_template = concat!(
@@ -203,7 +206,7 @@ pub enum IngestSourceCommands {
         source_id: String,
         rotate_token_in: Option<crate::json::JsonOf<RotateTokenIn>>,
         #[clap(flatten)]
-        options: IngestSourceRotateTokenOptions,
+        options: Box<IngestSourceRotateTokenOptions>,
     },
 }
 
@@ -215,7 +218,11 @@ impl IngestSourceCommands {
     ) -> anyhow::Result<()> {
         match self {
             Self::List { options } => {
-                let resp = client.ingest().source().list(Some(options.into())).await?;
+                let resp = client
+                    .ingest()
+                    .source()
+                    .list(Some((*options).into()))
+                    .await?;
                 crate::json::print_json_output(&resp, color_mode)?;
             }
             Self::Create {
@@ -225,7 +232,7 @@ impl IngestSourceCommands {
                 let resp = client
                     .ingest()
                     .source()
-                    .create(ingest_source_in.into_inner(), Some(options.into()))
+                    .create(ingest_source_in.into_inner(), Some((*options).into()))
                     .await?;
                 crate::json::print_json_output(&resp, color_mode)?;
             }
@@ -258,7 +265,7 @@ impl IngestSourceCommands {
                     .rotate_token(
                         source_id,
                         rotate_token_in.unwrap_or_default().into_inner(),
-                        Some(options.into()),
+                        Some((*options).into()),
                     )
                     .await?;
                 crate::json::print_json_output(&resp, color_mode)?;

@@ -1,4 +1,8 @@
 // this file is @generated
+
+#![allow(unknown_lints)]
+#![allow(clippy::large_unopt_stack_frames)]
+
 use clap::{Args, Subcommand};
 use svix::api::Svix;
 #[allow(unused_imports)]
@@ -16,13 +20,12 @@ pub struct StreamingArgs {
     pub command: StreamingCommands,
 }
 
-#[allow(clippy::large_enum_variant)]
 #[derive(Subcommand)]
 pub enum StreamingCommands {
-    EventType(StreamingEventTypeArgs),
-    Events(StreamingEventsArgs),
-    Sink(StreamingSinkArgs),
-    Stream(StreamingStreamArgs),
+    EventType(Box<StreamingEventTypeArgs>),
+    Events(Box<StreamingEventsArgs>),
+    Sink(Box<StreamingSinkArgs>),
+    Stream(Box<StreamingStreamArgs>),
     /// Get the HTTP sink headers.
     ///
     /// Only valid for `http` or `otelTracing` sinks.

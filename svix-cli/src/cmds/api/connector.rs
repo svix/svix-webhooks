@@ -1,4 +1,8 @@
 // this file is @generated
+
+#![allow(unknown_lints)]
+#![allow(clippy::large_unopt_stack_frames)]
+
 use clap::{Args, Subcommand};
 use svix::api::Svix;
 #[allow(unused_imports)]
@@ -59,7 +63,6 @@ pub struct ConnectorArgs {
     pub command: ConnectorCommands,
 }
 
-#[allow(clippy::large_enum_variant)]
 #[derive(Subcommand)]
 pub enum ConnectorCommands {
     /// List all connectors for an application.
@@ -96,7 +99,7 @@ pub enum ConnectorCommands {
 }\n")]
     List {
         #[clap(flatten)]
-        options: ConnectorListOptions,
+        options: Box<ConnectorListOptions>,
     },
     /// Create a new connector.
     #[command(help_template = concat!(
@@ -140,7 +143,7 @@ pub enum ConnectorCommands {
     Create {
         connector_in: crate::json::JsonOf<ConnectorIn>,
         #[clap(flatten)]
-        options: ConnectorCreateOptions,
+        options: Box<ConnectorCreateOptions>,
     },
     /// Get a connector.
     #[command(help_template = concat!(
@@ -272,7 +275,7 @@ impl ConnectorCommands {
     ) -> anyhow::Result<()> {
         match self {
             Self::List { options } => {
-                let resp = client.connector().list(Some(options.into())).await?;
+                let resp = client.connector().list(Some((*options).into())).await?;
                 crate::json::print_json_output(&resp, color_mode)?;
             }
             Self::Create {
@@ -281,7 +284,7 @@ impl ConnectorCommands {
             } => {
                 let resp = client
                     .connector()
-                    .create(connector_in.into_inner(), Some(options.into()))
+                    .create(connector_in.into_inner(), Some((*options).into()))
                     .await?;
                 crate::json::print_json_output(&resp, color_mode)?;
             }

@@ -1,4 +1,8 @@
 // this file is @generated
+
+#![allow(unknown_lints)]
+#![allow(clippy::large_unopt_stack_frames)]
+
 use clap::{Args, Subcommand};
 use svix::api::Svix;
 #[allow(unused_imports)]
@@ -37,7 +41,6 @@ pub struct EnvironmentArgs {
     pub command: EnvironmentCommands,
 }
 
-#[allow(clippy::large_enum_variant)]
 #[derive(Subcommand)]
 pub enum EnvironmentCommands {
     /// Download a JSON file containing all org-settings and event types.
@@ -112,7 +115,7 @@ pub enum EnvironmentCommands {
 }\n")]
     Export {
         #[clap(flatten)]
-        options: EnvironmentExportOptions,
+        options: Box<EnvironmentExportOptions>,
     },
     /// Import a configuration into the active organization.
     ///
@@ -179,7 +182,7 @@ pub enum EnvironmentCommands {
     Import {
         environment_in: Option<crate::json::JsonOf<EnvironmentIn>>,
         #[clap(flatten)]
-        options: EnvironmentImportOptions,
+        options: Box<EnvironmentImportOptions>,
     },
 }
 
@@ -191,7 +194,7 @@ impl EnvironmentCommands {
     ) -> anyhow::Result<()> {
         match self {
             Self::Export { options } => {
-                let resp = client.environment().export(Some(options.into())).await?;
+                let resp = client.environment().export(Some((*options).into())).await?;
                 crate::json::print_json_output(&resp, color_mode)?;
             }
             Self::Import {
@@ -202,7 +205,7 @@ impl EnvironmentCommands {
                     .environment()
                     .import(
                         environment_in.unwrap_or_default().into_inner(),
-                        Some(options.into()),
+                        Some((*options).into()),
                     )
                     .await?;
             }
