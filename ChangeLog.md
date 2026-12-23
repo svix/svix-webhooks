@@ -6,6 +6,7 @@ The Svix Server changelog has moved to [server/ChangeLog.md](./server/ChangeLog.
 The Svix Bridge changelog has moved to [bridge/ChangeLog.md](./bridge/ChangeLog.md).
 
 ## Unreleased
+* Libs/Java: Fix the `Svix` constructor writing the token region URL into the caller's `SvixOptions`, which made clients reusing it send requests to the first token's region
 * Libs/Go: Don't modify the caller's `HTTPClient` when `TransportWrapper` is set
 * Libs: Add Azure Service Bus as a stream sink and destination type
 * Libs/All **(Breaking)**: Add the `terminate` option to `endpoint.mcpEvents.unsubscribe`, which now returns `McpEventsUnsubscribeOut`
