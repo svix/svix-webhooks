@@ -824,8 +824,9 @@ where
 
 fn bytes_to_string(bytes: bytes::Bytes) -> String {
     match std::str::from_utf8(&bytes) {
-        Ok(v) => v.to_owned(),
-        Err(_) => STANDARD.encode(&bytes),
+        // PostgreSQL text cannot store NUL, even in valid UTF-8.
+        Ok(v) if !v.contains('\0') => v.to_owned(),
+        _ => STANDARD.encode(&bytes),
     }
 }
 
@@ -1358,6 +1359,20 @@ mod tests {
     fn test_bytes_to_string() {
         let b = Bytes::from_static(b"Hello, world.");
         assert_eq!(bytes_to_string(b), "Hello, world.");
+    }
+
+    #[test]
+    fn test_bytes_to_string_encodes_embedded_nul() {
+        let body = b"not\0found";
+        assert_eq!(
+            bytes_to_string(Bytes::from_static(body)),
+            STANDARD.encode(body)
+        );
+    }
+
+    #[test]
+    fn test_bytes_to_string_encodes_invalid_utf8() {
+        assert_eq!(bytes_to_string(Bytes::from_static(b"\xff")), "/w==");
     }
 
     #[test]
