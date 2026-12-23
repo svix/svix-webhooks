@@ -41,7 +41,7 @@ internal constructor(
         }
     private val defaultHeaders: Map<String, String>
     private val client: OkHttpClient =
-        OkHttpClient.Builder().callTimeout(Duration.ofSeconds(15)).build()
+        OkHttpClient.Builder().callTimeout(Duration.ofSeconds(15)).retryOnConnectionFailure(false).build()
     private val jsonDeserializer: Json = Json { ignoreUnknownKeys = true }
 
     init {

@@ -40,7 +40,7 @@ public class SvixHttpClient {
         }
         this.defaultHeaders = defaultHeaders;
         this.retrySchedule = retrySchedule;
-        this.client = new OkHttpClient.Builder().callTimeout(Duration.ofSeconds(15)).build();
+        this.client = new OkHttpClient.Builder().callTimeout(Duration.ofSeconds(15)).retryOnConnectionFailure(false).build();
 
         this.objectMapper = Utils.getObjectMapper();
     }
