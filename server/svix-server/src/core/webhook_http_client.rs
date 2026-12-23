@@ -793,7 +793,8 @@ pub fn is_allowed(addr: IpAddr) -> bool {
                 || is_documentation_v6(addr)
                 || is_discard_v6(addr)
                 || is_6to4_or_nat64_v6(addr)
-                || is_srv6(addr))
+                || is_srv6(addr)
+                || is_ietf_reserved_v6(addr))
         }
     }
 }
@@ -875,6 +876,15 @@ fn is_srv6(addr: Ipv6Addr) -> bool {
     static SRV6: Ipv6Net = Ipv6Net::new_assert(Ipv6Addr::new(0x5f00, 0, 0, 0, 0, 0, 0, 0), 16);
 
     SRV6.contains(&addr)
+}
+
+// Covers IPv4-compatible (::/96) and SIIT (::ffff:0:0:0/96) addresses, which
+// `to_canonical` does not unmap.
+#[inline(always)]
+fn is_ietf_reserved_v6(addr: Ipv6Addr) -> bool {
+    static V6_RESERVED: Ipv6Net = Ipv6Net::new_assert(Ipv6Addr::new(0, 0, 0, 0, 0, 0, 0, 0), 8);
+
+    V6_RESERVED.contains(&addr)
 }
 
 #[cfg(test)]
@@ -982,6 +992,12 @@ mod tests {
         ));
         // discard address
         assert!(!is_allowed("100::1:2:3:4".parse::<IpAddr>().unwrap()));
+        // IPv4-compatible
+        assert!(!is_allowed("::7f00:1".parse::<IpAddr>().unwrap()));
+        assert!(!is_allowed("::808:808".parse::<IpAddr>().unwrap()));
+        // SIIT IPv4-translated
+        assert!(!is_allowed("::ffff:0:7f00:1".parse::<IpAddr>().unwrap()));
+        assert!(!is_allowed("::ffff:0:808:808".parse::<IpAddr>().unwrap()));
     }
 
     #[test]
