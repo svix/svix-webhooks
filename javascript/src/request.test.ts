@@ -239,3 +239,40 @@ test("HTTP 409 Conflict is not retried", async () => {
   });
   assert.equal(calls, 1);
 });
+
+test("a timeout reading a successful response body is retried", async () => {
+  let calls = 0;
+  const svx = new Svix("token", {
+    retryScheduleInMs: [0],
+    fetch: async () => {
+      calls += 1;
+      if (calls === 1) {
+        return new Response(
+          new ReadableStream({
+            start(controller) {
+              controller.error(new DOMException("Timed out", "TimeoutError"));
+            },
+          })
+        );
+      }
+      return new Response('{"data":[],"iterator":null,"done":true}');
+    },
+  });
+
+  assert.equal((await svx.application.list()).done, true);
+  assert.equal(calls, 2);
+});
+
+test("invalid JSON in a complete response is not retried", async () => {
+  let calls = 0;
+  const svx = new Svix("token", {
+    retryScheduleInMs: [0],
+    fetch: async () => {
+      calls += 1;
+      return new Response("invalid JSON");
+    },
+  });
+
+  await assert.rejects(svx.application.list(), SyntaxError);
+  assert.equal(calls, 1);
+});

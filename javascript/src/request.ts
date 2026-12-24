@@ -195,20 +195,22 @@ export class SvixRequest {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     parseResponseBody: (jsonObject: any) => R
   ): Promise<R> {
-    const response = await this.sendInner(ctx);
-    if (response.status === 204) {
+    const responseBody = await this.sendInner(ctx, true);
+    if (responseBody === null) {
       return <R>null;
     }
-    const responseBody = await response.text();
     return parseResponseBody(JSON.parse(responseBody));
   }
 
   /** Same as `send`, but the response body is discarded, not parsed. */
   public async sendNoResponseBody(ctx: SvixRequestContext): Promise<void> {
-    await this.sendInner(ctx);
+    await this.sendInner(ctx, false);
   }
 
-  private async sendInner(ctx: SvixRequestContext): Promise<Response> {
+  private async sendInner(
+    ctx: SvixRequestContext,
+    readBody: boolean
+  ): Promise<string | null> {
     const url = new URL(ctx.baseUrl + this.path);
     for (const [name, value] of Object.entries(this.queryParams)) {
       url.searchParams.set(name, value);
@@ -231,7 +233,7 @@ export class SvixRequest {
     // https://github.com/cloudflare/workers-sdk/issues/2514#issuecomment-21.90.0014
     const isCredentialsSupported = "credentials" in Request.prototype;
 
-    const response = await sendWithRetry(
+    const { response, body } = await sendWithRetry(
       url,
       {
         method: this.method.toString(),
@@ -245,19 +247,21 @@ export class SvixRequest {
         },
         credentials: isCredentialsSupported ? "same-origin" : undefined,
       },
+      readBody,
       ctx.timeout,
       ctx.retryScheduleInMs,
       ctx.retryScheduleInMs?.[0],
       ctx.retryScheduleInMs?.length ?? ctx.numRetries,
       ctx.fetch
     );
-    return filterResponseForErrors(response);
+    await filterResponseForErrors(response);
+    return body;
   }
 }
 
-async function filterResponseForErrors(response: Response): Promise<Response> {
+async function filterResponseForErrors(response: Response): Promise<void> {
   if (response.status < 300) {
-    return response;
+    return;
   }
 
   const responseBody = await response.text();
@@ -298,13 +302,14 @@ type SvixRequestInit = RequestInit & {
 async function sendWithRetry(
   url: URL,
   init: SvixRequestInit,
+  readBody: boolean,
   timeout: number,
   retryScheduleInMs?: number[],
   nextInterval = 50,
   triesLeft = 2,
   fetchImpl: typeof fetch = fetch,
   retryCount = 1
-): Promise<Response> {
+): Promise<{ response: Response; body: string | null }> {
   const sleep = (interval: number) =>
     new Promise((resolve) => setTimeout(resolve, interval));
 
@@ -317,7 +322,12 @@ async function sendWithRetry(
     });
     const retryable = response.status >= 500 || response.status === 423;
     if (triesLeft <= 0 || !retryable) {
-      return response;
+      // fetch resolves at the headers. Reading the body can still time out.
+      const body =
+        readBody && response.status < 300 && response.status !== 204
+          ? await response.text()
+          : null;
+      return { response, body };
     }
     // A retried response is never returned or read. Release its body before
     // backoff so an unfinished error response cannot retain the connection.
@@ -335,6 +345,7 @@ async function sendWithRetry(
   return await sendWithRetry(
     url,
     init,
+    readBody,
     timeout,
     retryScheduleInMs,
     nextInterval,
