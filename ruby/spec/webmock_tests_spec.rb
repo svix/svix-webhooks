@@ -113,6 +113,41 @@ describe "API Client" do
     )
   end
 
+  it "does not change the timezone of a Time passed as a query param" do
+    stub_request(:get, "#{host}/api/v1/app/app_id/attempt/endpoint/endpoint_id")
+      .with(query: hash_including({}))
+      .to_return(
+        status: 200,
+        body: ListResponseMessageAttemptOut_JSON
+      )
+
+    before = Time.new(2025, 2, 26, 12, 0, 0, "+05:30")
+    svx.message_attempt.list_by_endpoint("app_id", "endpoint_id", {before: before})
+
+    expect(WebMock).to(
+      have_requested(:get, "#{host}/api/v1/app/app_id/attempt/endpoint/endpoint_id")
+        .with(query: hash_including("before" => "2025-02-26T06:30:00+00:00"))
+    )
+    expect(before.utc_offset).to(eq(19800))
+  end
+
+  it "does not change the timezone of a Time passed in a request body" do
+    stub_request(:post, "#{host}/api/v1/app/app_id/endpoint/endpoint_id/replay-missing")
+      .to_return(
+        status: 200,
+        body: ReplayOut_JSON
+      )
+
+    since = Time.new(2025, 2, 26, 12, 0, 0, "+05:30")
+    svx.endpoint.replay_missing("app_id", "endpoint_id", Svix::ReplayIn.new(since: since))
+
+    expect(WebMock).to(
+      have_requested(:post, "#{host}/api/v1/app/app_id/endpoint/endpoint_id/replay-missing")
+        .with(body: "{\"since\":\"2025-02-26T06:30:00+00:00\"}")
+    )
+    expect(since.utc_offset).to(eq(19800))
+  end
+
   it "test Date response body" do
     stub_request(:get, "#{host}/api/v1/app/app_id/attempt/endpoint/endpoint_id")
       .with(query: hash_including({}))
