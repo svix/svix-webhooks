@@ -363,7 +363,7 @@ describe Svix::Webhook do
   end
 
   it "secure_compare handles multibyte strings of equal codepoint count" do
-    expect(Svix.secure_compare("é" * 44, "e" * 44)).to(be(false))
-    expect(Svix.secure_compare("é" * 44, "é" * 44)).to(be(true))
+    expect(Svix.secure_compare("é" * 44, "e" * 44)).to be(false)
+    expect(Svix.secure_compare("é" * 44, "é" * 44)).to be(true)
   end
 end
