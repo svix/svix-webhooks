@@ -81,6 +81,9 @@ redis_pool_max_size = 100
 # What kind of message queue to use. Supported: memory, redis, rediscluster
 # Redis backends must have a redis_dsn or queue_dsn configured, and it's highly recommended to
 # enable persistence in redis so that a server restart doesn't wipe the queue.
+#
+# The "memory" queue stores tasks in-process and drops them all on restart, and
+# is only for use in development/testing scenarios; it should never be used in production.
 queue_type = "redis"
 
 # The DSN for the Redis-backed queue. Overrides `redis_dsn`. (can be left empty if not using redis)
