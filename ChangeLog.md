@@ -14,6 +14,7 @@ The Svix Bridge changelog has moved to [bridge/ChangeLog.md](./bridge/ChangeLog.
 * Libs/C#: Use the token's region for the server URL when `SvixOptions` is passed without a `serverUrl`
 * Libs/Ruby: Drop support for Ruby 3.2, which is EOL upstream
 * Libs/Ruby: Don't convert the caller's `Time` values to UTC in place when serializing requests
+* Libs/Java: Include the seconds in date query parameters when they are zero
 * Libs/PHP: Fix `TypeError` on connection errors when the `debug` option is enabled
 * Libs/PHP: Respect the `numRetries` and `retryScheduleMs` options, which were previously ignored
 * Libs/Rust: Bump MSRV to 1.89.0
