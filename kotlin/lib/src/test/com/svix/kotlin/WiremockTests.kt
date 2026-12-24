@@ -308,7 +308,7 @@ class WiremockTests {
 
     @Test
     fun defaultRetry() {
-        for (status in listOf(500, 423)) {
+        for (status in listOf(500, 408, 423)) {
             wireMockServer.resetAll()
             val svx = testClient()
             wireMockServer.stubFor(
