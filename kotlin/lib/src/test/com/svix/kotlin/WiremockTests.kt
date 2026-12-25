@@ -41,6 +41,22 @@ class WiremockTests {
     }
 
     @Test
+    fun testServerUrlPathIsKeptInRequests() {
+        wireMockServer.stubFor(
+            WireMock.get(urlPathEqualTo("/some/prefix/api/v1/app"))
+                .willReturn(WireMock.ok().withBodyFile("ListResponseApplicationOut.json"))
+        )
+        for (path in listOf("/some/prefix", "/some/prefix/")) {
+            val svx = Svix("testtk_asd12.eu", SvixOptions(wireMockServer.baseUrl() + path))
+            runBlocking { svx.application.list(ApplicationListOptions(limit = 2UL)) }
+        }
+        wireMockServer.verify(
+            2,
+            getRequestedFor(urlEqualTo("/some/prefix/api/v1/app?limit=2")),
+        )
+    }
+
+    @Test
     fun testEnumQueryParamEncodedCorrectly() {
         val svx = testClient()
         wireMockServer.stubFor(
