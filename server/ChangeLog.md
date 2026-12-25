@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+* Wait at least 60 seconds (before jitter) to retry when an endpoint responds with HTTP 429, like we already do for timeouts
 
 ## Version 1.107.1
 * Add `tags` and `deliverAt` to `MessageOut`, `groupName` and `descriptionTranslations` to `EventTypeOut`, and `msg` to `MessageAttemptOut` for cloud API parity (Svix Server OSS never sets them for now)
