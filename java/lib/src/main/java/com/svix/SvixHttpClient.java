@@ -56,6 +56,15 @@ public class SvixHttpClient {
         return baseUrl;
     }
 
+    /** Puts the path of the configured server URL, if it has one, before the API path. */
+    private HttpUrl withBasePath(HttpUrl url) {
+        String basePath = baseUrl.encodedPath();
+        if (basePath.equals("/")) {
+            return url;
+        }
+        return url.newBuilder().encodedPath(basePath + url.encodedPath()).build();
+    }
+
     private static boolean shouldRetry(int statusCode) {
         return statusCode >= 500 || statusCode == 423;
     }
@@ -63,7 +72,7 @@ public class SvixHttpClient {
     public <Req, Res> Res executeRequest(
             String method, HttpUrl url, Headers headers, Req reqBody, Class<Res> responseClass)
             throws ApiException, IOException {
-        Request.Builder reqBuilder = new Request.Builder().url(url);
+        Request.Builder reqBuilder = new Request.Builder().url(withBasePath(url));
 
         // Handle request body
         String jsonBody = "";

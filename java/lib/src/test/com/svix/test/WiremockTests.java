@@ -75,6 +75,23 @@ public class WiremockTests {
     }
 
     @Test
+    public void serverUrlPathIsKeptInRequests() throws Exception {
+        wireMockRule.stubFor(
+                WireMock.get(urlPathEqualTo("/some/prefix/api/v1/app"))
+                        .willReturn(WireMock.ok().withBodyFile("ListResponseApplicationOut.json")));
+        ApplicationListOptions listOptions = new ApplicationListOptions();
+        listOptions.setLimit(2L);
+
+        for (String path : Arrays.asList("/some/prefix", "/some/prefix/")) {
+            SvixOptions opts = new SvixOptions();
+            opts.setServerUrl(wireMockRule.baseUrl() + path);
+            new Svix("testtk_asd12.eu", opts).getApplication().list(listOptions);
+        }
+
+        wireMockRule.verify(2, getRequestedFor(urlEqualTo("/some/prefix/api/v1/app?limit=2")));
+    }
+
+    @Test
     public void applicationGetOrCreate() throws Exception {
         Svix svx = testClient();
         wireMockRule.stubFor(
