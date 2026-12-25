@@ -60,6 +60,15 @@ test("numRetries: NaN is rejected", () => {
   });
 });
 
+for (const value of [Infinity, -Infinity]) {
+  test(`numRetries: ${value} is rejected`, () => {
+    assert.throws(() => new Svix("token", { numRetries: value }), {
+      name: "TypeError",
+      message: "numRetries must be finite",
+    });
+  });
+}
+
 test("default retries twice after the initial request", async () => {
   const counter = { calls: 0 };
   const svx = new Svix("token", {
