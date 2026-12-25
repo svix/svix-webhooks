@@ -11,7 +11,16 @@ type EndpointIn struct {
 	Uid          *string  `json:"uid,omitempty"` // Optional unique identifier for the endpoint.
 	Disabled     *bool    `json:"disabled,omitempty"`
 	EventTypes   []string `json:"eventTypes,omitempty"`
-	Channels     []string `json:"channels,omitempty"` // List of message channels this endpoint listens to (omit for all).
+	// List of message channels this endpoint listens to (omit for all).
+	//
+	// Mutually exclusive with `channels_query`.
+	Channels []string `json:"channels,omitempty"`
+	// Array value filter for message channels this endpoint listens to.
+	//
+	// Mutually exclusive with `channels`. See [docs] for the filter syntax.
+	//
+	// [docs]: https://docs.svix.com/array-value-filters
+	ChannelsQuery *string `json:"channelsQuery,omitempty"`
 	// The endpoint's verification secret.
 	//
 	// Format: `base64` encoded random bytes optionally prefixed with `whsec_`.

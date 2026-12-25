@@ -15,10 +15,28 @@ module Svix
     attr_accessor :disabled
     attr_accessor :event_types
     # List of message channels this endpoint listens to (omit for all).
+    #
+    # Mutually exclusive with `channels_query`.
     attr_accessor :channels
+    # Array value filter for message channels this endpoint listens to.
+    #
+    # Mutually exclusive with `channels`. See [docs] for the filter syntax.
+    #
+    # [docs]: https://docs.svix.com/array-value-filters
+    attr_accessor :channels_query
     attr_accessor :metadata
 
-    ALL_FIELD ||= ["url", "description", "throttle_rate", "uid", "disabled", "event_types", "channels", "metadata"].freeze
+    ALL_FIELD ||= [
+      "url",
+      "description",
+      "throttle_rate",
+      "uid",
+      "disabled",
+      "event_types",
+      "channels",
+      "channels_query",
+      "metadata"
+    ].freeze
     private_constant :ALL_FIELD
 
     def initialize(attributes = {})
@@ -46,6 +64,7 @@ module Svix
       attrs["disabled"] = attributes["disabled"]
       attrs["event_types"] = attributes["eventTypes"]
       attrs["channels"] = attributes["channels"]
+      attrs["channels_query"] = attributes["channelsQuery"]
       attrs["metadata"] = attributes["metadata"]
       new(attrs)
     end
@@ -59,6 +78,7 @@ module Svix
       out["disabled"] = Svix::serialize_primitive(@disabled) unless @disabled.nil?
       out["eventTypes"] = Svix::serialize_primitive(@event_types) unless @event_types.nil?
       out["channels"] = Svix::serialize_primitive(@channels) unless @channels.nil?
+      out["channelsQuery"] = Svix::serialize_primitive(@channels_query) unless @channels_query.nil?
       out["metadata"] = Svix::serialize_primitive(@metadata) unless @metadata.nil?
       out
     end

@@ -21,6 +21,7 @@ class EventTypeFromOpenApi implements \JsonSerializable
         public readonly ?array $schemas = null,
         public readonly ?string $groupName = null,
         public readonly ?array $featureFlags = null,
+        public readonly ?string $featureFlagsQuery = null,
         array $setFields = [],
     ) {
         $this->setFields = $setFields;
@@ -41,6 +42,7 @@ class EventTypeFromOpenApi implements \JsonSerializable
             deprecated: $deprecated,
             groupName: null,
             featureFlags: null,
+            featureFlagsQuery: null,
             setFields: ['name' => true, 'description' => true, 'deprecated' => true]
         );
     }
@@ -57,6 +59,7 @@ class EventTypeFromOpenApi implements \JsonSerializable
             deprecated: $this->deprecated,
             groupName: $this->groupName,
             featureFlags: $this->featureFlags,
+            featureFlagsQuery: $this->featureFlagsQuery,
             setFields: $setFields
         );
     }
@@ -73,6 +76,7 @@ class EventTypeFromOpenApi implements \JsonSerializable
             deprecated: $this->deprecated,
             groupName: $groupName,
             featureFlags: $this->featureFlags,
+            featureFlagsQuery: $this->featureFlagsQuery,
             setFields: $setFields
         );
     }
@@ -89,6 +93,24 @@ class EventTypeFromOpenApi implements \JsonSerializable
             deprecated: $this->deprecated,
             groupName: $this->groupName,
             featureFlags: $featureFlags,
+            featureFlagsQuery: $this->featureFlagsQuery,
+            setFields: $setFields
+        );
+    }
+
+    public function withFeatureFlagsQuery(?string $featureFlagsQuery): self
+    {
+        $setFields = $this->setFields;
+        $setFields['featureFlagsQuery'] = true;
+
+        return new self(
+            name: $this->name,
+            description: $this->description,
+            schemas: $this->schemas,
+            deprecated: $this->deprecated,
+            groupName: $this->groupName,
+            featureFlags: $this->featureFlags,
+            featureFlagsQuery: $featureFlagsQuery,
             setFields: $setFields
         );
     }
@@ -109,6 +131,9 @@ class EventTypeFromOpenApi implements \JsonSerializable
         if (isset($this->setFields['featureFlags'])) {
             $data['featureFlags'] = $this->featureFlags;
         }
+        if (isset($this->setFields['featureFlagsQuery'])) {
+            $data['featureFlagsQuery'] = $this->featureFlagsQuery;
+        }
 
         return \Svix\Utils::newStdClassIfArrayIsEmpty($data);
     }
@@ -124,7 +149,8 @@ class EventTypeFromOpenApi implements \JsonSerializable
             schemas: \Svix\Utils::getValFromJson($data, 'schemas', false, 'EventTypeFromOpenApi'),
             deprecated: \Svix\Utils::deserializeBool($data, 'deprecated', true, 'EventTypeFromOpenApi'),
             groupName: \Svix\Utils::deserializeString($data, 'groupName', false, 'EventTypeFromOpenApi'),
-            featureFlags: \Svix\Utils::getValFromJson($data, 'featureFlags', false, 'EventTypeFromOpenApi')
+            featureFlags: \Svix\Utils::getValFromJson($data, 'featureFlags', false, 'EventTypeFromOpenApi'),
+            featureFlagsQuery: \Svix\Utils::deserializeString($data, 'featureFlagsQuery', false, 'EventTypeFromOpenApi')
         );
     }
 

@@ -3,6 +3,7 @@ use serde::{Deserialize, Serialize};
 
 use super::{
     azure_blob_storage_config_out::AzureBlobStorageConfigOut,
+    azure_service_bus_config_out::AzureServiceBusConfigOut,
     big_query_config_out::BigQueryConfigOut, clickhouse_config_out::ClickhouseConfigOut,
     destination_status::DestinationStatus, elastic_search_config_out::ElasticSearchConfigOut,
     event_bridge_config_out::EventBridgeConfigOut,
@@ -104,4 +105,6 @@ pub enum DestinationOutConfig {
     PostHog(PostHogConfigOut),
     #[serde(rename = "segment")]
     Segment(SegmentSinkConfigOut),
+    #[serde(rename = "azureServiceBus")]
+    AzureServiceBus(AzureServiceBusConfigOut),
 }

@@ -4,6 +4,7 @@ package models
 type SettingsInternalOut struct {
 	ShowSvixBrandFooter    *bool                  `json:"showSvixBrandFooter,omitempty"`
 	WhitelabelLogo         *string                `json:"whitelabelLogo,omitempty"`
+	IpAllowlist            []string               `json:"ipAllowlist,omitempty"`
 	RetryPolicy            []int32                `json:"retryPolicy,omitempty"`
 	RequireEndpointChannel *bool                  `json:"requireEndpointChannel,omitempty"`
 	WhitelabelHeaders      *bool                  `json:"whitelabelHeaders,omitempty"`

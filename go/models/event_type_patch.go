@@ -14,7 +14,13 @@ type EventTypePatch struct {
 	Deprecated              *bool                             `json:"deprecated,omitempty"`
 	Schemas                 utils.Nullable[map[string]any]    `json:"schemas"`
 	FeatureFlags            utils.Nullable[[]string]          `json:"featureFlags"`
-	GroupName               utils.Nullable[string]            `json:"groupName"` // The event type group's name
+	// Array value filter for feature flags.
+	//
+	// Mutually exclusive with `feature_flags`. See [docs] for the filter syntax.
+	//
+	// [docs]: https://docs.svix.com/array-value-filters
+	FeatureFlagsQuery utils.Nullable[string] `json:"featureFlagsQuery"`
+	GroupName         utils.Nullable[string] `json:"groupName"` // The event type group's name
 }
 
 func (o EventTypePatch) MarshalJSON() ([]byte, error) {
@@ -36,6 +42,9 @@ func (o EventTypePatch) MarshalJSON() ([]byte, error) {
 	}
 	if o.FeatureFlags.IsSet() {
 		toSerialize["featureFlags"] = o.FeatureFlags
+	}
+	if o.FeatureFlagsQuery.IsSet() {
+		toSerialize["featureFlagsQuery"] = o.FeatureFlagsQuery
 	}
 	if o.GroupName.IsSet() {
 		toSerialize["groupName"] = o.GroupName

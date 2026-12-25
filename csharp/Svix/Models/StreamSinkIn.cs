@@ -153,6 +153,10 @@ namespace Svix.Models
         public static StreamSinkInConfig Segment(SegmentSinkConfigIn segmentSinkConfigIn) =>
             new(segmentSinkConfigIn, ConfigType.Segment);
 
+        public static StreamSinkInConfig AzureServiceBus(
+            AzureServiceBusConfigIn azureServiceBusConfigIn
+        ) => new(azureServiceBusConfigIn, ConfigType.AzureServiceBus);
+
         private enum ConfigType
         {
             [EnumMember(Value = "poller")]
@@ -211,6 +215,9 @@ namespace Svix.Models
 
             [EnumMember(Value = "segment")]
             Segment,
+
+            [EnumMember(Value = "azureServiceBus")]
+            AzureServiceBus,
         }
 
         public TResult Match<TResult>(
@@ -232,7 +239,8 @@ namespace Svix.Models
             Func<PostgresConfigIn, TResult> onPostgres,
             Func<ElasticSearchConfigIn, TResult> onElasticSearch,
             Func<PostHogConfigIn, TResult> onPostHog,
-            Func<SegmentSinkConfigIn, TResult> onSegment
+            Func<SegmentSinkConfigIn, TResult> onSegment,
+            Func<AzureServiceBusConfigIn, TResult> onAzureServiceBus
         )
         {
             return _type switch
@@ -260,6 +268,7 @@ namespace Svix.Models
                 ConfigType.ElasticSearch => onElasticSearch((ElasticSearchConfigIn)_value),
                 ConfigType.PostHog => onPostHog((PostHogConfigIn)_value),
                 ConfigType.Segment => onSegment((SegmentSinkConfigIn)_value),
+                ConfigType.AzureServiceBus => onAzureServiceBus((AzureServiceBusConfigIn)_value),
                 // unreachable
                 _ => throw new InvalidOperationException("Unknown config type"),
             };
@@ -284,7 +293,8 @@ namespace Svix.Models
             Action<PostgresConfigIn>? onPostgres = null,
             Action<ElasticSearchConfigIn>? onElasticSearch = null,
             Action<PostHogConfigIn>? onPostHog = null,
-            Action<SegmentSinkConfigIn>? onSegment = null
+            Action<SegmentSinkConfigIn>? onSegment = null,
+            Action<AzureServiceBusConfigIn>? onAzureServiceBus = null
         )
         {
             switch (_type)
@@ -401,6 +411,12 @@ namespace Svix.Models
                     if (onSegment != null)
                     {
                         onSegment((SegmentSinkConfigIn)_value);
+                    }
+                    break;
+                case ConfigType.AzureServiceBus:
+                    if (onAzureServiceBus != null)
+                    {
+                        onAzureServiceBus((AzureServiceBusConfigIn)_value);
                     }
                     break;
                 default:
@@ -535,6 +551,8 @@ namespace Svix.Models
                     StreamSinkInConfig.ElasticSearch(ToObj<ElasticSearchConfigIn>(c)),
                 ["postHog"] = c => StreamSinkInConfig.PostHog(ToObj<PostHogConfigIn>(c)),
                 ["segment"] = c => StreamSinkInConfig.Segment(ToObj<SegmentSinkConfigIn>(c)),
+                ["azureServiceBus"] = c =>
+                    StreamSinkInConfig.AzureServiceBus(ToObj<AzureServiceBusConfigIn>(c)),
             };
     }
 }

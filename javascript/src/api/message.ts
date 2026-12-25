@@ -39,7 +39,13 @@ export interface MessageListOptions {
   limit?: number;
   /** The iterator returned from a prior invocation */
   iterator?: string | null;
-  /** Filter response based on the channel. */
+  /**
+   * Filter response based on the channel.
+   *
+   * Can be a plain value or an [array value filter][docs].
+   *
+   * [docs]: https://docs.svix.com/array-value-filters
+   */
   channel?: string;
   /** Only include items created before a certain date. */
   before?: Date | null;
@@ -52,7 +58,13 @@ export interface MessageListOptions {
    * without specifying this parameter.
    */
   withContent?: boolean;
-  /** Filter messages matching the provided tag. */
+  /**
+   * Filter messages matching the provided tag.
+   *
+   * Can be a plain value or an [array value filter][docs].
+   *
+   * [docs]: https://docs.svix.com/array-value-filters
+   */
   tag?: string;
   /** Filter response based on the event type */
   eventTypes?: string[];

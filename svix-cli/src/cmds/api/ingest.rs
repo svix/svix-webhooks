@@ -1,4 +1,8 @@
 // this file is @generated
+
+#![allow(unknown_lints)]
+#![allow(clippy::large_unopt_stack_frames)]
+
 use clap::{Args, Subcommand};
 use svix::api::Svix;
 #[allow(unused_imports)]
@@ -16,12 +20,11 @@ pub struct IngestArgs {
     pub command: IngestCommands,
 }
 
-#[allow(clippy::large_enum_variant)]
 #[derive(Subcommand)]
 pub enum IngestCommands {
-    Authentication(IngestAuthenticationArgs),
-    Endpoint(IngestEndpointArgs),
-    Source(IngestSourceArgs),
+    Authentication(Box<IngestAuthenticationArgs>),
+    Endpoint(Box<IngestEndpointArgs>),
+    Source(Box<IngestSourceArgs>),
 }
 
 impl IngestCommands {

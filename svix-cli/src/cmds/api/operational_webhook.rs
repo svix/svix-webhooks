@@ -1,4 +1,8 @@
 // this file is @generated
+
+#![allow(unknown_lints)]
+#![allow(clippy::large_unopt_stack_frames)]
+
 use clap::{Args, Subcommand};
 use svix::api::Svix;
 #[allow(unused_imports)]
@@ -13,10 +17,9 @@ pub struct OperationalWebhookArgs {
     pub command: OperationalWebhookCommands,
 }
 
-#[allow(clippy::large_enum_variant)]
 #[derive(Subcommand)]
 pub enum OperationalWebhookCommands {
-    Endpoint(OperationalWebhookEndpointArgs),
+    Endpoint(Box<OperationalWebhookEndpointArgs>),
 }
 
 impl OperationalWebhookCommands {

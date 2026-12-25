@@ -27,6 +27,10 @@ type MessageListOptions struct {
 	// The iterator returned from a prior invocation
 	Iterator *string
 	// Filter response based on the channel.
+	//
+	// Can be a plain value or an [array value filter][docs].
+	//
+	// [docs]: https://docs.svix.com/array-value-filters
 	Channel *string
 	// Only include items created before a certain date.
 	Before *time.Time
@@ -38,6 +42,10 @@ type MessageListOptions struct {
 	// without specifying this parameter.
 	WithContent *bool
 	// Filter messages matching the provided tag.
+	//
+	// Can be a plain value or an [array value filter][docs].
+	//
+	// [docs]: https://docs.svix.com/array-value-filters
 	Tag *string
 	// Filter response based on the event type
 	EventTypes *[]string

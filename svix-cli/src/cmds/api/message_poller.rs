@@ -1,4 +1,8 @@
 // this file is @generated
+
+#![allow(unknown_lints)]
+#![allow(clippy::large_unopt_stack_frames)]
+
 use clap::{Args, Subcommand};
 use svix::api::Svix;
 #[allow(unused_imports)]
@@ -82,7 +86,6 @@ pub struct MessagePollerArgs {
     pub command: MessagePollerCommands,
 }
 
-#[allow(clippy::large_enum_variant)]
 #[derive(Subcommand)]
 pub enum MessagePollerCommands {
     /// Reads the stream of created messages for an application, filtered on the Sink's event types and Channels.
@@ -118,7 +121,7 @@ pub enum MessagePollerCommands {
         app_id: String,
         sink_id: String,
         #[clap(flatten)]
-        options: MessagePollerPollOptions,
+        options: Box<MessagePollerPollOptions>,
     },
     /// Sets the starting offset for the consumer of a polling endpoint.
     #[command(help_template = concat!(
@@ -142,7 +145,7 @@ pub enum MessagePollerCommands {
         consumer_id: String,
         polling_endpoint_consumer_seek_in: crate::json::JsonOf<PollingEndpointConsumerSeekIn>,
         #[clap(flatten)]
-        options: MessagePollerConsumerSeekOptions,
+        options: Box<MessagePollerConsumerSeekOptions>,
     },
     /// Reads the stream of created messages for an application, filtered on the Sink's event types and
     /// Channels, using server-managed iterator tracking.
@@ -179,7 +182,7 @@ pub enum MessagePollerCommands {
         sink_id: String,
         consumer_id: String,
         #[clap(flatten)]
-        options: MessagePollerConsumerPollOptions,
+        options: Box<MessagePollerConsumerPollOptions>,
     },
 }
 
@@ -198,7 +201,7 @@ impl MessagePollerCommands {
                 let resp = client
                     .message()
                     .poller()
-                    .poll(app_id, sink_id, Some(options.into()))
+                    .poll(app_id, sink_id, Some((*options).into()))
                     .await?;
                 crate::json::print_json_output(&resp, color_mode)?;
             }
@@ -217,7 +220,7 @@ impl MessagePollerCommands {
                         sink_id,
                         consumer_id,
                         polling_endpoint_consumer_seek_in.into_inner(),
-                        Some(options.into()),
+                        Some((*options).into()),
                     )
                     .await?;
                 crate::json::print_json_output(&resp, color_mode)?;
@@ -231,7 +234,7 @@ impl MessagePollerCommands {
                 let resp = client
                     .message()
                     .poller()
-                    .consumer_poll(app_id, sink_id, consumer_id, Some(options.into()))
+                    .consumer_poll(app_id, sink_id, consumer_id, Some((*options).into()))
                     .await?;
                 crate::json::print_json_output(&resp, color_mode)?;
             }

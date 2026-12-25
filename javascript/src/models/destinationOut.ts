@@ -3,6 +3,10 @@ import {
   type AzureBlobStorageConfigOut,
   AzureBlobStorageConfigOutSerializer,
 } from "./azureBlobStorageConfigOut";
+import {
+  type AzureServiceBusConfigOut,
+  AzureServiceBusConfigOutSerializer,
+} from "./azureServiceBusConfigOut";
 import { type BigQueryConfigOut, BigQueryConfigOutSerializer } from "./bigQueryConfigOut";
 import {
   type ClickhouseConfigOut,
@@ -162,6 +166,11 @@ interface DestinationOutSegment {
   config: SegmentSinkConfigOut;
 }
 
+interface DestinationOutAzureServiceBus {
+  type: "azureServiceBus";
+  config: AzureServiceBusConfigOut;
+}
+
 export type DestinationOut = _DestinationOutFields &
   (
     | DestinationOutPollingEndpoint
@@ -183,6 +192,7 @@ export type DestinationOut = _DestinationOutFields &
     | DestinationOutElasticSearch
     | DestinationOutPostHog
     | DestinationOutSegment
+    | DestinationOutAzureServiceBus
   );
 
 export const DestinationOutSerializer = {
@@ -229,6 +239,8 @@ export const DestinationOutSerializer = {
           return PostHogConfigOutSerializer._fromJsonObject(object["config"]);
         case "segment":
           return SegmentSinkConfigOutSerializer._fromJsonObject(object["config"]);
+        case "azureServiceBus":
+          return AzureServiceBusConfigOutSerializer._fromJsonObject(object["config"]);
         default:
           throw new Error(`Unexpected type: ${type}`);
       }
@@ -313,6 +325,9 @@ export const DestinationOutSerializer = {
         break;
       case "segment":
         config = SegmentSinkConfigOutSerializer._toJsonObject(self.config);
+        break;
+      case "azureServiceBus":
+        config = AzureServiceBusConfigOutSerializer._toJsonObject(self.config);
         break;
     }
 

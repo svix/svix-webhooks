@@ -24,7 +24,13 @@ data class MessageListOptions(
     val limit: ULong? = null,
     /** The iterator returned from a prior invocation */
     val iterator: String? = null,
-    /** Filter response based on the channel. */
+    /**
+     * Filter response based on the channel.
+     *
+     * Can be a plain value or an [array value filter][docs].
+     *
+     * [docs]: https://docs.svix.com/array-value-filters
+     */
     val channel: String? = null,
     /** Only include items created before a certain date. */
     val before: Instant? = null,
@@ -37,7 +43,13 @@ data class MessageListOptions(
      * without specifying this parameter.
      */
     val withContent: Boolean? = null,
-    /** Filter messages matching the provided tag. */
+    /**
+     * Filter messages matching the provided tag.
+     *
+     * Can be a plain value or an [array value filter][docs].
+     *
+     * [docs]: https://docs.svix.com/array-value-filters
+     */
     val tag: String? = null,
     /** Filter response based on the event type */
     val eventTypes: Set<String>? = null,

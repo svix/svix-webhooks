@@ -16,10 +16,22 @@ public class MessageAttemptListAttemptedMessagesOptions {
     /** The iterator returned from a prior invocation */
     String iterator;
 
-    /** Filter response based on the channel */
+    /**
+     * Filter response based on the channel.
+     *
+     * <p>Can be a plain value or an [array value filter][docs].
+     *
+     * <p>[docs]: https://docs.svix.com/array-value-filters
+     */
     String channel;
 
-    /** Filter response based on the message tags */
+    /**
+     * Filter response based on the message tags.
+     *
+     * <p>Can be a plain value or an [array value filter][docs].
+     *
+     * <p>[docs]: https://docs.svix.com/array-value-filters
+     */
     String tag;
 
     /**

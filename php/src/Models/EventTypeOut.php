@@ -15,6 +15,11 @@ class EventTypeOut implements \JsonSerializable
      * @param array|null                 $schemas                 the schema for the event type for a specific version as a JSON schema
      * @param string|null                $groupName               The event type group's name
      * @param list<string>|null          $featureFlags
+     * @param string|null                $featureFlagsQuery       Array value filter for feature flags.
+     *
+     * Mutually exclusive with `feature_flags`. See [docs] for the filter syntax.
+     *
+     * [docs]: https://docs.svix.com/array-value-filters
      */
     private function __construct(
         public readonly string $name,
@@ -28,6 +33,7 @@ class EventTypeOut implements \JsonSerializable
         public readonly ?string $groupName = null,
         public readonly ?array $featureFlags = null,
         public readonly ?string $featureFlag = null,
+        public readonly ?string $featureFlagsQuery = null,
         array $setFields = [],
     ) {
         $this->setFields = $setFields;
@@ -55,6 +61,7 @@ class EventTypeOut implements \JsonSerializable
             groupName: null,
             featureFlags: null,
             featureFlag: null,
+            featureFlagsQuery: null,
             setFields: ['name' => true, 'description' => true, 'deprecated' => true, 'createdAt' => true, 'updatedAt' => true]
         );
     }
@@ -76,6 +83,7 @@ class EventTypeOut implements \JsonSerializable
             groupName: $this->groupName,
             featureFlags: $this->featureFlags,
             featureFlag: $this->featureFlag,
+            featureFlagsQuery: $this->featureFlagsQuery,
             setFields: $setFields
         );
     }
@@ -97,6 +105,7 @@ class EventTypeOut implements \JsonSerializable
             groupName: $this->groupName,
             featureFlags: $this->featureFlags,
             featureFlag: $this->featureFlag,
+            featureFlagsQuery: $this->featureFlagsQuery,
             setFields: $setFields
         );
     }
@@ -118,6 +127,7 @@ class EventTypeOut implements \JsonSerializable
             groupName: $this->groupName,
             featureFlags: $this->featureFlags,
             featureFlag: $this->featureFlag,
+            featureFlagsQuery: $this->featureFlagsQuery,
             setFields: $setFields
         );
     }
@@ -139,6 +149,7 @@ class EventTypeOut implements \JsonSerializable
             groupName: $groupName,
             featureFlags: $this->featureFlags,
             featureFlag: $this->featureFlag,
+            featureFlagsQuery: $this->featureFlagsQuery,
             setFields: $setFields
         );
     }
@@ -160,6 +171,7 @@ class EventTypeOut implements \JsonSerializable
             groupName: $this->groupName,
             featureFlags: $featureFlags,
             featureFlag: $this->featureFlag,
+            featureFlagsQuery: $this->featureFlagsQuery,
             setFields: $setFields
         );
     }
@@ -181,6 +193,29 @@ class EventTypeOut implements \JsonSerializable
             groupName: $this->groupName,
             featureFlags: $this->featureFlags,
             featureFlag: $featureFlag,
+            featureFlagsQuery: $this->featureFlagsQuery,
+            setFields: $setFields
+        );
+    }
+
+    public function withFeatureFlagsQuery(?string $featureFlagsQuery): self
+    {
+        $setFields = $this->setFields;
+        $setFields['featureFlagsQuery'] = true;
+
+        return new self(
+            name: $this->name,
+            description: $this->description,
+            descriptionTranslations: $this->descriptionTranslations,
+            archived: $this->archived,
+            deprecated: $this->deprecated,
+            schemas: $this->schemas,
+            createdAt: $this->createdAt,
+            updatedAt: $this->updatedAt,
+            groupName: $this->groupName,
+            featureFlags: $this->featureFlags,
+            featureFlag: $this->featureFlag,
+            featureFlagsQuery: $featureFlagsQuery,
             setFields: $setFields
         );
     }
@@ -212,6 +247,9 @@ class EventTypeOut implements \JsonSerializable
         if (isset($this->setFields['featureFlag'])) {
             $data['featureFlag'] = $this->featureFlag;
         }
+        if (isset($this->setFields['featureFlagsQuery'])) {
+            $data['featureFlagsQuery'] = $this->featureFlagsQuery;
+        }
 
         return \Svix\Utils::newStdClassIfArrayIsEmpty($data);
     }
@@ -232,7 +270,8 @@ class EventTypeOut implements \JsonSerializable
             updatedAt: \Svix\Utils::deserializeDt($data, 'updatedAt', true, 'EventTypeOut'),
             groupName: \Svix\Utils::deserializeString($data, 'groupName', false, 'EventTypeOut'),
             featureFlags: \Svix\Utils::getValFromJson($data, 'featureFlags', false, 'EventTypeOut'),
-            featureFlag: \Svix\Utils::deserializeString($data, 'featureFlag', false, 'EventTypeOut')
+            featureFlag: \Svix\Utils::deserializeString($data, 'featureFlag', false, 'EventTypeOut'),
+            featureFlagsQuery: \Svix\Utils::deserializeString($data, 'featureFlagsQuery', false, 'EventTypeOut')
         );
     }
 

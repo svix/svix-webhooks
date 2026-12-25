@@ -32,6 +32,7 @@ public class EndpointOut {
     @JsonProperty private Boolean disabled;
     @JsonProperty private Set<String> eventTypes;
     @JsonProperty private Set<String> channels;
+    @JsonProperty private String channelsQuery;
     @JsonProperty private OffsetDateTime createdAt;
     @JsonProperty private OffsetDateTime updatedAt;
     @JsonProperty private OffsetDateTime expiry;
@@ -236,6 +237,29 @@ public class EndpointOut {
 
     public void setChannels(Set<String> channels) {
         this.channels = channels;
+    }
+
+    public EndpointOut channelsQuery(String channelsQuery) {
+        this.channelsQuery = channelsQuery;
+        return this;
+    }
+
+    /**
+     * Array value filter for message channels this endpoint listens to.
+     *
+     * <p>Mutually exclusive with `channels`. See [docs] for the filter syntax.
+     *
+     * <p>[docs]: https://docs.svix.com/array-value-filters
+     *
+     * @return channelsQuery
+     */
+    @javax.annotation.Nullable
+    public String getChannelsQuery() {
+        return channelsQuery;
+    }
+
+    public void setChannelsQuery(String channelsQuery) {
+        this.channelsQuery = channelsQuery;
     }
 
     public EndpointOut createdAt(OffsetDateTime createdAt) {

@@ -15,10 +15,15 @@ class EndpointOut implements \JsonSerializable
      * @param int|null              $throttleRate Maximum messages per second to send to this endpoint.
      *
      * Outgoing messages will be throttled to this rate.
-     * @param string|null             $uid        optional unique identifier for the endpoint
-     * @param list<string>|null       $eventTypes
-     * @param list<string>|null       $channels   list of message channels this endpoint listens to (omit for all)
-     * @param \DateTimeImmutable|null $expiry     When the endpoint expires, if ever.
+     * @param string|null       $uid           optional unique identifier for the endpoint
+     * @param list<string>|null $eventTypes
+     * @param list<string>|null $channels      list of message channels this endpoint listens to (omit for all)
+     * @param string|null       $channelsQuery Array value filter for message channels this endpoint listens to.
+     *
+     * Mutually exclusive with `channels`. See [docs] for the filter syntax.
+     *
+     * [docs]: https://docs.svix.com/array-value-filters
+     * @param \DateTimeImmutable|null $expiry When the endpoint expires, if ever.
      *
      * No messages are sent to the endpoint after this time.
      */
@@ -34,6 +39,7 @@ class EndpointOut implements \JsonSerializable
         public readonly ?bool $disabled = null,
         public readonly ?array $eventTypes = null,
         public readonly ?array $channels = null,
+        public readonly ?string $channelsQuery = null,
         public readonly ?\DateTimeImmutable $expiry = null,
         array $setFields = [],
     ) {
@@ -61,6 +67,7 @@ class EndpointOut implements \JsonSerializable
             disabled: null,
             eventTypes: null,
             channels: null,
+            channelsQuery: null,
             createdAt: $createdAt,
             updatedAt: $updatedAt,
             expiry: null,
@@ -83,6 +90,7 @@ class EndpointOut implements \JsonSerializable
             disabled: $this->disabled,
             eventTypes: $this->eventTypes,
             channels: $this->channels,
+            channelsQuery: $this->channelsQuery,
             createdAt: $this->createdAt,
             updatedAt: $this->updatedAt,
             expiry: $this->expiry,
@@ -105,6 +113,7 @@ class EndpointOut implements \JsonSerializable
             disabled: $this->disabled,
             eventTypes: $this->eventTypes,
             channels: $this->channels,
+            channelsQuery: $this->channelsQuery,
             createdAt: $this->createdAt,
             updatedAt: $this->updatedAt,
             expiry: $this->expiry,
@@ -127,6 +136,7 @@ class EndpointOut implements \JsonSerializable
             disabled: $disabled,
             eventTypes: $this->eventTypes,
             channels: $this->channels,
+            channelsQuery: $this->channelsQuery,
             createdAt: $this->createdAt,
             updatedAt: $this->updatedAt,
             expiry: $this->expiry,
@@ -149,6 +159,7 @@ class EndpointOut implements \JsonSerializable
             disabled: $this->disabled,
             eventTypes: $eventTypes,
             channels: $this->channels,
+            channelsQuery: $this->channelsQuery,
             createdAt: $this->createdAt,
             updatedAt: $this->updatedAt,
             expiry: $this->expiry,
@@ -171,6 +182,30 @@ class EndpointOut implements \JsonSerializable
             disabled: $this->disabled,
             eventTypes: $this->eventTypes,
             channels: $channels,
+            channelsQuery: $this->channelsQuery,
+            createdAt: $this->createdAt,
+            updatedAt: $this->updatedAt,
+            expiry: $this->expiry,
+            setFields: $setFields
+        );
+    }
+
+    public function withChannelsQuery(?string $channelsQuery): self
+    {
+        $setFields = $this->setFields;
+        $setFields['channelsQuery'] = true;
+
+        return new self(
+            id: $this->id,
+            metadata: $this->metadata,
+            url: $this->url,
+            description: $this->description,
+            throttleRate: $this->throttleRate,
+            uid: $this->uid,
+            disabled: $this->disabled,
+            eventTypes: $this->eventTypes,
+            channels: $this->channels,
+            channelsQuery: $channelsQuery,
             createdAt: $this->createdAt,
             updatedAt: $this->updatedAt,
             expiry: $this->expiry,
@@ -193,6 +228,7 @@ class EndpointOut implements \JsonSerializable
             disabled: $this->disabled,
             eventTypes: $this->eventTypes,
             channels: $this->channels,
+            channelsQuery: $this->channelsQuery,
             createdAt: $this->createdAt,
             updatedAt: $this->updatedAt,
             expiry: $expiry,
@@ -225,6 +261,9 @@ class EndpointOut implements \JsonSerializable
         if (isset($this->setFields['channels'])) {
             $data['channels'] = $this->channels;
         }
+        if (isset($this->setFields['channelsQuery'])) {
+            $data['channelsQuery'] = $this->channelsQuery;
+        }
         if (isset($this->setFields['expiry'])) {
             $data['expiry'] = $this->expiry->format('c');
         }
@@ -247,6 +286,7 @@ class EndpointOut implements \JsonSerializable
             disabled: \Svix\Utils::deserializeBool($data, 'disabled', false, 'EndpointOut'),
             eventTypes: \Svix\Utils::getValFromJson($data, 'eventTypes', false, 'EndpointOut'),
             channels: \Svix\Utils::getValFromJson($data, 'channels', false, 'EndpointOut'),
+            channelsQuery: \Svix\Utils::deserializeString($data, 'channelsQuery', false, 'EndpointOut'),
             createdAt: \Svix\Utils::deserializeDt($data, 'createdAt', true, 'EndpointOut'),
             updatedAt: \Svix\Utils::deserializeDt($data, 'updatedAt', true, 'EndpointOut'),
             expiry: \Svix\Utils::deserializeDt($data, 'expiry', false, 'EndpointOut')

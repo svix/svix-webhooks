@@ -11,6 +11,10 @@ pub struct MessageListOptions {
     pub iterator: Option<String>,
 
     /// Filter response based on the channel.
+    ///
+    /// Can be a plain value or an [array value filter][docs].
+    ///
+    /// [docs]: https://docs.svix.com/array-value-filters
     pub channel: Option<String>,
 
     /// Only include items created before a certain date.
@@ -26,6 +30,10 @@ pub struct MessageListOptions {
     pub with_content: Option<bool>,
 
     /// Filter messages matching the provided tag.
+    ///
+    /// Can be a plain value or an [array value filter][docs].
+    ///
+    /// [docs]: https://docs.svix.com/array-value-filters
     pub tag: Option<String>,
 
     /// Filter response based on the event type

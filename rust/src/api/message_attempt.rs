@@ -16,10 +16,18 @@ pub struct MessageAttemptListByEndpointOptions {
     /// Filter response based on the HTTP status code
     pub status_code_class: Option<StatusCodeClass>,
 
-    /// Filter response based on the channel
+    /// Filter response based on the channel.
+    ///
+    /// Can be a plain value or an [array value filter][docs].
+    ///
+    /// [docs]: https://docs.svix.com/array-value-filters
     pub channel: Option<String>,
 
-    /// Filter response based on the tag
+    /// Filter response based on the tag.
+    ///
+    /// Can be a plain value or an [array value filter][docs].
+    ///
+    /// [docs]: https://docs.svix.com/array-value-filters
     pub tag: Option<String>,
 
     /// Only include items created before a certain date
@@ -65,10 +73,18 @@ pub struct MessageAttemptListByMsgOptions {
     /// Filter response based on the HTTP status code
     pub status_code_class: Option<StatusCodeClass>,
 
-    /// Filter response based on the channel
+    /// Filter response based on the channel.
+    ///
+    /// Can be a plain value or an [array value filter][docs].
+    ///
+    /// [docs]: https://docs.svix.com/array-value-filters
     pub channel: Option<String>,
 
-    /// Filter response based on the tag
+    /// Filter response based on the tag.
+    ///
+    /// Can be a plain value or an [array value filter][docs].
+    ///
+    /// [docs]: https://docs.svix.com/array-value-filters
     pub tag: Option<String>,
 
     /// Filter the attempts based on the attempted endpoint
@@ -104,10 +120,18 @@ pub struct MessageAttemptListAttemptedMessagesOptions {
     /// The iterator returned from a prior invocation
     pub iterator: Option<String>,
 
-    /// Filter response based on the channel
+    /// Filter response based on the channel.
+    ///
+    /// Can be a plain value or an [array value filter][docs].
+    ///
+    /// [docs]: https://docs.svix.com/array-value-filters
     pub channel: Option<String>,
 
-    /// Filter response based on the message tags
+    /// Filter response based on the message tags.
+    ///
+    /// Can be a plain value or an [array value filter][docs].
+    ///
+    /// [docs]: https://docs.svix.com/array-value-filters
     pub tag: Option<String>,
 
     /// Filter response based on the status of the attempt: Success (0), Pending

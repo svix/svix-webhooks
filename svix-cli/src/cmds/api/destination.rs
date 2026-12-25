@@ -1,4 +1,8 @@
 // this file is @generated
+
+#![allow(unknown_lints)]
+#![allow(clippy::large_unopt_stack_frames)]
+
 use clap::{Args, Subcommand};
 use svix::api::Svix;
 #[allow(unused_imports)]
@@ -68,10 +72,9 @@ pub struct DestinationArgs {
     pub command: DestinationCommands,
 }
 
-#[allow(clippy::large_enum_variant)]
 #[derive(Subcommand)]
 pub enum DestinationCommands {
-    Transformation(DestinationTransformationArgs),
+    Transformation(Box<DestinationTransformationArgs>),
     /// List of all the application's destinations.
     #[command(help_template = concat!(
             "{about-with-newline}\n",
@@ -91,7 +94,7 @@ pub enum DestinationCommands {
     List {
         app_id: String,
         #[clap(flatten)]
-        options: DestinationListOptions,
+        options: Box<DestinationListOptions>,
     },
     /// Creates a new destination.
     #[command(help_template = concat!(
@@ -131,7 +134,7 @@ pub enum DestinationCommands {
         app_id: String,
         destination_in: crate::json::JsonOf<DestinationIn>,
         #[clap(flatten)]
-        options: DestinationCreateOptions,
+        options: Box<DestinationCreateOptions>,
     },
     /// Get a destination by id or uid.
     #[command(help_template = concat!(
@@ -275,7 +278,7 @@ pub enum DestinationCommands {
         id: String,
         endpoint_secret_rotate_in: Option<crate::json::JsonOf<EndpointSecretRotateIn>>,
         #[clap(flatten)]
-        options: DestinationRotateSecretOptions,
+        options: Box<DestinationRotateSecretOptions>,
     },
 }
 
@@ -292,7 +295,7 @@ impl DestinationCommands {
             Self::List { app_id, options } => {
                 let resp = client
                     .destination()
-                    .list(app_id, Some(options.into()))
+                    .list(app_id, Some((*options).into()))
                     .await?;
                 crate::json::print_json_output(&resp, color_mode)?;
             }
@@ -303,7 +306,7 @@ impl DestinationCommands {
             } => {
                 let resp = client
                     .destination()
-                    .create(app_id, destination_in.into_inner(), Some(options.into()))
+                    .create(app_id, destination_in.into_inner(), Some((*options).into()))
                     .await?;
                 crate::json::print_json_output(&resp, color_mode)?;
             }
@@ -348,7 +351,7 @@ impl DestinationCommands {
                         app_id,
                         id,
                         endpoint_secret_rotate_in.unwrap_or_default().into_inner(),
-                        Some(options.into()),
+                        Some((*options).into()),
                     )
                     .await?;
                 crate::json::print_json_output(&resp, color_mode)?;

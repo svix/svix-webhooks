@@ -1,4 +1,8 @@
 // this file is @generated
+
+#![allow(unknown_lints)]
+#![allow(clippy::large_unopt_stack_frames)]
+
 use clap::{Args, Subcommand};
 use svix::api::Svix;
 #[allow(unused_imports)]
@@ -68,10 +72,9 @@ pub struct IngestEndpointArgs {
     pub command: IngestEndpointCommands,
 }
 
-#[allow(clippy::large_enum_variant)]
 #[derive(Subcommand)]
 pub enum IngestEndpointCommands {
-    Transformation(IngestEndpointTransformationArgs),
+    Transformation(Box<IngestEndpointTransformationArgs>),
     /// List ingest endpoints.
     #[command(help_template = concat!(
             "{about-with-newline}\n",
@@ -101,7 +104,7 @@ pub enum IngestEndpointCommands {
     List {
         source_id: String,
         #[clap(flatten)]
-        options: IngestEndpointListOptions,
+        options: Box<IngestEndpointListOptions>,
     },
     /// Create an ingest endpoint.
     #[command(help_template = concat!(
@@ -141,7 +144,7 @@ pub enum IngestEndpointCommands {
         source_id: String,
         ingest_endpoint_in: crate::json::JsonOf<IngestEndpointIn>,
         #[clap(flatten)]
-        options: IngestEndpointCreateOptions,
+        options: Box<IngestEndpointCreateOptions>,
     },
     /// Get an ingest endpoint.
     #[command(help_template = concat!(
@@ -256,7 +259,7 @@ pub enum IngestEndpointCommands {
         endpoint_id: String,
         ingest_endpoint_secret_in: Option<crate::json::JsonOf<IngestEndpointSecretIn>>,
         #[clap(flatten)]
-        options: IngestEndpointRotateSecretOptions,
+        options: Box<IngestEndpointRotateSecretOptions>,
     },
     /// Get the additional headers to be sent with the ingest.
     #[command(help_template = concat!(
@@ -316,7 +319,7 @@ impl IngestEndpointCommands {
                 let resp = client
                     .ingest()
                     .endpoint()
-                    .list(source_id, Some(options.into()))
+                    .list(source_id, Some((*options).into()))
                     .await?;
                 crate::json::print_json_output(&resp, color_mode)?;
             }
@@ -331,7 +334,7 @@ impl IngestEndpointCommands {
                     .create(
                         source_id,
                         ingest_endpoint_in.into_inner(),
-                        Some(options.into()),
+                        Some((*options).into()),
                     )
                     .await?;
                 crate::json::print_json_output(&resp, color_mode)?;
@@ -397,7 +400,7 @@ impl IngestEndpointCommands {
                         source_id,
                         endpoint_id,
                         ingest_endpoint_secret_in.unwrap_or_default().into_inner(),
-                        Some(options.into()),
+                        Some((*options).into()),
                     )
                     .await?;
             }

@@ -25,6 +25,13 @@ mod auto_config_subscription_out;
 mod azure_blob_storage_config_in;
 mod azure_blob_storage_config_out;
 mod azure_blob_storage_config_patch;
+mod azure_service_bus_auth_in;
+mod azure_service_bus_auth_out;
+mod azure_service_bus_config_in;
+mod azure_service_bus_config_out;
+mod azure_service_bus_config_patch;
+mod azure_service_bus_sas_auth_in;
+mod azure_service_bus_sas_auth_out;
 mod background_task_out;
 mod background_task_status;
 mod background_task_type;
@@ -161,11 +168,13 @@ mod list_response_stream_event_type_out;
 mod list_response_stream_out;
 mod list_response_stream_sink_out;
 mod mcp_events_delivery_mode;
+mod mcp_events_error_in;
 mod mcp_events_subscribe_delivery_in;
 mod mcp_events_subscribe_in;
 mod mcp_events_subscribe_out;
 mod mcp_events_unsubscribe_delivery_in;
 mod mcp_events_unsubscribe_in;
+mod mcp_events_unsubscribe_out;
 mod merge_config;
 mod merge_config_out;
 mod message_attempt_out;
@@ -228,6 +237,7 @@ mod replay_in;
 mod replay_out;
 mod rotate_poller_token_in;
 mod rotate_subscription_in2;
+mod rotate_token_in;
 mod rotate_token_out;
 mod rutter_config;
 mod rutter_config_out;
@@ -329,6 +339,13 @@ pub use self::{
     azure_blob_storage_config_in::AzureBlobStorageConfigIn,
     azure_blob_storage_config_out::AzureBlobStorageConfigOut,
     azure_blob_storage_config_patch::AzureBlobStorageConfigPatch,
+    azure_service_bus_auth_in::AzureServiceBusAuthIn,
+    azure_service_bus_auth_out::AzureServiceBusAuthOut,
+    azure_service_bus_config_in::AzureServiceBusConfigIn,
+    azure_service_bus_config_out::AzureServiceBusConfigOut,
+    azure_service_bus_config_patch::AzureServiceBusConfigPatch,
+    azure_service_bus_sas_auth_in::AzureServiceBusSasAuthIn,
+    azure_service_bus_sas_auth_out::AzureServiceBusSasAuthOut,
     background_task_out::BackgroundTaskOut,
     background_task_status::BackgroundTaskStatus,
     background_task_type::BackgroundTaskType,
@@ -465,11 +482,13 @@ pub use self::{
     list_response_stream_out::ListResponseStreamOut,
     list_response_stream_sink_out::ListResponseStreamSinkOut,
     mcp_events_delivery_mode::McpEventsDeliveryMode,
+    mcp_events_error_in::McpEventsErrorIn,
     mcp_events_subscribe_delivery_in::McpEventsSubscribeDeliveryIn,
     mcp_events_subscribe_in::McpEventsSubscribeIn,
     mcp_events_subscribe_out::McpEventsSubscribeOut,
     mcp_events_unsubscribe_delivery_in::McpEventsUnsubscribeDeliveryIn,
     mcp_events_unsubscribe_in::McpEventsUnsubscribeIn,
+    mcp_events_unsubscribe_out::McpEventsUnsubscribeOut,
     merge_config::MergeConfig,
     merge_config_out::MergeConfigOut,
     message_attempt_out::MessageAttemptOut,
@@ -532,6 +551,7 @@ pub use self::{
     replay_out::ReplayOut,
     rotate_poller_token_in::RotatePollerTokenIn,
     rotate_subscription_in2::RotateSubscriptionIn2,
+    rotate_token_in::RotateTokenIn,
     rotate_token_out::RotateTokenOut,
     rutter_config::RutterConfig,
     rutter_config_out::RutterConfigOut,

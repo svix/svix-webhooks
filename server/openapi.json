@@ -5800,6 +5800,11 @@
                             "group_2"
                         ]
                     },
+                    "channelsQuery": {
+                        "description": "Array value filter for message channels this endpoint listens to.\n\nThis field currently exists only for compatibility with the Svix Cloud API. Svix Server OSS rejects requests that set it. If you want array value filters in Svix Server OSS, please open an issue.",
+                        "type": "string",
+                        "nullable": true
+                    },
                     "secret": {
                         "description": "The endpoint's verification secret. If `null` is passed, a secret is automatically generated. Format: `base64` encoded random bytes optionally prefixed with `whsec_`. Recommended size: 24.",
                         "type": "string",
@@ -5902,6 +5907,11 @@
                             "project_123",
                             "group_2"
                         ]
+                    },
+                    "channelsQuery": {
+                        "description": "Array value filter for message channels this endpoint listens to.\n\nThis field currently exists only for compatibility with the Svix Cloud API. If you want array value filters in Svix Server OSS, please open an issue.",
+                        "type": "string",
+                        "nullable": true
                     },
                     "createdAt": {
                         "type": "string",
@@ -6020,6 +6030,12 @@
                             "group_2"
                         ]
                     },
+                    "channelsQuery": {
+                        "description": "Array value filter for message channels this endpoint listens to.\n\nThis field currently exists only for compatibility with the Svix Cloud API. Svix Server OSS rejects requests that set it. If you want array value filters in Svix Server OSS, please open an issue.",
+                        "default": null,
+                        "type": "string",
+                        "nullable": true
+                    },
                     "metadata": {
                         "default": {},
                         "type": "object",
@@ -6077,6 +6093,11 @@
                             "example": "project_1337"
                         },
                         "uniqueItems": true,
+                        "nullable": true
+                    },
+                    "channelsQuery": {
+                        "description": "Array value filter for message channels this endpoint listens to.\n\nThis field currently exists only for compatibility with the Svix Cloud API. Svix Server OSS rejects requests that set it. If you want array value filters in Svix Server OSS, please open an issue.",
+                        "type": "string",
                         "nullable": true
                     },
                     "metadata": {
@@ -6241,6 +6262,21 @@
                     "timestamp": {
                         "type": "string",
                         "format": "date-time"
+                    },
+                    "tags": {
+                        "description": "List of free-form tags that can be filtered by when listing messages.\n\nThis field currently exists only for compatibility with the Svix Cloud API. If you want message tags in Svix Server OSS, please open an issue.",
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        },
+                        "uniqueItems": true,
+                        "nullable": true
+                    },
+                    "deliverAt": {
+                        "description": "The date and time at which the message will be delivered.\n\nThis field currently exists only for compatibility with the Svix Cloud API. If you want scheduled delivery in Svix Server OSS, please open an issue.",
+                        "type": "string",
+                        "format": "date-time",
+                        "nullable": true
                     }
                 }
             },
@@ -6426,6 +6462,24 @@
                         "pattern": "^[a-zA-Z0-9\\-_.]+$",
                         "example": "cool-new-feature",
                         "nullable": true
+                    },
+                    "featureFlags": {
+                        "description": "The feature flags of the event type.\n\nSvix Server OSS supports at most one feature flag per event type. If you also set `featureFlag`, it must have the same value.",
+                        "type": "array",
+                        "items": {
+                            "type": "string",
+                            "maxLength": 256,
+                            "pattern": "^[a-zA-Z0-9\\-_.]+$",
+                            "example": "cool-new-feature"
+                        },
+                        "maxItems": 1,
+                        "uniqueItems": true,
+                        "nullable": true
+                    },
+                    "featureFlagsQuery": {
+                        "description": "Array value filter for feature flags.\n\nThis field currently exists only for compatibility with the Svix Cloud API. Svix Server OSS rejects requests that set it. If you want array value filters in Svix Server OSS, please open an issue.",
+                        "type": "string",
+                        "nullable": true
                     }
                 }
             },
@@ -6500,6 +6554,37 @@
                         "maxLength": 256,
                         "pattern": "^[a-zA-Z0-9\\-_.]+$",
                         "example": "cool-new-feature",
+                        "nullable": true
+                    },
+                    "featureFlags": {
+                        "description": "The feature flags of the event type.\n\nSvix Server OSS supports at most one feature flag per event type, so this field has the same flag as `featureFlag`.",
+                        "default": null,
+                        "type": "array",
+                        "items": {
+                            "type": "string",
+                            "maxLength": 256,
+                            "pattern": "^[a-zA-Z0-9\\-_.]+$",
+                            "example": "cool-new-feature"
+                        },
+                        "uniqueItems": true,
+                        "nullable": true
+                    },
+                    "featureFlagsQuery": {
+                        "description": "Array value filter for feature flags.\n\nThis field currently exists only for compatibility with the Svix Cloud API. If you want array value filters in Svix Server OSS, please open an issue.",
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "groupName": {
+                        "description": "The event type group's name.\n\nThis field currently exists only for compatibility with the Svix Cloud API. If you want event type groups in Svix Server OSS, please open an issue.",
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "descriptionTranslations": {
+                        "description": "Translated descriptions keyed by BCP 47 language tag.\n\nThis field currently exists only for compatibility with the Svix Cloud API. If you want translated descriptions in Svix Server OSS, please open an issue.",
+                        "type": "object",
+                        "additionalProperties": {
+                            "type": "string"
+                        },
                         "nullable": true
                     }
                 }
@@ -6587,6 +6672,26 @@
                         "pattern": "^[a-zA-Z0-9\\-_.]+$",
                         "example": "cool-new-feature",
                         "nullable": true
+                    },
+                    "featureFlags": {
+                        "description": "The feature flags of the event type.\n\nSvix Server OSS supports at most one feature flag per event type. If you also set `featureFlag`, it must have the same value.",
+                        "default": null,
+                        "type": "array",
+                        "items": {
+                            "type": "string",
+                            "maxLength": 256,
+                            "pattern": "^[a-zA-Z0-9\\-_.]+$",
+                            "example": "cool-new-feature"
+                        },
+                        "maxItems": 1,
+                        "uniqueItems": true,
+                        "nullable": true
+                    },
+                    "featureFlagsQuery": {
+                        "description": "Array value filter for feature flags.\n\nThis field currently exists only for compatibility with the Svix Cloud API. Svix Server OSS rejects requests that set it. If you want array value filters in Svix Server OSS, please open an issue.",
+                        "default": null,
+                        "type": "string",
+                        "nullable": true
                     }
                 }
             },
@@ -6634,6 +6739,24 @@
                         "maxLength": 256,
                         "pattern": "^[a-zA-Z0-9\\-_.]+$",
                         "example": "cool-new-feature",
+                        "nullable": true
+                    },
+                    "featureFlags": {
+                        "description": "The feature flags of the event type.\n\nSvix Server OSS supports at most one feature flag per event type. If you also set `featureFlag`, it must have the same value.",
+                        "type": "array",
+                        "items": {
+                            "type": "string",
+                            "maxLength": 256,
+                            "pattern": "^[a-zA-Z0-9\\-_.]+$",
+                            "example": "cool-new-feature"
+                        },
+                        "maxItems": 1,
+                        "uniqueItems": true,
+                        "nullable": true
+                    },
+                    "featureFlagsQuery": {
+                        "description": "Array value filter for feature flags.\n\nThis field currently exists only for compatibility with the Svix Cloud API. Svix Server OSS rejects requests that set it. If you want array value filters in Svix Server OSS, please open an issue.",
+                        "type": "string",
                         "nullable": true
                     }
                 }
@@ -6830,6 +6953,11 @@
                     "timestamp": {
                         "type": "string",
                         "format": "date-time"
+                    },
+                    "msg": {
+                        "description": "The message that this attempt delivers.\n\nThis field currently exists only for compatibility with the Svix Cloud API. If you want the message in attempt responses in Svix Server OSS, please open an issue.",
+                        "$ref": "#/components/schemas/MessageOut",
+                        "nullable": true
                     }
                 }
             },
@@ -6993,6 +7121,11 @@
                             "group_2"
                         ]
                     },
+                    "channelsQuery": {
+                        "description": "Array value filter for message channels this endpoint listens to.\n\nThis field currently exists only for compatibility with the Svix Cloud API. If you want array value filters in Svix Server OSS, please open an issue.",
+                        "type": "string",
+                        "nullable": true
+                    },
                     "createdAt": {
                         "type": "string",
                         "format": "date-time"
@@ -7111,6 +7244,21 @@
                     "timestamp": {
                         "type": "string",
                         "format": "date-time"
+                    },
+                    "tags": {
+                        "description": "List of free-form tags that can be filtered by when listing messages.\n\nThis field currently exists only for compatibility with the Svix Cloud API. If you want message tags in Svix Server OSS, please open an issue.",
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        },
+                        "uniqueItems": true,
+                        "nullable": true
+                    },
+                    "deliverAt": {
+                        "description": "The date and time at which the message will be delivered.\n\nThis field currently exists only for compatibility with the Svix Cloud API. If you want scheduled delivery in Svix Server OSS, please open an issue.",
+                        "type": "string",
+                        "format": "date-time",
+                        "nullable": true
                     }
                 }
             },

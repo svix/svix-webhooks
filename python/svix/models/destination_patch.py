@@ -5,6 +5,7 @@ from pydantic import ModelWrapValidatorHandler, model_validator
 from typing_extensions import Self
 
 from .azure_blob_storage_config_patch import AzureBlobStorageConfigPatch
+from .azure_service_bus_config_patch import AzureServiceBusConfigPatch
 from .big_query_config_patch import BigQueryConfigPatch
 from .clickhouse_config_patch import ClickhouseConfigPatch
 from .common import BaseModel
@@ -62,6 +63,7 @@ class DestinationPatch(BaseModel):
         t.Literal["elasticSearch"],
         t.Literal["postHog"],
         t.Literal["segment"],
+        t.Literal["azureServiceBus"],
     ]
     config: t.Union[
         t.Dict[str, t.Any],
@@ -83,6 +85,7 @@ class DestinationPatch(BaseModel):
         ElasticSearchConfigPatch,
         PostHogConfigPatch,
         SegmentSinkConfigPatch,
+        AzureServiceBusConfigPatch,
     ]
 
     @model_validator(mode="wrap")
@@ -145,6 +148,10 @@ class DestinationPatch(BaseModel):
             output.config = PostHogConfigPatch.model_validate(data.get("config", {}))
         elif output.type == "segment":
             output.config = SegmentSinkConfigPatch.model_validate(
+                data.get("config", {})
+            )
+        elif output.type == "azureServiceBus":
+            output.config = AzureServiceBusConfigPatch.model_validate(
                 data.get("config", {})
             )
         else:

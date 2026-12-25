@@ -30,9 +30,21 @@ export interface MessageAttemptListByEndpointOptions {
   status?: MessageStatus;
   /** Filter response based on the HTTP status code */
   statusCodeClass?: StatusCodeClass;
-  /** Filter response based on the channel */
+  /**
+   * Filter response based on the channel.
+   *
+   * Can be a plain value or an [array value filter][docs].
+   *
+   * [docs]: https://docs.svix.com/array-value-filters
+   */
   channel?: string;
-  /** Filter response based on the tag */
+  /**
+   * Filter response based on the tag.
+   *
+   * Can be a plain value or an [array value filter][docs].
+   *
+   * [docs]: https://docs.svix.com/array-value-filters
+   */
   tag?: string;
   /** Only include items created before a certain date */
   before?: Date | null;
@@ -70,9 +82,21 @@ export interface MessageAttemptListByMsgOptions {
   status?: MessageStatus;
   /** Filter response based on the HTTP status code */
   statusCodeClass?: StatusCodeClass;
-  /** Filter response based on the channel */
+  /**
+   * Filter response based on the channel.
+   *
+   * Can be a plain value or an [array value filter][docs].
+   *
+   * [docs]: https://docs.svix.com/array-value-filters
+   */
   channel?: string;
-  /** Filter response based on the tag */
+  /**
+   * Filter response based on the tag.
+   *
+   * Can be a plain value or an [array value filter][docs].
+   *
+   * [docs]: https://docs.svix.com/array-value-filters
+   */
   tag?: string;
   /** Filter the attempts based on the attempted endpoint */
   endpointId?: string;
@@ -102,9 +126,21 @@ export interface MessageAttemptListAttemptedMessagesOptions {
   limit?: number;
   /** The iterator returned from a prior invocation */
   iterator?: string | null;
-  /** Filter response based on the channel */
+  /**
+   * Filter response based on the channel.
+   *
+   * Can be a plain value or an [array value filter][docs].
+   *
+   * [docs]: https://docs.svix.com/array-value-filters
+   */
   channel?: string;
-  /** Filter response based on the message tags */
+  /**
+   * Filter response based on the message tags.
+   *
+   * Can be a plain value or an [array value filter][docs].
+   *
+   * [docs]: https://docs.svix.com/array-value-filters
+   */
   tag?: string;
   /** Filter response based on the status of the attempt: Success (0), Pending (1), Failed (2), Sending (3), or Canceled (4) */
   status?: MessageStatus;

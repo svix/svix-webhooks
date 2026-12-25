@@ -59,7 +59,7 @@ jobs:
     strategy:
       matrix:
         # keep this in sync with server/Cargo.toml
-        rust: ["1.95.0", stable, beta]
+        rust: ["1.100.1", stable, beta]
     steps:
       - uses: actions/checkout@v7.0.1
 
@@ -82,13 +82,6 @@ jobs:
         with:
           tool: nextest
 
-      - name: Update lockfile
-        # If it's the MSRV job, rather than stable or beta
-        if: ${{ startsWith(matrix.rust, '1.') }}
-        run: cargo update
-        env:
-          CARGO_RESOLVER_INCOMPATIBLE_RUST_VERSIONS: fallback
-
       - name: Build
         run: cargo test --all-features --no-run --locked
 
@@ -97,6 +90,14 @@ jobs:
 
       - name: Check for uncommitted OpenAPI changes
         run: ./generate-openapi.sh --check
+
+      - name: Check OpenAPI compatibility with the SDKs
+        env:
+          SVIX_OPENAPI_INCLUDE_OSS_STUBS: "1"
+        run: |
+          cargo run -p generate-openapi > "$RUNNER_TEMP/openapi-with-stubs.json"
+          python3 ../tools/validate_openapi_compatibility.py \
+            "$RUNNER_TEMP/openapi-with-stubs.json" ../codegen/lib-openapi.json
 
       - name: Start dependencies
         run: docker compose -f "testing-docker-compose.yml" up -d

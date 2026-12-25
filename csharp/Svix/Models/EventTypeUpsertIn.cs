@@ -24,6 +24,9 @@ namespace Svix.Models
         [JsonProperty("featureFlags")]
         public List<string>? FeatureFlags { get; set; } = null;
 
+        [JsonProperty("featureFlagsQuery")]
+        public string? FeatureFlagsQuery { get; set; } = null;
+
         [JsonProperty("groupName")]
         public string? GroupName { get; set; } = null;
 
@@ -38,6 +41,7 @@ namespace Svix.Models
             sb.Append("  Deprecated: ").Append(Deprecated).Append('\n');
             sb.Append("  Schemas: ").Append(Schemas).Append('\n');
             sb.Append("  FeatureFlags: ").Append(FeatureFlags).Append('\n');
+            sb.Append("  FeatureFlagsQuery: ").Append(FeatureFlagsQuery).Append('\n');
             sb.Append("  GroupName: ").Append(GroupName).Append('\n');
             sb.Append("}\n");
             return sb.ToString();

@@ -4,6 +4,10 @@ import {
   AzureBlobStorageConfigPatchSerializer,
 } from "./azureBlobStorageConfigPatch";
 import {
+  type AzureServiceBusConfigPatch,
+  AzureServiceBusConfigPatchSerializer,
+} from "./azureServiceBusConfigPatch";
+import {
   type BigQueryConfigPatch,
   BigQueryConfigPatchSerializer,
 } from "./bigQueryConfigPatch";
@@ -173,6 +177,11 @@ interface StreamSinkPatchSegment {
   config: SegmentSinkConfigPatch;
 }
 
+interface StreamSinkPatchAzureServiceBus {
+  type: "azureServiceBus";
+  config: AzureServiceBusConfigPatch;
+}
+
 export type StreamSinkPatch = _StreamSinkPatchFields &
   (
     | StreamSinkPatchPoller
@@ -194,6 +203,7 @@ export type StreamSinkPatch = _StreamSinkPatchFields &
     | StreamSinkPatchElasticSearch
     | StreamSinkPatchPostHog
     | StreamSinkPatchSegment
+    | StreamSinkPatchAzureServiceBus
   );
 
 export const StreamSinkPatchSerializer = {
@@ -242,6 +252,8 @@ export const StreamSinkPatchSerializer = {
           return PostHogConfigPatchSerializer._fromJsonObject(object["config"]);
         case "segment":
           return SegmentSinkConfigPatchSerializer._fromJsonObject(object["config"]);
+        case "azureServiceBus":
+          return AzureServiceBusConfigPatchSerializer._fromJsonObject(object["config"]);
         default:
           throw new Error(`Unexpected type: ${type}`);
       }
@@ -323,6 +335,9 @@ export const StreamSinkPatchSerializer = {
         break;
       case "segment":
         config = SegmentSinkConfigPatchSerializer._toJsonObject(self.config);
+        break;
+      case "azureServiceBus":
+        config = AzureServiceBusConfigPatchSerializer._toJsonObject(self.config);
         break;
     }
 

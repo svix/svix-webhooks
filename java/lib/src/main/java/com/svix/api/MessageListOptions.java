@@ -14,7 +14,13 @@ public class MessageListOptions {
     /** The iterator returned from a prior invocation */
     String iterator;
 
-    /** Filter response based on the channel. */
+    /**
+     * Filter response based on the channel.
+     *
+     * <p>Can be a plain value or an [array value filter][docs].
+     *
+     * <p>[docs]: https://docs.svix.com/array-value-filters
+     */
     String channel;
 
     /** Only include items created before a certain date. */
@@ -31,7 +37,13 @@ public class MessageListOptions {
      */
     Boolean withContent;
 
-    /** Filter messages matching the provided tag. */
+    /**
+     * Filter messages matching the provided tag.
+     *
+     * <p>Can be a plain value or an [array value filter][docs].
+     *
+     * <p>[docs]: https://docs.svix.com/array-value-filters
+     */
     String tag;
 
     /** Filter response based on the event type */

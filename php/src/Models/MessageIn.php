@@ -26,7 +26,7 @@ class MessageIn implements \JsonSerializable
      * If the application id or uid that is used in the path already exists,
      * this argument is ignored.
      * @param list<string>|null       $tags                  List of free-form tags that can be filtered by when listing messages
-     * @param array|null              $transformationsParams Extra parameters to pass to Transformations (for future use)
+     * @param array|null              $transformationsParams Extra parameters to pass to Transformations
      * @param \DateTimeImmutable|null $deliverAt             The date and time at which the message will be delivered.
      *
      * Note that this time is best-effort-only. Must be at least one minute

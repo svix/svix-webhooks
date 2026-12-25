@@ -27,6 +27,9 @@ namespace Svix.Models
         [JsonProperty("channels")]
         public List<string>? Channels { get; set; } = null;
 
+        [JsonProperty("channelsQuery")]
+        public string? ChannelsQuery { get; set; } = null;
+
         [JsonProperty("secret")]
         public string? Secret { get; set; } = null;
 
@@ -48,6 +51,7 @@ namespace Svix.Models
             sb.Append("  Disabled: ").Append(Disabled).Append('\n');
             sb.Append("  EventTypes: ").Append(EventTypes).Append('\n');
             sb.Append("  Channels: ").Append(Channels).Append('\n');
+            sb.Append("  ChannelsQuery: ").Append(ChannelsQuery).Append('\n');
             sb.Append("  Secret: ").Append(Secret).Append('\n');
             sb.Append("  Metadata: ").Append(Metadata).Append('\n');
             sb.Append("  Headers: ").Append(Headers).Append('\n');

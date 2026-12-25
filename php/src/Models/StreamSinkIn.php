@@ -358,6 +358,11 @@ abstract class StreamSinkInConfig implements \JsonSerializable
         return new StreamSinkInConfig\Segment($segment);
     }
 
+    public static function azureServiceBus(AzureServiceBusConfigIn $azureServiceBus): StreamSinkInConfig\AzureServiceBus
+    {
+        return new StreamSinkInConfig\AzureServiceBus($azureServiceBus);
+    }
+
     public static function fromTypeAndConfig(string $type, mixed $config): self
     {
         $config ??= [];
@@ -382,6 +387,7 @@ abstract class StreamSinkInConfig implements \JsonSerializable
             'elasticSearch' => self::elasticSearch(ElasticSearchConfigIn::fromMixed($config)),
             'postHog' => self::postHog(PostHogConfigIn::fromMixed($config)),
             'segment' => self::segment(SegmentSinkConfigIn::fromMixed($config)),
+            'azureServiceBus' => self::azureServiceBus(AzureServiceBusConfigIn::fromMixed($config)),
             default => throw new \InvalidArgumentException("Unknown type: {$type}"),
         };
     }
@@ -710,5 +716,22 @@ final class Segment extends \Svix\Models\StreamSinkInConfig
     public function configPayload(): mixed
     {
         return $this->segment;
+    }
+}
+
+final class AzureServiceBus extends \Svix\Models\StreamSinkInConfig
+{
+    public function __construct(public readonly \Svix\Models\AzureServiceBusConfigIn $azureServiceBus)
+    {
+    }
+
+    public function variantName(): string
+    {
+        return 'azureServiceBus';
+    }
+
+    public function configPayload(): mixed
+    {
+        return $this->azureServiceBus;
     }
 }

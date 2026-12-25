@@ -14,7 +14,7 @@ defaults:
 jobs:
   check-fmt:
     name: Check formatting
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     steps:
       - uses: actions/checkout@v7.0.1
 
@@ -29,7 +29,7 @@ jobs:
 
   cargo-sort:
     name: 'Run cargo-sort'
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     steps:
       - uses: actions/checkout@v7.0.1
         name: Checkout
@@ -44,7 +44,7 @@ jobs:
 
   check-unused-deps:
     name: Check for unused dependencies
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     steps:
       - uses: actions/checkout@v7.0.1
 
@@ -56,7 +56,7 @@ jobs:
 
   hadolint:
     name: Bridge Hadolint
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     steps:
       - uses: actions/checkout@v7.0.1
       - uses: hadolint/hadolint-action@v3.5.0
@@ -65,7 +65,7 @@ jobs:
 
   test-versions:
     name: Webhook Bridge CI
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     strategy:
       matrix:
         rust: ["1.96", stable, beta]
@@ -99,7 +99,7 @@ jobs:
             checkinstall=1.* \
             curl \
             libssl-dev=* \
-            pkg-config=1.8.* \
+            pkgconf=2.* \
             zlib1g-dev=1:*
 
       - name: Clippy

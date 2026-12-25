@@ -8,13 +8,13 @@ env:
   CARGO_TERM_COLOR: always
 
 permissions:
-  contents: read
+  contents: write
   id-token: write
   packages: write
 
 jobs:
   get-version:
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     permissions:
       contents: read
     steps:
@@ -70,7 +70,7 @@ jobs:
   release-to-dockerhub:
     environment: release
     needs: [get-version, build]
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     steps:
       - name: Checkout
         uses: actions/checkout@v7.0.1
@@ -108,3 +108,12 @@ jobs:
             echo "Copying $source to $dest"
             regctl image copy "$source" "$dest"
           done
+
+  gh-release:
+    needs: [get-version, release-to-dockerhub]
+    permissions:
+      contents: write
+    runs-on: ubuntu-24.04
+    steps:
+      # un-draft release that should have been created up-front. also creates the git tag.
+      - run: gh release edit "server-${{ needs.get-version.outputs.version }}" --target "${{ github.sha }}" --draft=false

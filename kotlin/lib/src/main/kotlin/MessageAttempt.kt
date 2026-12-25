@@ -23,9 +23,21 @@ data class MessageAttemptListByEndpointOptions(
     val status: MessageStatus? = null,
     /** Filter response based on the HTTP status code */
     val statusCodeClass: StatusCodeClass? = null,
-    /** Filter response based on the channel */
+    /**
+     * Filter response based on the channel.
+     *
+     * Can be a plain value or an [array value filter][docs].
+     *
+     * [docs]: https://docs.svix.com/array-value-filters
+     */
     val channel: String? = null,
-    /** Filter response based on the tag */
+    /**
+     * Filter response based on the tag.
+     *
+     * Can be a plain value or an [array value filter][docs].
+     *
+     * [docs]: https://docs.svix.com/array-value-filters
+     */
     val tag: String? = null,
     /** Only include items created before a certain date */
     val before: Instant? = null,
@@ -66,9 +78,21 @@ data class MessageAttemptListByMsgOptions(
     val status: MessageStatus? = null,
     /** Filter response based on the HTTP status code */
     val statusCodeClass: StatusCodeClass? = null,
-    /** Filter response based on the channel */
+    /**
+     * Filter response based on the channel.
+     *
+     * Can be a plain value or an [array value filter][docs].
+     *
+     * [docs]: https://docs.svix.com/array-value-filters
+     */
     val channel: String? = null,
-    /** Filter response based on the tag */
+    /**
+     * Filter response based on the tag.
+     *
+     * Can be a plain value or an [array value filter][docs].
+     *
+     * [docs]: https://docs.svix.com/array-value-filters
+     */
     val tag: String? = null,
     /** Filter the attempts based on the attempted endpoint */
     val endpointId: String? = null,
@@ -98,9 +122,21 @@ data class MessageAttemptListAttemptedMessagesOptions(
     val limit: ULong? = null,
     /** The iterator returned from a prior invocation */
     val iterator: String? = null,
-    /** Filter response based on the channel */
+    /**
+     * Filter response based on the channel.
+     *
+     * Can be a plain value or an [array value filter][docs].
+     *
+     * [docs]: https://docs.svix.com/array-value-filters
+     */
     val channel: String? = null,
-    /** Filter response based on the message tags */
+    /**
+     * Filter response based on the message tags.
+     *
+     * Can be a plain value or an [array value filter][docs].
+     *
+     * [docs]: https://docs.svix.com/array-value-filters
+     */
     val tag: String? = null,
     /**
      * Filter response based on the status of the attempt: Success (0), Pending (1), Failed (2),

@@ -30,6 +30,13 @@ class EndpointOut(BaseModel):
     channels: t.Optional[t.List[str]] = None
     """List of message channels this endpoint listens to (omit for all)."""
 
+    channels_query: t.Optional[str] = None
+    """Array value filter for message channels this endpoint listens to.
+
+    Mutually exclusive with `channels`. See [docs] for the filter syntax.
+
+    [docs]: https://docs.svix.com/array-value-filters"""
+
     created_at: datetime
 
     updated_at: datetime

@@ -21,6 +21,10 @@ pub struct EventTypeFromOpenApi {
     #[serde(rename = "featureFlags")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub feature_flags: Option<std::collections::BTreeSet<String>>,
+
+    #[serde(rename = "featureFlagsQuery")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub feature_flags_query: Option<String>,
 }
 
 impl EventTypeFromOpenApi {
@@ -32,6 +36,7 @@ impl EventTypeFromOpenApi {
             deprecated,
             group_name: None,
             feature_flags: None,
+            feature_flags_query: None,
         }
     }
 }

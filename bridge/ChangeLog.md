@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+## Version 1.103.1
+* Upgrade rquickjs to fix memory safety issues ([RUSTSEC-2026-0709](https://rustsec.org/advisories/RUSTSEC-2026-0709))
+
 ## Version 1.103.0
 * Remove `deno` backend entirely for transformations
 

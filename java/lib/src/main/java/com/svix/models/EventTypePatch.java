@@ -28,6 +28,7 @@ public class EventTypePatch {
     @JsonProperty private Boolean deprecated;
     @JsonProperty private MaybeUnset<Object> schemas;
     @JsonProperty private MaybeUnset<Set<String>> featureFlags;
+    @JsonProperty private MaybeUnset<String> featureFlagsQuery;
     @JsonProperty private MaybeUnset<String> groupName;
 
     public EventTypePatch() {}
@@ -172,6 +173,32 @@ public class EventTypePatch {
 
     public void setFeatureFlags(Set<String> featureFlags) {
         this.featureFlags = new MaybeUnset<>(featureFlags);
+    }
+
+    public EventTypePatch featureFlagsQuery(String featureFlagsQuery) {
+        this.featureFlagsQuery = new MaybeUnset<>(featureFlagsQuery);
+        return this;
+    }
+
+    /**
+     * Array value filter for feature flags.
+     *
+     * <p>Mutually exclusive with `feature_flags`. See [docs] for the filter syntax.
+     *
+     * <p>[docs]: https://docs.svix.com/array-value-filters
+     *
+     * @return featureFlagsQuery
+     */
+    @javax.annotation.Nullable
+    public String getFeatureFlagsQuery() {
+        if (featureFlagsQuery == null) {
+            return null;
+        }
+        return featureFlagsQuery.getValue();
+    }
+
+    public void setFeatureFlagsQuery(String featureFlagsQuery) {
+        this.featureFlagsQuery = new MaybeUnset<>(featureFlagsQuery);
     }
 
     public EventTypePatch groupName(String groupName) {
