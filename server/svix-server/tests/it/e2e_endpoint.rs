@@ -990,6 +990,71 @@ async fn test_recovery_expected_retry_counts() {
 }
 
 #[tokio::test]
+async fn test_recovery_multiple_batches() {
+    // One more than the batch size used by the recovery task
+    const NUM_MESSAGES: usize = 101;
+
+    let (client, _jh) = start_svix_server().await;
+
+    let app_id = create_test_app(&client, "app1").await.unwrap().id;
+    let before_msgs = Utc::now();
+
+    // There is no endpoint yet, so these messages are not attempted
+    let mut msg_ids = Vec::with_capacity(NUM_MESSAGES);
+    for _ in 0..NUM_MESSAGES {
+        let msg = create_test_message(&client, &app_id, json!({ "test": "data1" }))
+            .await
+            .unwrap();
+        msg_ids.push(msg.id);
+    }
+    msg_ids.sort();
+
+    let mut receiver = TestReceiver::start(StatusCode::INTERNAL_SERVER_ERROR);
+    let endp_id = create_test_endpoint(&client, &app_id, &receiver.endpoint)
+        .await
+        .unwrap()
+        .id;
+
+    // The receiver blocks when too many requests are left unread
+    tokio::spawn(async move {
+        while receiver.data_recv.recv().await.is_some() {
+            receiver.header_recv.recv().await;
+        }
+    });
+
+    // Attempt the newest message first, so that the attempts are not in the order of the messages
+    for msg_id in msg_ids.iter().rev() {
+        client
+            .post_without_response(
+                &format!("api/v1/app/{app_id}/msg/{msg_id}/endpoint/{endp_id}/resend/"),
+                (),
+                StatusCode::ACCEPTED,
+            )
+            .await
+            .unwrap();
+        get_msg_attempt_list_and_assert_count(&client, &app_id, msg_id, 1)
+            .await
+            .unwrap();
+    }
+
+    recover_webhooks(
+        &client,
+        before_msgs,
+        &format!("api/v1/app/{app_id}/endpoint/{endp_id}/recover/"),
+    )
+    .await;
+
+    // Every message should be resent exactly once
+    for msg_id in msg_ids.iter().rev() {
+        get_msg_attempt_list_and_assert_count(&client, &app_id, msg_id, 2)
+            .await
+            .unwrap();
+    }
+
+    receiver.jh.abort();
+}
+
+#[tokio::test]
 async fn test_endpoint_rotate_max() {
     let (client, _jh) = start_svix_server().await;
     let cfg = get_default_test_config();

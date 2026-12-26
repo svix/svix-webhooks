@@ -11,7 +11,7 @@ use crate::{
     core::{
         permissions,
         types::{
-            BaseId, MessageAttemptId, MessageAttemptTriggerType, MessageStatus,
+            BaseId, MessageAttemptId, MessageAttemptTriggerType, MessageId, MessageStatus,
             QueueBackgroundTaskId,
         },
     },
@@ -31,7 +31,7 @@ async fn bulk_recover_failed_messages(
 ) -> Result<()> {
     const RECOVER_LIMIT: u64 = 10_000;
     const BATCH_SIZE: u64 = 100;
-    let mut iterator: Option<MessageAttemptId> = None;
+    let mut iterator: Option<MessageId> = None;
     let mut num_done: u64 = 0;
 
     loop {
@@ -56,12 +56,12 @@ async fn bulk_recover_failed_messages(
             .limit(BATCH_SIZE);
 
         if let Some(iterator) = iterator {
-            query = query.filter(messageattempt::Column::Id.gt(iterator))
+            query = query.filter(messageattempt::Column::MsgId.gt(iterator))
         }
 
         let items = query.all(&db).await?;
         let cur_len = items.len() as u64;
-        iterator = items.last().map(|x| x.id.clone());
+        iterator = items.last().map(|x| x.msg_id.clone());
 
         for msg_dest in items {
             queue_tx
