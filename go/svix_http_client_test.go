@@ -163,6 +163,52 @@ func TestRetryCountHeadersIsSetCorrectly(t *testing.T) {
 	}
 }
 
+func TestRetriesHttp408ThenSucceeds(t *testing.T) {
+	serverURL, err := url.Parse("http://testapi.test")
+	if err != nil {
+		t.Fatal(err)
+	}
+	schedule := []time.Duration{time.Millisecond}
+	svx, err := svix.New("randomToken", &svix.SvixOptions{
+		ServerUrl:     serverURL,
+		HTTPClient:    http.DefaultClient,
+		RetrySchedule: &schedule,
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	httpmock.Activate()
+	defer httpmock.DeactivateAndReset()
+
+	calls := 0
+	retryCounts := []string{}
+	httpmock.RegisterResponder("GET", "http://testapi.test/api/v1/app",
+		func(r *http.Request) (*http.Response, error) {
+			calls++
+			retryCounts = append(retryCounts, r.Header.Get("svix-retry-count"))
+			if calls == 1 {
+				return httpmock.NewStringResponse(http.StatusRequestTimeout, `{"code":"REQUEST_TIMEOUT","detail":"Timed out reading request body after 9.2s"}`), nil
+			}
+			return httpmock.NewStringResponse(http.StatusOK, appListOut), nil
+		},
+	)
+
+	res, err := svx.Application().List(context.Background(), nil)
+	if err != nil {
+		t.Fatalf("expected success after HTTP 408, got %v", err)
+	}
+	if res.Iterator == nil || *res.Iterator != "iterator" {
+		t.Fatalf("unexpected list iterator: %v", res.Iterator)
+	}
+	if calls != 2 {
+		t.Fatalf("expected 2 requests, got %d", calls)
+	}
+	if !reflect.DeepEqual(retryCounts, []string{"", "1"}) {
+		t.Fatalf("svix-retry-count headers: got %v", retryCounts)
+	}
+}
+
 func TestRetriesHttp423ThenSucceeds(t *testing.T) {
 	serverURL, err := url.Parse("http://testapi.test")
 	if err != nil {

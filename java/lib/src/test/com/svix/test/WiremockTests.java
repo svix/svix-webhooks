@@ -257,7 +257,7 @@ public class WiremockTests {
 
     @Test
     public void testRetryForStatus() throws Exception {
-        for (int status : new int[] {500, 423}) {
+        for (int status : new int[] {500, 423, 408}) {
             wireMockRule.resetAll();
 
             SvixOptions opts = new SvixOptions();
@@ -266,10 +266,10 @@ public class WiremockTests {
             Svix svx = new Svix("testtk_asd12.eu", opts);
 
             wireMockRule.stubFor(
-                    WireMock.get(urlEqualTo("/api/v1/app")).willReturn(WireMock.status(status)));
+                    WireMock.post(urlEqualTo("/api/v1/app")).willReturn(WireMock.status(status)));
 
             try {
-                svx.getApplication().list();
+                svx.getApplication().create(new ApplicationIn().name("timeout app"));
                 fail("expected ApiException for status " + status);
             } catch (ApiException e) {
                 assertEquals(status, e.getCode());
@@ -285,19 +285,19 @@ public class WiremockTests {
                 if (i == 0) {
                     wireMockRule.verify(
                             1,
-                            getRequestedFor(urlEqualTo("/api/v1/app"))
+                            postRequestedFor(urlEqualTo("/api/v1/app"))
                                     .withoutHeader("svix-retry-count"));
                 } else {
                     wireMockRule.verify(
                             1,
-                            getRequestedFor(urlEqualTo("/api/v1/app"))
+                            postRequestedFor(urlEqualTo("/api/v1/app"))
                                     .withHeader("svix-retry-count", equalTo(Integer.toString(i))));
                 }
             }
 
             wireMockRule.verify(
                     4,
-                    getRequestedFor(urlEqualTo("/api/v1/app"))
+                    postRequestedFor(urlEqualTo("/api/v1/app"))
                             .withHeader("svix-req-id", equalTo(req_id)));
         }
     }

@@ -294,6 +294,42 @@ async fn test_connection_error_is_retried() {
 }
 
 #[tokio::test]
+async fn test_http_408_request_timeout_is_retried() {
+    let mock_server = MockServer::start().await;
+
+    Mock::given(method("GET"))
+        .and(path("/api/v1/app/app1"))
+        .respond_with(ResponseTemplate::new(408).set_body_string(
+            r#"{"code":"REQUEST_TIMEOUT","detail":"Timed out reading request after 10.01s"}"#,
+        ))
+        .up_to_n_times(1)
+        .with_priority(1)
+        .mount(&mock_server)
+        .await;
+    Mock::given(method("GET"))
+        .and(path("/api/v1/app/app1"))
+        .respond_with(ResponseTemplate::new(200).set_body_string(APPLICATION_OUT))
+        .mount(&mock_server)
+        .await;
+
+    let svx = Svix::new(
+        "token".to_owned(),
+        Some(SvixOptions {
+            server_url: Some(mock_server.uri()),
+            retry_schedule: Some(vec![Duration::from_millis(10)]),
+            ..Default::default()
+        }),
+    );
+    let app = svx.application().get("app1".to_owned()).await.unwrap();
+    assert_eq!(app.id, "app_1srOrx2ZWZBpBUvZwXKQmoEYga2");
+
+    let requests = mock_server.received_requests().await.unwrap();
+    assert_eq!(2, requests.len());
+    assert!(requests[0].headers.get("svix-retry-count").is_none());
+    assert_eq!("1", requests[1].headers["svix-retry-count"]);
+}
+
+#[tokio::test]
 async fn test_http_423_locked_is_retried() {
     let mock_server = MockServer::start().await;
 
