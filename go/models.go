@@ -169,8 +169,12 @@ type (
 	ListResponseStreamEventTypeOut            = models.ListResponseStreamEventTypeOut
 	ListResponseStreamOut                     = models.ListResponseStreamOut
 	ListResponseStreamSinkOut                 = models.ListResponseStreamSinkOut
+	McpEventOccurrenceOut                     = models.McpEventOccurrenceOut
 	McpEventsDeliveryMode                     = models.McpEventsDeliveryMode
 	McpEventsErrorIn                          = models.McpEventsErrorIn
+	McpEventsPollIn                           = models.McpEventsPollIn
+	McpEventsPollOut                          = models.McpEventsPollOut
+	McpEventsPollUnsubscribeIn                = models.McpEventsPollUnsubscribeIn
 	McpEventsSubscribeDeliveryIn              = models.McpEventsSubscribeDeliveryIn
 	McpEventsSubscribeIn                      = models.McpEventsSubscribeIn
 	McpEventsSubscribeOut                     = models.McpEventsSubscribeOut

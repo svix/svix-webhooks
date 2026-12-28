@@ -8512,6 +8512,399 @@
                 ]
             }
         },
+        "/api/v1/app/{app_id}/mcp-events/poll/unsubscribe": {
+            "post": {
+                "tags": [
+                    "Endpoint"
+                ],
+                "summary": "Unsubscribe from polled MCP Events",
+                "description": "Stop an MCP Events poll subscription.\n\nThe polling endpoint of the subscription is deleted, and Svix no longer\nkeeps events for it. A later poll with the same `name`, `arguments` and\n`subscriber` makes a new subscription.\n\nThe request succeeds if the subscription doesn't exist, so it can be\nrepeated.",
+                "operationId": "v1.endpoint.mcp-events.poll-unsubscribe",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "app_id",
+                        "description": "The Application's ID or UID.",
+                        "required": true,
+                        "schema": {
+                            "description": "The Application's ID or UID.",
+                            "type": "string",
+                            "maxLength": 256,
+                            "minLength": 1,
+                            "pattern": "^[a-zA-Z0-9\\-_.]+$",
+                            "example": "unique-identifier"
+                        },
+                        "style": "simple"
+                    },
+                    {
+                        "in": "header",
+                        "name": "idempotency-key",
+                        "description": "The request's idempotency key",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "style": "simple"
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/McpEventsPollUnsubscribeIn"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "204": {
+                        "description": "no content"
+                    },
+                    "400": {
+                        "description": "Bad request",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HttpErrorOut"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HttpErrorOut"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HttpErrorOut"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HttpErrorOut"
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HttpErrorOut"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation Error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HTTPValidationError"
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too Many Requests",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HttpErrorOut"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "HTTPBearer": []
+                    }
+                ],
+                "x-codeSamples": [
+                    {
+                        "lang": "TypeScript",
+                        "label": "JavaScript",
+                        "source": "await svix.endpoint.mcpEvents.pollUnsubscribe(\"app_1srOrx2ZWZBpBUvZwXKQmoEYga2\", {\n  name: \"user.signup\",\n  arguments: {},\n  subscriber: \"sample string\",\n});"
+                    },
+                    {
+                        "lang": "TypeScript",
+                        "label": "TypeScript",
+                        "source": "await svix.endpoint.mcpEvents.pollUnsubscribe(\"app_1srOrx2ZWZBpBUvZwXKQmoEYga2\", {\n  name: \"user.signup\",\n  arguments: {},\n  subscriber: \"sample string\",\n});"
+                    },
+                    {
+                        "lang": "Python",
+                        "label": "Python",
+                        "source": "svix.endpoint.mcp_events.poll_unsubscribe(\n    \"app_1srOrx2ZWZBpBUvZwXKQmoEYga2\",\n    McpEventsPollUnsubscribeIn(\n        name=\"user.signup\",\n        arguments={},\n        subscriber=\"sample string\",\n    ),\n)"
+                    },
+                    {
+                        "lang": "Python",
+                        "label": "Python (Async)",
+                        "source": "await svix.endpoint.mcp_events.poll_unsubscribe(\n    \"app_1srOrx2ZWZBpBUvZwXKQmoEYga2\",\n    McpEventsPollUnsubscribeIn(\n        name=\"user.signup\",\n        arguments={},\n        subscriber=\"sample string\",\n    ),\n)"
+                    },
+                    {
+                        "lang": "Go",
+                        "label": "Go",
+                        "source": "err := svix.Endpoint.McpEvents.PollUnsubscribe(\n\tctx,\n\t\"app_1srOrx2ZWZBpBUvZwXKQmoEYga2\",\n\tMcpEventsPollUnsubscribeIn{\n\t\tName:       \"user.signup\",\n\t\tArguments:  nil,\n\t\tSubscriber: new(\"sample string\"),\n\t},\n\tnil,\n)"
+                    },
+                    {
+                        "lang": "Kotlin",
+                        "label": "Kotlin",
+                        "source": "svix.endpoint.mcpEvents.pollUnsubscribe(\n    \"app_1srOrx2ZWZBpBUvZwXKQmoEYga2\",\n    McpEventsPollUnsubscribeIn(\n        name = \"user.signup\",\n        arguments = mapOf(),\n        subscriber = \"sample string\",\n    ),\n)"
+                    },
+                    {
+                        "lang": "Java",
+                        "label": "Java",
+                        "source": "svix.getEndpoint()\n        .getMcpEvents()\n        .pollUnsubscribe(\n            \"app_1srOrx2ZWZBpBUvZwXKQmoEYga2\",\n            new McpEventsPollUnsubscribeIn()\n                .name(\"user.signup\")\n                .arguments(Map.of())\n                .subscriber(\"sample string\"));"
+                    },
+                    {
+                        "lang": "Ruby",
+                        "label": "Ruby",
+                        "source": "response = svix\n  .endpoint\n  .mcp_events\n  .poll_unsubscribe(\n    \"app_1srOrx2ZWZBpBUvZwXKQmoEYga2\",\n    {name: \"user.signup\", arguments: {}, subscriber: \"sample string\"}\n  )"
+                    },
+                    {
+                        "lang": "Rust",
+                        "label": "Rust",
+                        "source": "svix.endpoint()\n    .mcp_events()\n    .poll_unsubscribe(\n        \"app_1srOrx2ZWZBpBUvZwXKQmoEYga2\".to_owned(),\n        McpEventsPollUnsubscribeIn {\n            name: \"user.signup\".to_owned(),\n            arguments: Some(serde_json::json!({})),\n            subscriber: Some(\"sample string\".to_owned()),\n        },\n        None,\n    )\n    .await?;"
+                    },
+                    {
+                        "lang": "C#",
+                        "label": "C#",
+                        "source": "var response = svix.Endpoint.McpEvents.PollUnsubscribe(\n    \"app_1srOrx2ZWZBpBUvZwXKQmoEYga2\",\n    new McpEventsPollUnsubscribeIn\n    {\n        Name = \"user.signup\",\n        Arguments = new Dictionary<string, string> { },\n        Subscriber = \"sample string\",\n    }\n);"
+                    },
+                    {
+                        "lang": "PHP",
+                        "label": "PHP",
+                        "source": "$svix->endpoint->mcpEvents->pollUnsubscribe(\n    \"app_1srOrx2ZWZBpBUvZwXKQmoEYga2\",\n    McpEventsPollUnsubscribeIn::create(\n        name: \"user.signup\"\n    )\n    ->withSubscriber(\"sample string\")\n);"
+                    },
+                    {
+                        "lang": "Shell",
+                        "label": "CLI",
+                        "source": "svix endpoint mcp-events poll-unsubscribe \"app_1srOrx2ZWZBpBUvZwXKQmoEYga2\" '{\n    \"name\": \"user.signup\",\n    \"arguments\": {},\n    \"subscriber\": \"sample string\"\n  }'"
+                    },
+                    {
+                        "lang": "Shell",
+                        "label": "cURL",
+                        "source": "curl -X 'POST' \\\n  'https://api.eu.svix.com/api/v1/app/app_1srOrx2ZWZBpBUvZwXKQmoEYga2/mcp-events/poll/unsubscribe' \\\n  -H 'Authorization: Bearer AUTH_TOKEN' \\\n  -H 'Content-Type: application/json' \\\n  -d '{\n    \"name\": \"user.signup\",\n    \"arguments\": {},\n    \"subscriber\": \"sample string\"\n  }'"
+                    }
+                ]
+            }
+        },
+        "/api/v1/app/{app_id}/mcp-events/poll": {
+            "post": {
+                "tags": [
+                    "Endpoint"
+                ],
+                "summary": "Poll MCP Events",
+                "description": "Poll an MCP Events subscription.\n\nForward an MCP server's `events/poll` requests here, and return the\nresponse's `events`, `cursor`, `truncated`, `hasMore`, and `nextPollMs`\nas the `events/poll` result.\n\nThe first poll makes the subscription, which receives events from then\non. Each poll keeps the subscription for `ttlMs` more. A poll of an expired\nsubscription makes a new one.\n\nA poll doesn't enable a subscription whose polling endpoint is disabled.\nSuch a subscription gets no new events until the polling endpoint is\nenabled.",
+                "operationId": "v1.endpoint.mcp-events.poll",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "app_id",
+                        "description": "The Application's ID or UID.",
+                        "required": true,
+                        "schema": {
+                            "description": "The Application's ID or UID.",
+                            "type": "string",
+                            "maxLength": 256,
+                            "minLength": 1,
+                            "pattern": "^[a-zA-Z0-9\\-_.]+$",
+                            "example": "unique-identifier"
+                        },
+                        "style": "simple"
+                    },
+                    {
+                        "in": "header",
+                        "name": "idempotency-key",
+                        "description": "The request's idempotency key",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "style": "simple"
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/McpEventsPollIn"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/McpEventsPollOut"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Bad request",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HttpErrorOut"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HttpErrorOut"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HttpErrorOut"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HttpErrorOut"
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HttpErrorOut"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation Error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HTTPValidationError"
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too Many Requests",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HttpErrorOut"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "HTTPBearer": []
+                    }
+                ],
+                "x-codeSamples": [
+                    {
+                        "lang": "TypeScript",
+                        "label": "JavaScript",
+                        "source": "const response = await svix.endpoint.mcpEvents.poll(\"app_1srOrx2ZWZBpBUvZwXKQmoEYga2\", {\n  name: \"user.signup\",\n  arguments: {},\n  cursor: \"sample string\",\n  maxAgeMs: 1,\n  maxEvents: 1,\n  subscriber: \"sample string\",\n  ttlMs: 1,\n  channels: [],\n});"
+                    },
+                    {
+                        "lang": "TypeScript",
+                        "label": "TypeScript",
+                        "source": "const response = await svix.endpoint.mcpEvents.poll(\"app_1srOrx2ZWZBpBUvZwXKQmoEYga2\", {\n  name: \"user.signup\",\n  arguments: {},\n  cursor: \"sample string\",\n  maxAgeMs: 1,\n  maxEvents: 1,\n  subscriber: \"sample string\",\n  ttlMs: 1,\n  channels: [],\n});"
+                    },
+                    {
+                        "lang": "Python",
+                        "label": "Python",
+                        "source": "response = svix.endpoint.mcp_events.poll(\n    \"app_1srOrx2ZWZBpBUvZwXKQmoEYga2\",\n    McpEventsPollIn(\n        name=\"user.signup\",\n        arguments={},\n        cursor=\"sample string\",\n        max_age_ms=1,\n        max_events=1,\n        subscriber=\"sample string\",\n        ttl_ms=1,\n        channels=[],\n    ),\n)"
+                    },
+                    {
+                        "lang": "Python",
+                        "label": "Python (Async)",
+                        "source": "response = await svix.endpoint.mcp_events.poll(\n    \"app_1srOrx2ZWZBpBUvZwXKQmoEYga2\",\n    McpEventsPollIn(\n        name=\"user.signup\",\n        arguments={},\n        cursor=\"sample string\",\n        max_age_ms=1,\n        max_events=1,\n        subscriber=\"sample string\",\n        ttl_ms=1,\n        channels=[],\n    ),\n)"
+                    },
+                    {
+                        "lang": "Go",
+                        "label": "Go",
+                        "source": "response, err := svix.Endpoint.McpEvents.Poll(\n\tctx,\n\t\"app_1srOrx2ZWZBpBUvZwXKQmoEYga2\",\n\tMcpEventsPollIn{\n\t\tName:       \"user.signup\",\n\t\tArguments:  nil,\n\t\tCursor:     new(\"sample string\"),\n\t\tMaxAgeMs:   new(uint64(1)),\n\t\tMaxEvents:  new(uint16(1)),\n\t\tSubscriber: new(\"sample string\"),\n\t\tTtlMs:      new(uint64(1)),\n\t\tChannels:   []string{},\n\t},\n\tnil,\n)"
+                    },
+                    {
+                        "lang": "Kotlin",
+                        "label": "Kotlin",
+                        "source": "val response =\n    svix.endpoint.mcpEvents.poll(\n        \"app_1srOrx2ZWZBpBUvZwXKQmoEYga2\",\n        McpEventsPollIn(\n            name = \"user.signup\",\n            arguments = mapOf(),\n            cursor = \"sample string\",\n            maxAgeMs = 1u,\n            maxEvents = 1u,\n            subscriber = \"sample string\",\n            ttlMs = 1u,\n            channels = setOf(),\n        ),\n    )"
+                    },
+                    {
+                        "lang": "Java",
+                        "label": "Java",
+                        "source": "var response = svix.getEndpoint()\n        .getMcpEvents()\n        .poll(\n            \"app_1srOrx2ZWZBpBUvZwXKQmoEYga2\",\n            new McpEventsPollIn()\n                .name(\"user.signup\")\n                .arguments(Map.of())\n                .cursor(\"sample string\")\n                .maxAgeMs(1L)\n                .maxEvents(1)\n                .subscriber(\"sample string\")\n                .ttlMs(1L)\n                .channels(Set.of()));"
+                    },
+                    {
+                        "lang": "Ruby",
+                        "label": "Ruby",
+                        "source": "response = svix\n  .endpoint\n  .mcp_events\n  .poll(\n    \"app_1srOrx2ZWZBpBUvZwXKQmoEYga2\",\n    {\n      name: \"user.signup\",\n      arguments: {},\n      cursor: \"sample string\",\n      maxAgeMs: 1,\n      maxEvents: 1,\n      subscriber: \"sample string\",\n      ttlMs: 1,\n      channels: []\n    }\n  )"
+                    },
+                    {
+                        "lang": "Rust",
+                        "label": "Rust",
+                        "source": "let response = svix\n    .endpoint()\n    .mcp_events()\n    .poll(\n        \"app_1srOrx2ZWZBpBUvZwXKQmoEYga2\".to_owned(),\n        McpEventsPollIn {\n            name: \"user.signup\".to_owned(),\n            arguments: Some(serde_json::json!({})),\n            cursor: Some(\"sample string\".to_owned()),\n            max_age_ms: Some(1),\n            max_events: Some(1),\n            subscriber: Some(\"sample string\".to_owned()),\n            ttl_ms: Some(1),\n            channels: Some(BTreeSet::new()),\n        },\n        None,\n    )\n    .await?;"
+                    },
+                    {
+                        "lang": "C#",
+                        "label": "C#",
+                        "source": "var response = svix.Endpoint.McpEvents.Poll(\n    \"app_1srOrx2ZWZBpBUvZwXKQmoEYga2\",\n    new McpEventsPollIn\n    {\n        Name = \"user.signup\",\n        Arguments = new Dictionary<string, string> { },\n        Cursor = \"sample string\",\n        MaxAgeMs = 1,\n        MaxEvents = 1,\n        Subscriber = \"sample string\",\n        TtlMs = 1,\n        Channels = [],\n    }\n);"
+                    },
+                    {
+                        "lang": "PHP",
+                        "label": "PHP",
+                        "source": "$response = $svix->endpoint->mcpEvents->poll(\n    \"app_1srOrx2ZWZBpBUvZwXKQmoEYga2\",\n    McpEventsPollIn::create(\n        name: \"user.signup\"\n    )\n    ->withCursor(\"sample string\")\n    ->withMaxAgeMs(1)\n    ->withMaxEvents(1)\n    ->withSubscriber(\"sample string\")\n    ->withTtlMs(1)\n    ->withChannels([])\n);"
+                    },
+                    {
+                        "lang": "Shell",
+                        "label": "CLI",
+                        "source": "svix endpoint mcp-events poll \"app_1srOrx2ZWZBpBUvZwXKQmoEYga2\" '{\n    \"name\": \"user.signup\",\n    \"arguments\": {},\n    \"cursor\": \"sample string\",\n    \"maxAgeMs\": 1,\n    \"maxEvents\": 1,\n    \"subscriber\": \"sample string\",\n    \"ttlMs\": 1,\n    \"channels\": []\n  }'"
+                    },
+                    {
+                        "lang": "Shell",
+                        "label": "cURL",
+                        "source": "curl -X 'POST' \\\n  'https://api.eu.svix.com/api/v1/app/app_1srOrx2ZWZBpBUvZwXKQmoEYga2/mcp-events/poll' \\\n  -H 'Authorization: Bearer AUTH_TOKEN' \\\n  -H 'Accept: application/json' \\\n  -H 'Content-Type: application/json' \\\n  -d '{\n    \"name\": \"user.signup\",\n    \"arguments\": {},\n    \"cursor\": \"sample string\",\n    \"maxAgeMs\": 1,\n    \"maxEvents\": 1,\n    \"subscriber\": \"sample string\",\n    \"ttlMs\": 1,\n    \"channels\": []\n  }'"
+                    }
+                ]
+            }
+        },
         "/api/v1/app/{app_id}/endpoint/{endpoint_id}/cancel-msgs": {
             "post": {
                 "tags": [
@@ -50598,6 +50991,196 @@
                         ]
                     }
                 }
+            },
+            "McpEventsPollUnsubscribeIn": {
+                "type": "object",
+                "properties": {
+                    "name": {
+                        "description": "The event that the polls were made for.",
+                        "type": "string",
+                        "maxLength": 256,
+                        "pattern": "^[a-zA-Z0-9\\-_.]+$",
+                        "example": "user.signup"
+                    },
+                    "arguments": {
+                        "description": "The filter arguments that the polls were made with.",
+                        "type": "object",
+                        "additionalProperties": true,
+                        "default": {}
+                    },
+                    "subscriber": {
+                        "description": "The `subscriber` that the polls were made with. Omit it if the polls\ndidn't have one.",
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "minLength": 1,
+                        "maxLength": 256
+                    }
+                },
+                "required": [
+                    "name"
+                ]
+            },
+            "McpEventsPollIn": {
+                "type": "object",
+                "properties": {
+                    "name": {
+                        "description": "The event to poll. It must be an existing event type.",
+                        "type": "string",
+                        "maxLength": 256,
+                        "pattern": "^[a-zA-Z0-9\\-_.]+$",
+                        "example": "user.signup"
+                    },
+                    "arguments": {
+                        "description": "The filter arguments of the `events/poll` request, as described by the\nevent's `inputSchema`. Together with `name` and `subscriber` they\nidentify the subscription.\n\nThey're stored in the polling endpoint's `mcpEventArguments` metadata,\nbut aren't used to filter messages; use `channels` for that.",
+                        "type": "object",
+                        "additionalProperties": true,
+                        "default": {}
+                    },
+                    "cursor": {
+                        "description": "The `cursor` of the previous poll's response. Omit it or set it to\n`null` on the first poll.\n\nWithout a cursor, the poll returns no events. The cursor of its response\nstarts with the next event. Send the cursor of each response in the next poll.\nIf a response is lost, poll again with the previous cursor to get the\nsame events.\n\nIf Svix didn't return the cursor for this subscription, the poll starts\nwith the next event and sets `truncated` in the response. Such a cursor\nis, for example, a cursor of a deleted subscription.",
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "minLength": 1,
+                        "maxLength": 128
+                    },
+                    "maxAgeMs": {
+                        "description": "Only return events that are at most this old, in milliseconds. The age\nof a scheduled message starts at its `deliverAt`. This has no effect\nwithout a cursor.",
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "format": "uint64",
+                        "minimum": 0
+                    },
+                    "maxEvents": {
+                        "description": "The maximum number of events to return. The default is 50.",
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "format": "uint16",
+                        "minimum": 1,
+                        "maximum": 250
+                    },
+                    "subscriber": {
+                        "description": "Identifies the subscriber, for example the principal of the MCP client.\nSubscribers that poll the same event with the same arguments each get\nall events.",
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "minLength": 1,
+                        "maxLength": 256
+                    },
+                    "ttlMs": {
+                        "description": "How long the subscription lasts after the last poll, in milliseconds.\nOmit for the default of 7 days, or set to `null` for a subscription that\nnever expires. Svix doesn't keep events for a subscription that\nexpired.\n\nA poll never makes the lifetime of a subscription shorter. If polls send\ndifferent values, the subscription lasts until the latest expiry. After\na poll sends `null`, only an unsubscribe ends the subscription.",
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "format": "uint64",
+                        "minimum": 0
+                    },
+                    "channels": {
+                        "description": "Only return messages with one of these channels, for example ones\nderived from `arguments`. Omit to return all messages of the event\ntype.\n\nThe channels of a subscription can't change. Each poll of a\nsubscription must send the channels of its first poll.",
+                        "type": [
+                            "array",
+                            "null"
+                        ],
+                        "uniqueItems": true,
+                        "items": {
+                            "type": "string",
+                            "maxLength": 128,
+                            "pattern": "^[a-zA-Z0-9\\-_.:+]+$",
+                            "example": "project_1337"
+                        },
+                        "minItems": 1,
+                        "maxItems": 10
+                    }
+                },
+                "required": [
+                    "name"
+                ]
+            },
+            "McpEventsPollOut": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "description": "The subscription's ID, which is also the UID of its polling endpoint.",
+                        "type": "string",
+                        "maxLength": 256,
+                        "minLength": 1,
+                        "pattern": "^[a-zA-Z0-9\\-_.]+$",
+                        "example": "unique-identifier"
+                    },
+                    "events": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/McpEventOccurrenceOut"
+                        }
+                    },
+                    "cursor": {
+                        "description": "Send this as `cursor` in the next poll. It can be different from the\nrequest's cursor, also if the response has no events.",
+                        "type": "string"
+                    },
+                    "truncated": {
+                        "description": "Whether Svix skipped events after the request's cursor. The causes are:\n`maxAgeMs`, an expired or deleted subscription, an event whose payload\nwas deleted, or events that Svix no longer keeps. If Svix can't know\nwhether it skipped events, this is also `true`.",
+                        "type": "boolean"
+                    },
+                    "hasMore": {
+                        "description": "Whether more events are available now. If `true`, poll again at once.",
+                        "type": "boolean"
+                    },
+                    "nextPollMs": {
+                        "description": "How long to wait before the next poll, in milliseconds, if `hasMore`\nis `false`.",
+                        "type": "integer",
+                        "format": "uint64",
+                        "minimum": 0
+                    }
+                },
+                "required": [
+                    "cursor",
+                    "events",
+                    "hasMore",
+                    "id",
+                    "nextPollMs",
+                    "truncated"
+                ]
+            },
+            "McpEventOccurrenceOut": {
+                "description": "An event, in the format of an MCP Events `EventOccurrence`.",
+                "type": "object",
+                "properties": {
+                    "eventId": {
+                        "description": "The `eventId` of the message, or the message's ID if it has none.",
+                        "type": "string"
+                    },
+                    "name": {
+                        "description": "The event type's name",
+                        "type": "string",
+                        "maxLength": 256,
+                        "pattern": "^[a-zA-Z0-9\\-_.]+$",
+                        "example": "user.signup"
+                    },
+                    "timestamp": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "data": {
+                        "description": "The payload of the message.",
+                        "type": "object",
+                        "additionalProperties": true
+                    }
+                },
+                "required": [
+                    "data",
+                    "eventId",
+                    "name",
+                    "timestamp"
+                ]
             },
             "CancelMsgsIn": {
                 "type": "object",

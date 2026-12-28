@@ -64,7 +64,8 @@ pub use self::{
         EndpointReplayMissingOptions, EndpointRotateSecretOptions, EndpointSendExampleOptions,
     },
     endpoint_mcp_events::{
-        EndpointMcpEvents, EndpointMcpEventsSubscribeOptions, EndpointMcpEventsUnsubscribeOptions,
+        EndpointMcpEvents, EndpointMcpEventsPollOptions, EndpointMcpEventsPollUnsubscribeOptions,
+        EndpointMcpEventsSubscribeOptions, EndpointMcpEventsUnsubscribeOptions,
     },
     endpoint_transformation::EndpointTransformation,
     environment::{Environment, EnvironmentExportOptions, EnvironmentImportOptions},
