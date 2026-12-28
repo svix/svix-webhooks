@@ -116,6 +116,7 @@ from .event_type_in import EventTypeIn
 from .event_type_out import EventTypeOut
 from .event_type_patch import EventTypePatch
 from .event_type_upsert_in import EventTypeUpsertIn
+from .export_event_type_json_out import ExportEventTypeJsonOut
 from .expunge_all_contents_out import ExpungeAllContentsOut
 from .fifo_endpoint_config_in import FifoEndpointConfigIn
 from .generic_webhook_config import GenericWebhookConfig
@@ -426,6 +427,7 @@ __all__ = [
     "EventTypeOut",
     "EventTypePatch",
     "EventTypeUpsertIn",
+    "ExportEventTypeJsonOut",
     "ExpungeAllContentsOut",
     "FifoEndpointConfigIn",
     "GenericWebhookConfig",

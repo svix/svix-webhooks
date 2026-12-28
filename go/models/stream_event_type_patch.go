@@ -10,8 +10,14 @@ import (
 type StreamEventTypePatch struct {
 	Description  utils.Nullable[string]   `json:"description"`
 	FeatureFlags utils.Nullable[[]string] `json:"featureFlags"`
-	Deprecated   *bool                    `json:"deprecated,omitempty"`
-	Archived     *bool                    `json:"archived,omitempty"`
+	// Array value filter for feature flags.
+	//
+	// Mutually exclusive with `feature_flags`. See [docs] for the filter syntax.
+	//
+	// [docs]: https://docs.svix.com/array-value-filters
+	FeatureFlagsQuery utils.Nullable[string] `json:"featureFlagsQuery"`
+	Deprecated        *bool                  `json:"deprecated,omitempty"`
+	Archived          *bool                  `json:"archived,omitempty"`
 }
 
 func (o StreamEventTypePatch) MarshalJSON() ([]byte, error) {
@@ -21,6 +27,9 @@ func (o StreamEventTypePatch) MarshalJSON() ([]byte, error) {
 	}
 	if o.FeatureFlags.IsSet() {
 		toSerialize["featureFlags"] = o.FeatureFlags
+	}
+	if o.FeatureFlagsQuery.IsSet() {
+		toSerialize["featureFlagsQuery"] = o.FeatureFlagsQuery
 	}
 	if o.Deprecated != nil {
 		toSerialize["deprecated"] = o.Deprecated

@@ -118,6 +118,7 @@ mod event_type_in;
 mod event_type_out;
 mod event_type_patch;
 mod event_type_upsert_in;
+mod export_event_type_json_out;
 mod expunge_all_contents_out;
 mod fifo_endpoint_config_in;
 mod generic_webhook_config;
@@ -432,6 +433,7 @@ pub use self::{
     event_type_out::EventTypeOut,
     event_type_patch::EventTypePatch,
     event_type_upsert_in::EventTypeUpsertIn,
+    export_event_type_json_out::ExportEventTypeJsonOut,
     expunge_all_contents_out::ExpungeAllContentsOut,
     fifo_endpoint_config_in::FifoEndpointConfigIn,
     generic_webhook_config::GenericWebhookConfig,

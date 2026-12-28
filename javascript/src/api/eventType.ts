@@ -17,6 +17,10 @@ import {
   EventTypeUpsertInSerializer,
 } from "../models/eventTypeUpsertIn";
 import {
+  type ExportEventTypeJsonOut,
+  ExportEventTypeJsonOutSerializer,
+} from "../models/exportEventTypeJsonOut";
+import {
   type ListResponseEventTypeOut,
   ListResponseEventTypeOutSerializer,
 } from "../models/listResponseEventTypeOut";
@@ -48,6 +52,11 @@ export interface EventTypeListOptions {
 
 export interface EventTypeCreateOptions {
   idempotencyKey?: string;
+}
+
+export interface EventTypeExportOpenapiJsonOptions {
+  /** Maximum number of event types to export. */
+  limit?: number;
 }
 
 export interface EventTypeImportOpenapiOptions {
@@ -101,6 +110,28 @@ export class EventType {
     request.setBody(EventTypeInSerializer._toJsonObject(eventTypeIn));
 
     return await request.send(this.requestCtx, EventTypeOutSerializer._fromJsonObject);
+  }
+
+  /**
+   * Exports an OpenAPI specification for event types, suitable for passing to a code
+   * generator.
+   */
+  public async exportOpenapiJson(
+    options?: EventTypeExportOpenapiJsonOptions
+  ): Promise<ExportEventTypeJsonOut> {
+    const request = new SvixRequest(
+      HttpMethod.GET,
+      "/api/v1/event-type/export/openapi.json"
+    );
+
+    request.setQueryParams({
+      limit: options?.limit,
+    });
+
+    return await request.send(
+      this.requestCtx,
+      ExportEventTypeJsonOutSerializer._fromJsonObject
+    );
   }
 
   /**

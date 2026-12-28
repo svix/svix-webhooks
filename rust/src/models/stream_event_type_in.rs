@@ -13,6 +13,16 @@ pub struct StreamEventTypeIn {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub feature_flags: Option<std::collections::BTreeSet<String>>,
 
+    /// Array value filter for feature flags.
+    ///
+    /// Mutually exclusive with `feature_flags`. See [docs] for the filter
+    /// syntax.
+    ///
+    /// [docs]: https://docs.svix.com/array-value-filters
+    #[serde(rename = "featureFlagsQuery")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub feature_flags_query: Option<String>,
+
     #[serde(skip_serializing_if = "Option::is_none")]
     pub deprecated: Option<bool>,
 
@@ -26,6 +36,7 @@ impl StreamEventTypeIn {
             name,
             description: None,
             feature_flags: None,
+            feature_flags_query: None,
             deprecated: None,
             archived: None,
         }

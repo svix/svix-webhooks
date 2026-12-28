@@ -119,6 +119,7 @@ type (
 	EventTypeOut                              = models.EventTypeOut
 	EventTypePatch                            = models.EventTypePatch
 	EventTypeUpsertIn                         = models.EventTypeUpsertIn
+	ExportEventTypeJsonOut                    = models.ExportEventTypeJsonOut
 	ExpungeAllContentsOut                     = models.ExpungeAllContentsOut
 	FifoEndpointConfigIn                      = models.FifoEndpointConfigIn
 	GenericWebhookConfig                      = models.GenericWebhookConfig

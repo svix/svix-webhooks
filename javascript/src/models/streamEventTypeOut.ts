@@ -9,6 +9,14 @@ export interface StreamEventTypeOut {
   deprecated: boolean;
   archived: boolean;
   featureFlags?: string[] | null;
+  /**
+   * Array value filter for feature flags.
+   *
+   * Mutually exclusive with `feature_flags`. See [docs] for the filter syntax.
+   *
+   * [docs]: https://docs.svix.com/array-value-filters
+   */
+  featureFlagsQuery?: string | null;
 }
 
 export const StreamEventTypeOutSerializer = {
@@ -21,6 +29,7 @@ export const StreamEventTypeOutSerializer = {
       deprecated: object["deprecated"],
       archived: object["archived"],
       featureFlags: object["featureFlags"],
+      featureFlagsQuery: object["featureFlagsQuery"],
     };
   },
 
@@ -33,6 +42,7 @@ export const StreamEventTypeOutSerializer = {
       deprecated: self.deprecated,
       archived: self.archived,
       featureFlags: self.featureFlags,
+      featureFlagsQuery: self.featureFlagsQuery,
     };
   },
 };

@@ -32,6 +32,16 @@ pub struct ConnectorPatch {
     #[serde(rename = "featureFlags")]
     #[serde(default, skip_serializing_if = "JsOption::is_undefined")]
     pub feature_flags: JsOption<std::collections::BTreeSet<String>>,
+
+    /// Array value filter for feature flags.
+    ///
+    /// Mutually exclusive with `feature_flags`. See [docs] for the filter
+    /// syntax.
+    ///
+    /// [docs]: https://docs.svix.com/array-value-filters
+    #[serde(rename = "featureFlagsQuery")]
+    #[serde(default, skip_serializing_if = "JsOption::is_undefined")]
+    pub feature_flags_query: JsOption<String>,
 }
 
 impl ConnectorPatch {
@@ -45,6 +55,7 @@ impl ConnectorPatch {
             allowed_event_types: JsOption::Undefined,
             transformation: None,
             feature_flags: JsOption::Undefined,
+            feature_flags_query: JsOption::Undefined,
         }
     }
 }
