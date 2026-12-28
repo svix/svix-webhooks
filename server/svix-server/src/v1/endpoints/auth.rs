@@ -171,6 +171,23 @@ pub fn router() -> ApiRouter<AppState> {
             api_not_available_in_oss_docs,
         )
         .api_route_with(
+            "/management/authentication/{env_id}/api-key",
+            get(api_not_available_in_oss).post(api_not_available_in_oss),
+            api_not_available_in_oss_docs,
+        )
+        .api_route_with(
+            "/management/authentication/{env_id}/api-key/{key_id}",
+            get(api_not_available_in_oss)
+                .put(api_not_available_in_oss)
+                .patch(api_not_available_in_oss),
+            api_not_available_in_oss_docs,
+        )
+        .api_route_with(
+            "/management/authentication/{env_id}/api-key/{key_id}/expire",
+            post(api_not_available_in_oss),
+            api_not_available_in_oss_docs,
+        )
+        .api_route_with(
             "/management/authentication/{env_id}/api-token",
             post(api_not_available_in_oss),
             api_not_available_in_oss_docs,

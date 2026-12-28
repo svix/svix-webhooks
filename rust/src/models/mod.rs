@@ -5,6 +5,12 @@ mod adobe_sign_config_out;
 mod aggregate_event_types_out;
 mod airwallex_config;
 mod airwallex_config_out;
+mod api_key_censored_out;
+mod api_key_expire_in;
+mod api_key_in;
+mod api_key_out;
+mod api_key_patch;
+mod api_key_update;
 mod api_token_out;
 mod app_portal_access_in;
 mod app_portal_access_out;
@@ -151,6 +157,7 @@ mod integration_in;
 mod integration_key_out;
 mod integration_out;
 mod integration_update;
+mod list_response_api_key_censored_out;
 mod list_response_application_out;
 mod list_response_background_task_out;
 mod list_response_connector_out;
@@ -320,6 +327,12 @@ pub use self::{
     aggregate_event_types_out::AggregateEventTypesOut,
     airwallex_config::AirwallexConfig,
     airwallex_config_out::AirwallexConfigOut,
+    api_key_censored_out::ApiKeyCensoredOut,
+    api_key_expire_in::ApiKeyExpireIn,
+    api_key_in::ApiKeyIn,
+    api_key_out::ApiKeyOut,
+    api_key_patch::ApiKeyPatch,
+    api_key_update::ApiKeyUpdate,
     api_token_out::ApiTokenOut,
     app_portal_access_in::AppPortalAccessIn,
     app_portal_access_out::AppPortalAccessOut,
@@ -466,6 +479,7 @@ pub use self::{
     integration_key_out::IntegrationKeyOut,
     integration_out::IntegrationOut,
     integration_update::IntegrationUpdate,
+    list_response_api_key_censored_out::ListResponseApiKeyCensoredOut,
     list_response_application_out::ListResponseApplicationOut,
     list_response_background_task_out::ListResponseBackgroundTaskOut,
     list_response_connector_out::ListResponseConnectorOut,
