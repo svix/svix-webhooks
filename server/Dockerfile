@@ -30,7 +30,7 @@ RUN --mount=target=/var/cache/apk,type=cache,sharing=locked <<EOF
         make~4 \
         openssl-4.0-dev~4.0 \
         rust~1.100.1 \
-        zlib-dev~1.3 \
+        zlib-dev~1.4 \
         zstd-dev~1.6
 EOF
 

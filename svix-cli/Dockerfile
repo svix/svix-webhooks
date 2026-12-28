@@ -9,7 +9,7 @@ RUN --mount=target=/var/cache/apk,type=cache,sharing=locked --mount=target=/tmp,
     apk add rust~1.96.1 \
         build-base~1 \
         openssl-dev~3.6 \
-        zlib-dev~1.3 \
+        zlib-dev~1.4 \
         cmake~4 \
         shadow~4 \
         git~2
