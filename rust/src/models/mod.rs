@@ -168,8 +168,12 @@ mod list_response_operational_webhook_endpoint_out;
 mod list_response_stream_event_type_out;
 mod list_response_stream_out;
 mod list_response_stream_sink_out;
+mod mcp_event_occurrence_out;
 mod mcp_events_delivery_mode;
 mod mcp_events_error_in;
+mod mcp_events_poll_in;
+mod mcp_events_poll_out;
+mod mcp_events_poll_unsubscribe_in;
 mod mcp_events_subscribe_delivery_in;
 mod mcp_events_subscribe_in;
 mod mcp_events_subscribe_out;
@@ -483,8 +487,12 @@ pub use self::{
     list_response_stream_event_type_out::ListResponseStreamEventTypeOut,
     list_response_stream_out::ListResponseStreamOut,
     list_response_stream_sink_out::ListResponseStreamSinkOut,
+    mcp_event_occurrence_out::McpEventOccurrenceOut,
     mcp_events_delivery_mode::McpEventsDeliveryMode,
     mcp_events_error_in::McpEventsErrorIn,
+    mcp_events_poll_in::McpEventsPollIn,
+    mcp_events_poll_out::McpEventsPollOut,
+    mcp_events_poll_unsubscribe_in::McpEventsPollUnsubscribeIn,
     mcp_events_subscribe_delivery_in::McpEventsSubscribeDeliveryIn,
     mcp_events_subscribe_in::McpEventsSubscribeIn,
     mcp_events_subscribe_out::McpEventsSubscribeOut,

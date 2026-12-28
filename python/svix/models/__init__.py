@@ -168,8 +168,12 @@ from .list_response_operational_webhook_endpoint_out import (
 from .list_response_stream_event_type_out import ListResponseStreamEventTypeOut
 from .list_response_stream_out import ListResponseStreamOut
 from .list_response_stream_sink_out import ListResponseStreamSinkOut
+from .mcp_event_occurrence_out import McpEventOccurrenceOut
 from .mcp_events_delivery_mode import McpEventsDeliveryMode
 from .mcp_events_error_in import McpEventsErrorIn
+from .mcp_events_poll_in import McpEventsPollIn
+from .mcp_events_poll_out import McpEventsPollOut
+from .mcp_events_poll_unsubscribe_in import McpEventsPollUnsubscribeIn
 from .mcp_events_subscribe_delivery_in import McpEventsSubscribeDeliveryIn
 from .mcp_events_subscribe_in import McpEventsSubscribeIn
 from .mcp_events_subscribe_out import McpEventsSubscribeOut
@@ -477,8 +481,12 @@ __all__ = [
     "ListResponseStreamEventTypeOut",
     "ListResponseStreamOut",
     "ListResponseStreamSinkOut",
+    "McpEventOccurrenceOut",
     "McpEventsDeliveryMode",
     "McpEventsErrorIn",
+    "McpEventsPollIn",
+    "McpEventsPollOut",
+    "McpEventsPollUnsubscribeIn",
     "McpEventsSubscribeDeliveryIn",
     "McpEventsSubscribeIn",
     "McpEventsSubscribeOut",

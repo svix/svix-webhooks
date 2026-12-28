@@ -164,8 +164,12 @@ export { type ListResponseOperationalWebhookEndpointOut } from "./listResponseOp
 export { type ListResponseStreamEventTypeOut } from "./listResponseStreamEventTypeOut";
 export { type ListResponseStreamOut } from "./listResponseStreamOut";
 export { type ListResponseStreamSinkOut } from "./listResponseStreamSinkOut";
+export { type McpEventOccurrenceOut } from "./mcpEventOccurrenceOut";
 export { McpEventsDeliveryMode } from "./mcpEventsDeliveryMode";
 export { type McpEventsErrorIn } from "./mcpEventsErrorIn";
+export { type McpEventsPollIn } from "./mcpEventsPollIn";
+export { type McpEventsPollOut } from "./mcpEventsPollOut";
+export { type McpEventsPollUnsubscribeIn } from "./mcpEventsPollUnsubscribeIn";
 export { type McpEventsSubscribeDeliveryIn } from "./mcpEventsSubscribeDeliveryIn";
 export { type McpEventsSubscribeIn } from "./mcpEventsSubscribeIn";
 export { type McpEventsSubscribeOut } from "./mcpEventsSubscribeOut";
