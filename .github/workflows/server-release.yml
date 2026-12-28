@@ -113,6 +113,8 @@ jobs:
     needs: [get-version, release-to-dockerhub]
     permissions:
       contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
     runs-on: ubuntu-24.04
     steps:
       # un-draft release that should have been created up-front. also creates the git tag.
