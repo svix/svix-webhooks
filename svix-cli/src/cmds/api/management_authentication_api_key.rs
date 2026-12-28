@@ -90,7 +90,7 @@ pub enum ManagementAuthenticationApiKeyCommands {
         ))]
     #[command(after_help = "Example body:
 {
-  \"expiry\": 123
+  \"expiry\": 60
 }\n")]
     Expire {
         env_id: String,
@@ -110,12 +110,12 @@ pub enum ManagementAuthenticationApiKeyCommands {
         ))]
     #[command(after_help = "Example response:
 {
-  \"censoredToken\": \"...\",
-  \"id\": \"...\",
-  \"name\": \"...\",
+  \"censoredToken\": \"testsk_...QeUa.eu\",
+  \"id\": \"key_1srOrx2ZWZBpBUvZwXKQmoEYga2\",
+  \"name\": \"Production\",
   \"createdAt\": \"2030-01-01T00:00:00Z\",
   \"expiresAt\": \"2030-01-01T00:00:00Z\",
-  \"scopes\": [\"...\"]
+  \"scopes\": [\"message:Read\"]
 }\n")]
     Get { env_id: String, key_id: String },
     /// Update an API key.
@@ -129,15 +129,15 @@ pub enum ManagementAuthenticationApiKeyCommands {
         ))]
     #[command(after_help = "Example body:
 {
-  \"name\": \"...\"
+  \"name\": \"Production\"
 }\n\nExample response:
 {
-  \"censoredToken\": \"...\",
-  \"id\": \"...\",
-  \"name\": \"...\",
+  \"censoredToken\": \"testsk_...QeUa.eu\",
+  \"id\": \"key_1srOrx2ZWZBpBUvZwXKQmoEYga2\",
+  \"name\": \"Production\",
   \"createdAt\": \"2030-01-01T00:00:00Z\",
   \"expiresAt\": \"2030-01-01T00:00:00Z\",
-  \"scopes\": [\"...\"]
+  \"scopes\": [\"message:Read\"]
 }\n")]
     Update {
         env_id: String,
@@ -155,16 +155,16 @@ pub enum ManagementAuthenticationApiKeyCommands {
         ))]
     #[command(after_help = "Example body:
 {
-  \"name\": \"...\",
-  \"scopes\": [\"...\"]
+  \"name\": \"Production\",
+  \"scopes\": [\"message:Read\"]
 }\n\nExample response:
 {
-  \"censoredToken\": \"...\",
-  \"id\": \"...\",
-  \"name\": \"...\",
+  \"censoredToken\": \"testsk_...QeUa.eu\",
+  \"id\": \"key_1srOrx2ZWZBpBUvZwXKQmoEYga2\",
+  \"name\": \"Production\",
   \"createdAt\": \"2030-01-01T00:00:00Z\",
   \"expiresAt\": \"2030-01-01T00:00:00Z\",
-  \"scopes\": [\"...\"]
+  \"scopes\": [\"message:Read\"]
 }\n")]
     Patch {
         env_id: String,
@@ -183,12 +183,12 @@ pub enum ManagementAuthenticationApiKeyCommands {
     #[command(after_help = "Example response:
 {
   \"data\": [{
-    \"censoredToken\": \"...\",
-    \"id\": \"...\",
-    \"name\": \"...\",
+    \"censoredToken\": \"testsk_...QeUa.eu\",
+    \"id\": \"key_1srOrx2ZWZBpBUvZwXKQmoEYga2\",
+    \"name\": \"Production\",
     \"createdAt\": \"2030-01-01T00:00:00Z\",
     \"expiresAt\": \"2030-01-01T00:00:00Z\",
-    \"scopes\": [\"...\"]
+    \"scopes\": [\"message:Read\"]
   }],
   \"iterator\": \"iterator\",
   \"prevIterator\": \"-iterator\",
@@ -210,16 +210,16 @@ pub enum ManagementAuthenticationApiKeyCommands {
         ))]
     #[command(after_help = "Example body:
 {
-  \"name\": \"...\",
-  \"scopes\": [\"...\"]
+  \"name\": \"Production\",
+  \"scopes\": [\"message:Read\"]
 }\n\nExample response:
 {
-  \"token\": \"...\",
-  \"id\": \"...\",
-  \"name\": \"...\",
+  \"token\": \"testsk_2Y8qN3vL9pKxR4mT6wHcQeUa.eu\",
+  \"id\": \"key_1srOrx2ZWZBpBUvZwXKQmoEYga2\",
+  \"name\": \"Production\",
   \"createdAt\": \"2030-01-01T00:00:00Z\",
   \"expiresAt\": \"2030-01-01T00:00:00Z\",
-  \"scopes\": [\"...\"]
+  \"scopes\": [\"message:Read\"]
 }\n")]
     Create {
         env_id: String,
