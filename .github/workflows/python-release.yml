@@ -14,7 +14,7 @@ jobs:
     permissions:
       id-token: write
     name: Build distributions
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     environment: release
 
     steps:

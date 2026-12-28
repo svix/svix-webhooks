@@ -113,6 +113,41 @@ describe "API Client" do
     )
   end
 
+  it "does not change the timezone of a Time passed as a query param" do
+    stub_request(:get, "#{host}/api/v1/app/app_id/attempt/endpoint/endpoint_id")
+      .with(query: hash_including({}))
+      .to_return(
+        status: 200,
+        body: ListResponseMessageAttemptOut_JSON
+      )
+
+    before = Time.new(2025, 2, 26, 12, 0, 0, "+05:30")
+    svx.message_attempt.list_by_endpoint("app_id", "endpoint_id", {before: before})
+
+    expect(WebMock).to(
+      have_requested(:get, "#{host}/api/v1/app/app_id/attempt/endpoint/endpoint_id")
+        .with(query: hash_including("before" => "2025-02-26T06:30:00+00:00"))
+    )
+    expect(before.utc_offset).to(eq(19800))
+  end
+
+  it "does not change the timezone of a Time passed in a request body" do
+    stub_request(:post, "#{host}/api/v1/app/app_id/endpoint/endpoint_id/replay-missing")
+      .to_return(
+        status: 200,
+        body: ReplayOut_JSON
+      )
+
+    since = Time.new(2025, 2, 26, 12, 0, 0, "+05:30")
+    svx.endpoint.replay_missing("app_id", "endpoint_id", Svix::ReplayIn.new(since: since))
+
+    expect(WebMock).to(
+      have_requested(:post, "#{host}/api/v1/app/app_id/endpoint/endpoint_id/replay-missing")
+        .with(body: "{\"since\":\"2025-02-26T06:30:00+00:00\"}")
+    )
+    expect(since.utc_offset).to(eq(19800))
+  end
+
   it "test Date response body" do
     stub_request(:get, "#{host}/api/v1/app/app_id/attempt/endpoint/endpoint_id")
       .with(query: hash_including({}))
@@ -122,7 +157,7 @@ describe "API Client" do
       )
 
     res = svx.message_attempt.list_by_endpoint("app_id", "endpoint_id")
-    expect(res.data[0].timestamp.to_i).to(be(1566656122))
+    expect(res.data[0].timestamp.to_i).to eq(1566656122)
 
     expect(WebMock).to(
       have_requested(
@@ -214,7 +249,7 @@ describe "API Client" do
 
     res = svx.application.delete("app_id")
 
-    expect(res).to(be(nil))
+    expect(res).to be_nil
 
     expect(WebMock).to(
       have_requested(
@@ -250,7 +285,7 @@ describe "API Client" do
       )
 
     res = svx.message_attempt.list_by_endpoint("app_id", "endpoint_id")
-    expect(res.data[0].trigger_type).to(be(0))
+    expect(res.data[0].trigger_type).to eq(0)
   end
 
   it "string enum de/serialization" do
@@ -425,7 +460,7 @@ describe "API Client" do
       matched_requests << request
     end
 
-    expect(matched_requests.length).to(be(4))
+    expect(matched_requests.length).to eq(4)
     req_id = matched_requests[0].headers["Svix-Req-Id"]
 
     matched_requests.each_with_index do |req, index|
@@ -434,6 +469,19 @@ describe "API Client" do
         expect(req.headers["Svix-Retry-Count"]).to(eq(String(index)))
       end
     end
+  end
+
+  it "retries on status => 408" do
+    stub_request(:get, "#{host}/api/v1/app")
+      .to_return(status: 408).then
+      .to_return(status: 200, body: ListResponseAppOut_JSON)
+
+    svx.application.list
+
+    expect(WebMock).to(have_requested(:get, "#{host}/api/v1/app").twice)
+    expect(WebMock).to(
+      have_requested(:get, "#{host}/api/v1/app").with(headers: {"Svix-Retry-Count" => "1"}).once
+    )
   end
 
   it "retries on status => 423" do
@@ -500,10 +548,10 @@ describe "API Client" do
       name: source_in.name,
       uid: source_in.uid
     ))
-    expect(loaded_from_json.config.class).to eql(Svix::IngestSourceInConfig::Cron)
-    expect(loaded_from_json.config.content_type).to eql(source_in.config.content_type)
-    expect(loaded_from_json.config.payload).to eql(source_in.config.payload)
-    expect(loaded_from_json.config.schedule).to eql(source_in.config.schedule)
+    expect(loaded_from_json.config.class).to eq(Svix::IngestSourceInConfig::Cron)
+    expect(loaded_from_json.config.content_type).to eq(source_in.config.content_type)
+    expect(loaded_from_json.config.payload).to eq(source_in.config.payload)
+    expect(loaded_from_json.config.schedule).to eq(source_in.config.schedule)
   end
 
   it "deserializes struct enum when config is omitted" do
@@ -525,7 +573,7 @@ describe "API Client" do
       name: source_in.name,
       uid: source_in.uid
     ))
-    expect(loaded_from_json.config.class).to eql(Svix::IngestSourceInConfig::GenericWebhook)
+    expect(loaded_from_json.config.class).to eq(Svix::IngestSourceInConfig::GenericWebhook)
   end
 
   it "application get_or_create" do

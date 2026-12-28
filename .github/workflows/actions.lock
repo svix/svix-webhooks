@@ -69,9 +69,6 @@ workflows:
         - 'actions/checkout@v7.0.1'
         - 'actions/setup-java@v6.3.0'
     '.github/workflows/mega-releaser.yml': []
-    '.github/workflows/openapi-compatibility-check.yml':
-        - 'actions/checkout@v7.0.1'
-        - 'actions/setup-python@v7.1.0'
     '.github/workflows/php-ci.yml':
         - 'actions/checkout@v7.0.1'
         - 'ramsey/composer-install@4.0.0'

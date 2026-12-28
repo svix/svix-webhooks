@@ -40,7 +40,7 @@ public class SvixHttpClient {
         }
         this.defaultHeaders = defaultHeaders;
         this.retrySchedule = retrySchedule;
-        this.client = new OkHttpClient.Builder().callTimeout(Duration.ofSeconds(15)).build();
+        this.client = new OkHttpClient.Builder().callTimeout(Duration.ofSeconds(15)).retryOnConnectionFailure(false).build();
 
         this.objectMapper = Utils.getObjectMapper();
     }
@@ -57,7 +57,7 @@ public class SvixHttpClient {
     }
 
     private static boolean shouldRetry(int statusCode) {
-        return statusCode >= 500 || statusCode == 423;
+        return statusCode >= 500 || statusCode == 423 || statusCode == 408;
     }
 
     public <Req, Res> Res executeRequest(

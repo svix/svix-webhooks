@@ -1,4 +1,8 @@
 // this file is @generated
+
+#![allow(unknown_lints)]
+#![allow(clippy::large_unopt_stack_frames)]
+
 use clap::{Args, Subcommand};
 use svix::api::Svix;
 #[allow(unused_imports)]
@@ -37,7 +41,6 @@ pub struct AutoconfigSubscriptionArgs {
     pub command: AutoconfigSubscriptionCommands,
 }
 
-#[allow(clippy::large_enum_variant)]
 #[derive(Subcommand)]
 pub enum AutoconfigSubscriptionCommands {
     /// Create an AutoConfig subscription.
@@ -63,7 +66,7 @@ pub enum AutoconfigSubscriptionCommands {
         create_auto_config_subscription_in:
             Option<crate::json::JsonOf<CreateAutoConfigSubscriptionIn>>,
         #[clap(flatten)]
-        options: AutoconfigSubscriptionCreateOptions,
+        options: Box<AutoconfigSubscriptionCreateOptions>,
     },
     /// Delete an AutoConfig subscription. This also invalidates its auth token.
     #[command(help_template = concat!(
@@ -104,7 +107,7 @@ pub enum AutoconfigSubscriptionCommands {
         autoconfig_id: String,
         rotate_subscription_in2: Option<crate::json::JsonOf<RotateSubscriptionIn2>>,
         #[clap(flatten)]
-        options: AutoconfigSubscriptionRotateOptions,
+        options: Box<AutoconfigSubscriptionRotateOptions>,
     },
 }
 
@@ -127,7 +130,7 @@ impl AutoconfigSubscriptionCommands {
                         create_auto_config_subscription_in
                             .unwrap_or_default()
                             .into_inner(),
-                        Some(options.into()),
+                        Some((*options).into()),
                     )
                     .await?;
                 crate::json::print_json_output(&resp, color_mode)?;
@@ -153,7 +156,7 @@ impl AutoconfigSubscriptionCommands {
                         app_id,
                         autoconfig_id,
                         rotate_subscription_in2.unwrap_or_default().into_inner(),
-                        Some(options.into()),
+                        Some((*options).into()),
                     )
                     .await?;
                 crate::json::print_json_output(&resp, color_mode)?;

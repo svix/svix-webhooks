@@ -104,6 +104,7 @@ namespace Svix
                     if (
                         (int)response.StatusCode < 500
                         && response.StatusCode != HttpStatusCode.Locked
+                        && response.StatusCode != HttpStatusCode.RequestTimeout
                     )
                     {
                         return await FilterResponseForErrors<T>(response, cancellationToken);

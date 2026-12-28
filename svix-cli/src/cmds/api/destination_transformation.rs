@@ -1,4 +1,8 @@
 // this file is @generated
+
+#![allow(unknown_lints)]
+#![allow(clippy::large_unopt_stack_frames)]
+
 use clap::{Args, Subcommand};
 use svix::api::Svix;
 #[allow(unused_imports)]
@@ -11,7 +15,6 @@ pub struct DestinationTransformationArgs {
     pub command: DestinationTransformationCommands,
 }
 
-#[allow(clippy::large_enum_variant)]
 #[derive(Subcommand)]
 pub enum DestinationTransformationCommands {
     /// Get the transformation code associated with this destination.

@@ -40,7 +40,7 @@ module Svix
 
   def serialize_primitive(v)
     if v.kind_of?(Time)
-      v.utc.to_datetime.rfc3339
+      v.getutc.to_datetime.rfc3339
     else
       v
     end

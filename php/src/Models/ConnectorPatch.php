@@ -12,6 +12,11 @@ class ConnectorPatch implements \JsonSerializable
     /**
      * @param list<string>|null $allowedEventTypes
      * @param list<string>|null $featureFlags
+     * @param string|null       $featureFlagsQuery Array value filter for feature flags.
+     *
+     * Mutually exclusive with `feature_flags`. See [docs] for the filter syntax.
+     *
+     * [docs]: https://docs.svix.com/array-value-filters
      */
     private function __construct(
         public readonly ?string $name = null,
@@ -22,6 +27,7 @@ class ConnectorPatch implements \JsonSerializable
         public readonly ?array $allowedEventTypes = null,
         public readonly ?string $transformation = null,
         public readonly ?array $featureFlags = null,
+        public readonly ?string $featureFlagsQuery = null,
         array $setFields = [],
     ) {
         $this->setFields = $setFields;
@@ -41,6 +47,7 @@ class ConnectorPatch implements \JsonSerializable
             allowedEventTypes: null,
             transformation: null,
             featureFlags: null,
+            featureFlagsQuery: null,
             setFields: []
         );
     }
@@ -59,6 +66,7 @@ class ConnectorPatch implements \JsonSerializable
             allowedEventTypes: $this->allowedEventTypes,
             transformation: $this->transformation,
             featureFlags: $this->featureFlags,
+            featureFlagsQuery: $this->featureFlagsQuery,
             setFields: $setFields
         );
     }
@@ -77,6 +85,7 @@ class ConnectorPatch implements \JsonSerializable
             allowedEventTypes: $this->allowedEventTypes,
             transformation: $this->transformation,
             featureFlags: $this->featureFlags,
+            featureFlagsQuery: $this->featureFlagsQuery,
             setFields: $setFields
         );
     }
@@ -95,6 +104,7 @@ class ConnectorPatch implements \JsonSerializable
             allowedEventTypes: $this->allowedEventTypes,
             transformation: $this->transformation,
             featureFlags: $this->featureFlags,
+            featureFlagsQuery: $this->featureFlagsQuery,
             setFields: $setFields
         );
     }
@@ -113,6 +123,7 @@ class ConnectorPatch implements \JsonSerializable
             allowedEventTypes: $this->allowedEventTypes,
             transformation: $this->transformation,
             featureFlags: $this->featureFlags,
+            featureFlagsQuery: $this->featureFlagsQuery,
             setFields: $setFields
         );
     }
@@ -131,6 +142,7 @@ class ConnectorPatch implements \JsonSerializable
             allowedEventTypes: $this->allowedEventTypes,
             transformation: $this->transformation,
             featureFlags: $this->featureFlags,
+            featureFlagsQuery: $this->featureFlagsQuery,
             setFields: $setFields
         );
     }
@@ -149,6 +161,7 @@ class ConnectorPatch implements \JsonSerializable
             allowedEventTypes: $allowedEventTypes,
             transformation: $this->transformation,
             featureFlags: $this->featureFlags,
+            featureFlagsQuery: $this->featureFlagsQuery,
             setFields: $setFields
         );
     }
@@ -167,6 +180,7 @@ class ConnectorPatch implements \JsonSerializable
             allowedEventTypes: $this->allowedEventTypes,
             transformation: $transformation,
             featureFlags: $this->featureFlags,
+            featureFlagsQuery: $this->featureFlagsQuery,
             setFields: $setFields
         );
     }
@@ -185,6 +199,26 @@ class ConnectorPatch implements \JsonSerializable
             allowedEventTypes: $this->allowedEventTypes,
             transformation: $this->transformation,
             featureFlags: $featureFlags,
+            featureFlagsQuery: $this->featureFlagsQuery,
+            setFields: $setFields
+        );
+    }
+
+    public function withFeatureFlagsQuery(?string $featureFlagsQuery): self
+    {
+        $setFields = $this->setFields;
+        $setFields['featureFlagsQuery'] = true;
+
+        return new self(
+            name: $this->name,
+            logo: $this->logo,
+            description: $this->description,
+            kind: $this->kind,
+            instructions: $this->instructions,
+            allowedEventTypes: $this->allowedEventTypes,
+            transformation: $this->transformation,
+            featureFlags: $this->featureFlags,
+            featureFlagsQuery: $featureFlagsQuery,
             setFields: $setFields
         );
     }
@@ -218,6 +252,9 @@ class ConnectorPatch implements \JsonSerializable
         if (isset($this->setFields['featureFlags'])) {
             $data['featureFlags'] = $this->featureFlags;
         }
+        if (isset($this->setFields['featureFlagsQuery'])) {
+            $data['featureFlagsQuery'] = $this->featureFlagsQuery;
+        }
 
         return \Svix\Utils::newStdClassIfArrayIsEmpty($data);
     }
@@ -235,7 +272,8 @@ class ConnectorPatch implements \JsonSerializable
             instructions: \Svix\Utils::deserializeString($data, 'instructions', false, 'ConnectorPatch'),
             allowedEventTypes: \Svix\Utils::getValFromJson($data, 'allowedEventTypes', false, 'ConnectorPatch'),
             transformation: \Svix\Utils::deserializeString($data, 'transformation', false, 'ConnectorPatch'),
-            featureFlags: \Svix\Utils::getValFromJson($data, 'featureFlags', false, 'ConnectorPatch')
+            featureFlags: \Svix\Utils::getValFromJson($data, 'featureFlags', false, 'ConnectorPatch'),
+            featureFlagsQuery: \Svix\Utils::deserializeString($data, 'featureFlagsQuery', false, 'ConnectorPatch')
         );
     }
 

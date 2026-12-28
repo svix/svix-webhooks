@@ -744,6 +744,62 @@ func TestTransportWrapperCanModifyRequests(t *testing.T) {
 	}
 }
 
+func TestTransportWrapperDoesNotModifyProvidedHTTPClient(t *testing.T) {
+	transport := &http.Transport{}
+	httpClient := &http.Client{Transport: transport}
+	var wrapped []http.RoundTripper
+	options := &svix.SvixOptions{
+		HTTPClient: httpClient,
+		TransportWrapper: func(rt http.RoundTripper) http.RoundTripper {
+			wrapped = append(wrapped, rt)
+			return roundTripper(rt.RoundTrip)
+		},
+	}
+
+	for i := 0; i < 2; i++ {
+		if _, err := svix.New("token.eu", options); err != nil {
+			t.Fatal(err)
+		}
+	}
+
+	if httpClient.Transport != http.RoundTripper(transport) {
+		t.Errorf("Expected the provided client's Transport to be unchanged, got %T", httpClient.Transport)
+	}
+	for i, rt := range wrapped {
+		if rt != http.RoundTripper(transport) {
+			t.Errorf("Expected call %d to wrap the original Transport, got %T", i, rt)
+		}
+	}
+}
+
+func TestMutatingProvidedHTTPClientDoesNotAffectSvixClient(t *testing.T) {
+	originalCalled := false
+	originalTransport := roundTripper(func(req *http.Request) (*http.Response, error) {
+		originalCalled = true
+		return httpmock.NewStringResponse(200, `{"data":[],"done":true,"iterator":null,"prevIterator":null}`), nil
+	})
+	httpClient := &http.Client{Transport: originalTransport}
+
+	svx, err := svix.New("token.eu", &svix.SvixOptions{
+		ServerUrl:  mustParseURL("http://testapi.test"),
+		HTTPClient: httpClient,
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	httpClient.Transport = roundTripper(func(req *http.Request) (*http.Response, error) {
+		return nil, errors.New("mutated transport should not be used")
+	})
+
+	if _, err := svx.Application().List(context.Background(), nil); err != nil {
+		t.Fatalf("Expected request to use the copied HTTPClient, got error: %v", err)
+	}
+	if !originalCalled {
+		t.Errorf("Expected original transport to be called")
+	}
+}
+
 func mustParseURL(raw string) *url.URL {
 	u, err := url.Parse(raw)
 	if err != nil {

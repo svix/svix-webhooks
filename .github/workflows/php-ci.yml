@@ -9,7 +9,7 @@ jobs:
       matrix:
         php-versions: ['8.3', '8.4', '8.5']
         dependencies: ['highest', 'lowest']
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     steps:
       - uses: actions/checkout@v7.0.1
 

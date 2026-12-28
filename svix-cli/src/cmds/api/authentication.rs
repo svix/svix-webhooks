@@ -1,4 +1,8 @@
 // this file is @generated
+
+#![allow(unknown_lints)]
+#![allow(clippy::large_unopt_stack_frames)]
+
 use clap::{Args, Subcommand};
 use svix::api::Svix;
 #[allow(unused_imports)]
@@ -110,7 +114,6 @@ pub struct AuthenticationArgs {
     pub command: AuthenticationCommands,
 }
 
-#[allow(clippy::large_enum_variant)]
 #[derive(Subcommand)]
 pub enum AuthenticationCommands {
     /// Use this function to get magic links (and authentication codes) for connecting your users to the Consumer Application Portal.
@@ -144,7 +147,7 @@ pub enum AuthenticationCommands {
         app_id: String,
         app_portal_access_in: Option<crate::json::JsonOf<AppPortalAccessIn>>,
         #[clap(flatten)]
-        options: AuthenticationAppPortalAccessOptions,
+        options: Box<AuthenticationAppPortalAccessOptions>,
     },
     /// Return information about the account associated with the current token
     #[command(help_template = concat!(
@@ -178,7 +181,7 @@ pub enum AuthenticationCommands {
         ))]
     Logout {
         #[clap(flatten)]
-        options: AuthenticationLogoutOptions,
+        options: Box<AuthenticationLogoutOptions>,
     },
     /// Expire all of the tokens associated with a specific application.
     #[command(help_template = concat!(
@@ -198,7 +201,7 @@ pub enum AuthenticationCommands {
         app_id: String,
         application_token_expire_in: Option<crate::json::JsonOf<ApplicationTokenExpireIn>>,
         #[clap(flatten)]
-        options: AuthenticationExpireAllOptions,
+        options: Box<AuthenticationExpireAllOptions>,
     },
     /// Use this function to get magic links (and authentication codes) for connecting your users to the Stream Consumer Portal.
     #[command(help_template = concat!(
@@ -223,7 +226,7 @@ pub enum AuthenticationCommands {
         stream_id: String,
         stream_portal_access_in: Option<crate::json::JsonOf<StreamPortalAccessIn>>,
         #[clap(flatten)]
-        options: AuthenticationStreamPortalAccessOptions,
+        options: Box<AuthenticationStreamPortalAccessOptions>,
     },
     /// Logout a stream token.
     ///
@@ -238,7 +241,7 @@ pub enum AuthenticationCommands {
         ))]
     StreamLogout {
         #[clap(flatten)]
-        options: AuthenticationStreamLogoutOptions,
+        options: Box<AuthenticationStreamLogoutOptions>,
     },
     /// Expire all of the tokens associated with a specific stream.
     #[command(help_template = concat!(
@@ -258,7 +261,7 @@ pub enum AuthenticationCommands {
         stream_id: String,
         stream_token_expire_in: Option<crate::json::JsonOf<StreamTokenExpireIn>>,
         #[clap(flatten)]
-        options: AuthenticationStreamExpireAllOptions,
+        options: Box<AuthenticationStreamExpireAllOptions>,
     },
     /// Create a new auth token for the stream poller API.
     #[command(help_template = concat!(
@@ -287,7 +290,7 @@ pub enum AuthenticationCommands {
         sink_id: String,
         rotate_poller_token_in: Option<crate::json::JsonOf<RotatePollerTokenIn>>,
         #[clap(flatten)]
-        options: AuthenticationRotateStreamPollerTokenOptions,
+        options: Box<AuthenticationRotateStreamPollerTokenOptions>,
     },
     /// Get the current auth token for the stream poller.
     #[command(help_template = concat!(
@@ -327,7 +330,7 @@ impl AuthenticationCommands {
                     .app_portal_access(
                         app_id,
                         app_portal_access_in.unwrap_or_default().into_inner(),
-                        Some(options.into()),
+                        Some((*options).into()),
                     )
                     .await?;
                 crate::json::print_json_output(&resp, color_mode)?;
@@ -337,7 +340,10 @@ impl AuthenticationCommands {
                 crate::json::print_json_output(&resp, color_mode)?;
             }
             Self::Logout { options } => {
-                client.authentication().logout(Some(options.into())).await?;
+                client
+                    .authentication()
+                    .logout(Some((*options).into()))
+                    .await?;
             }
             Self::ExpireAll {
                 app_id,
@@ -349,7 +355,7 @@ impl AuthenticationCommands {
                     .expire_all(
                         app_id,
                         application_token_expire_in.unwrap_or_default().into_inner(),
-                        Some(options.into()),
+                        Some((*options).into()),
                     )
                     .await?;
             }
@@ -363,7 +369,7 @@ impl AuthenticationCommands {
                     .stream_portal_access(
                         stream_id,
                         stream_portal_access_in.unwrap_or_default().into_inner(),
-                        Some(options.into()),
+                        Some((*options).into()),
                     )
                     .await?;
                 crate::json::print_json_output(&resp, color_mode)?;
@@ -371,7 +377,7 @@ impl AuthenticationCommands {
             Self::StreamLogout { options } => {
                 client
                     .authentication()
-                    .stream_logout(Some(options.into()))
+                    .stream_logout(Some((*options).into()))
                     .await?;
             }
             Self::StreamExpireAll {
@@ -384,7 +390,7 @@ impl AuthenticationCommands {
                     .stream_expire_all(
                         stream_id,
                         stream_token_expire_in.unwrap_or_default().into_inner(),
-                        Some(options.into()),
+                        Some((*options).into()),
                     )
                     .await?;
             }
@@ -400,7 +406,7 @@ impl AuthenticationCommands {
                         stream_id,
                         sink_id,
                         rotate_poller_token_in.unwrap_or_default().into_inner(),
-                        Some(options.into()),
+                        Some((*options).into()),
                     )
                     .await?;
                 crate::json::print_json_output(&resp, color_mode)?;

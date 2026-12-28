@@ -39,7 +39,7 @@ services:
       POSTGRES_PASSWORD: postgres
 
   pgbouncer:
-    image: "docker.io/edoburu/pgbouncer:v1.25.2-p0"
+    image: "docker.io/edoburu/pgbouncer:v1.26.2-p0"
     pull_policy: missing
     healthcheck:
       test: "pg_isready -h localhost"

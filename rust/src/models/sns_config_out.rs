@@ -19,4 +19,8 @@ pub struct SnsConfigOut {
     #[serde(rename = "externalId")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub external_id: Option<String>,
+
+    #[serde(rename = "endpointUrl")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub endpoint_url: Option<String>,
 }

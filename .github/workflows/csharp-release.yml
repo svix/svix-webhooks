@@ -7,7 +7,7 @@ on:
 jobs:
   dotnet:
     name: C# Release
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     environment: release
     permissions:
       id-token: write

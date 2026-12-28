@@ -34,6 +34,12 @@ pub struct EventTypeCreateOptions {
 }
 
 #[derive(Default)]
+pub struct EventTypeExportOpenapiJsonOptions {
+    /// Maximum number of event types to export.
+    pub limit: Option<u32>,
+}
+
+#[derive(Default)]
 pub struct EventTypeImportOpenapiOptions {
     pub idempotency_key: Option<String>,
 }
@@ -95,6 +101,20 @@ impl<'a> EventType<'a> {
         crate::request::Request::new(http::Method::POST, "/api/v1/event-type")
             .with_optional_header_param("idempotency-key", idempotency_key)
             .with_body_param(event_type_in)
+            .execute(self.cfg)
+            .await
+    }
+
+    /// Exports an OpenAPI specification for event types, suitable for passing
+    /// to a code generator.
+    pub async fn export_openapi_json(
+        &self,
+        options: Option<EventTypeExportOpenapiJsonOptions>,
+    ) -> Result<ExportEventTypeJsonOut> {
+        let EventTypeExportOpenapiJsonOptions { limit } = options.unwrap_or_default();
+
+        crate::request::Request::new(http::Method::GET, "/api/v1/event-type/export/openapi.json")
+            .with_optional_query_param("limit", limit)
             .execute(self.cfg)
             .await
     }

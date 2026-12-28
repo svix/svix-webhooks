@@ -5,7 +5,7 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use aide::axum::{
     ApiRouter,
-    routing::{delete_with, get_with, post_with},
+    routing::{delete_with, get, get_with, post, post_with},
 };
 use axum::{
     Json,
@@ -41,8 +41,8 @@ use crate::{
         utils::{
             ApplicationMsgPath, ApplicationPath, EventTypesQueryParams, JsonStatus, ListResponse,
             ModelIn, ModelOut, PaginationDescending, PaginationLimit, ReversibleIterator,
-            ValidatedJson, ValidatedQuery, filter_and_paginate_time_limited, openapi_tag,
-            validation_error, validation_errors,
+            ValidatedJson, ValidatedQuery, api_not_available_in_oss, api_not_available_in_oss_docs,
+            filter_and_paginate_time_limited, openapi_tag, validation_error, validation_errors,
         },
     },
 };
@@ -210,6 +210,18 @@ pub struct MessageOut {
     pub id: MessageId,
     #[serde(rename = "timestamp")]
     pub created_at: DateTime<Utc>,
+    /// List of free-form tags that can be filtered by when listing messages.
+    ///
+    /// This field currently exists only for compatibility with the Svix Cloud API.
+    /// If you want message tags in Svix Server OSS, please open an issue.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub tags: Option<BTreeSet<String>>,
+    /// The date and time at which the message will be delivered.
+    ///
+    /// This field currently exists only for compatibility with the Svix Cloud API.
+    /// If you want scheduled delivery in Svix Server OSS, please open an issue.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub deliver_at: Option<DateTime<Utc>>,
 }
 
 impl MessageOut {
@@ -244,6 +256,8 @@ impl MessageOut {
             channels: model.channels,
             id: model.id,
             created_at: model.created_at.into(),
+            tags: None,
+            deliver_at: None,
         }
     }
 }
@@ -685,6 +699,46 @@ pub fn router() -> ApiRouter<AppState> {
                 bulk_expunge_message_content_operation,
             ),
             tag,
+        )
+        .api_route_with(
+            "/app/{app_id}/msg/batch",
+            post(api_not_available_in_oss),
+            api_not_available_in_oss_docs,
+        )
+        .api_route_with(
+            "/app/{app_id}/msg/precheck/active",
+            post(api_not_available_in_oss),
+            api_not_available_in_oss_docs,
+        )
+        .api_route_with(
+            "/app/{app_id}/msg/expunge-all-contents",
+            post(api_not_available_in_oss),
+            api_not_available_in_oss_docs,
+        )
+        .api_route_with(
+            "/app/{app_id}/poller/{sink_id}",
+            get(api_not_available_in_oss),
+            api_not_available_in_oss_docs,
+        )
+        .api_route_with(
+            "/app/{app_id}/poller/{sink_id}/consumer/{consumer_id}",
+            get(api_not_available_in_oss),
+            api_not_available_in_oss_docs,
+        )
+        .api_route_with(
+            "/app/{app_id}/poller/{sink_id}/consumer/{consumer_id}/seek",
+            post(api_not_available_in_oss),
+            api_not_available_in_oss_docs,
+        )
+        .api_route_with(
+            "/app/{app_id}/polling-endpoint/{sink_id}/consumer/{consumer_id}",
+            get(api_not_available_in_oss),
+            api_not_available_in_oss_docs,
+        )
+        .api_route_with(
+            "/app/{app_id}/polling-endpoint/{sink_id}/consumer/{consumer_id}/commit",
+            post(api_not_available_in_oss),
+            api_not_available_in_oss_docs,
         )
 }
 

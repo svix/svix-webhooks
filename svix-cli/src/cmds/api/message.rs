@@ -1,4 +1,8 @@
 // this file is @generated
+
+#![allow(unknown_lints)]
+#![allow(clippy::large_unopt_stack_frames)]
+
 use clap::{Args, Subcommand};
 use svix::api::Svix;
 #[allow(unused_imports)]
@@ -175,10 +179,9 @@ pub struct MessageArgs {
     pub command: MessageCommands,
 }
 
-#[allow(clippy::large_enum_variant)]
 #[derive(Subcommand)]
 pub enum MessageCommands {
-    Poller(MessagePollerArgs),
+    Poller(Box<MessagePollerArgs>),
     /// List all of the application's messages.
     ///
     /// The `before` and `after` parameters let you filter all items created before or after a certain date. These can be
@@ -219,7 +222,7 @@ pub enum MessageCommands {
     List {
         app_id: String,
         #[clap(flatten)]
-        options: MessageListOptions,
+        options: Box<MessageListOptions>,
     },
     /// Creates a new message and dispatches it to all of the application's endpoints.
     ///
@@ -278,7 +281,7 @@ pub enum MessageCommands {
         app_id: String,
         message_in: crate::json::JsonOf<MessageIn>,
         #[clap(flatten)]
-        options: MessageCreateOptions,
+        options: Box<MessageCreateOptions>,
     },
     /// Creates one or more messages in a fire-or-forget fashion.
     ///
@@ -322,7 +325,7 @@ pub enum MessageCommands {
         app_id: String,
         batch_create_messages_in: crate::json::JsonOf<BatchCreateMessagesIn>,
         #[clap(flatten)]
-        options: MessageCreateBatchOptions,
+        options: Box<MessageCreateBatchOptions>,
     },
     /// A pre-check call for `message.create` that checks whether any active endpoints are
     /// listening to this message.
@@ -350,7 +353,7 @@ pub enum MessageCommands {
         app_id: String,
         message_precheck_in: crate::json::JsonOf<MessagePrecheckIn>,
         #[clap(flatten)]
-        options: MessagePrecheckOptions,
+        options: Box<MessagePrecheckOptions>,
     },
     /// Get a message by its ID or eventID.
     #[command(help_template = concat!(
@@ -380,7 +383,7 @@ pub enum MessageCommands {
         app_id: String,
         id: String,
         #[clap(flatten)]
-        options: MessageGetOptions,
+        options: Box<MessageGetOptions>,
     },
     /// Delete the given message's payload.
     ///
@@ -423,7 +426,7 @@ pub enum MessageCommands {
         app_id: String,
         bulk_expunge_contents_in: Option<crate::json::JsonOf<BulkExpungeContentsIn>>,
         #[clap(flatten)]
-        options: MessageBulkExpungeContentOptions,
+        options: Box<MessageBulkExpungeContentOptions>,
     },
     /// Delete all message payloads for the application.
     ///
@@ -458,7 +461,7 @@ pub enum MessageCommands {
     ExpungeAllContents {
         app_id: String,
         #[clap(flatten)]
-        options: MessageExpungeAllContentsOptions,
+        options: Box<MessageExpungeAllContentsOptions>,
     },
 }
 
@@ -473,7 +476,10 @@ impl MessageCommands {
                 args.command.exec(client, color_mode).await?;
             }
             Self::List { app_id, options } => {
-                let resp = client.message().list(app_id, Some(options.into())).await?;
+                let resp = client
+                    .message()
+                    .list(app_id, Some((*options).into()))
+                    .await?;
                 crate::json::print_json_output(&resp, color_mode)?;
             }
             Self::Create {
@@ -483,7 +489,7 @@ impl MessageCommands {
             } => {
                 let resp = client
                     .message()
-                    .create(app_id, message_in.into_inner(), Some(options.into()))
+                    .create(app_id, message_in.into_inner(), Some((*options).into()))
                     .await?;
                 crate::json::print_json_output(&resp, color_mode)?;
             }
@@ -497,7 +503,7 @@ impl MessageCommands {
                     .create_batch(
                         app_id,
                         batch_create_messages_in.into_inner(),
-                        Some(options.into()),
+                        Some((*options).into()),
                     )
                     .await?;
                 crate::json::print_json_output(&resp, color_mode)?;
@@ -512,7 +518,7 @@ impl MessageCommands {
                     .precheck(
                         app_id,
                         message_precheck_in.into_inner(),
-                        Some(options.into()),
+                        Some((*options).into()),
                     )
                     .await?;
                 crate::json::print_json_output(&resp, color_mode)?;
@@ -524,7 +530,7 @@ impl MessageCommands {
             } => {
                 let resp = client
                     .message()
-                    .get(app_id, id, Some(options.into()))
+                    .get(app_id, id, Some((*options).into()))
                     .await?;
                 crate::json::print_json_output(&resp, color_mode)?;
             }
@@ -541,7 +547,7 @@ impl MessageCommands {
                     .bulk_expunge_content(
                         app_id,
                         bulk_expunge_contents_in.unwrap_or_default().into_inner(),
-                        Some(options.into()),
+                        Some((*options).into()),
                     )
                     .await?;
                 crate::json::print_json_output(&resp, color_mode)?;
@@ -549,7 +555,7 @@ impl MessageCommands {
             Self::ExpungeAllContents { app_id, options } => {
                 let resp = client
                     .message()
-                    .expunge_all_contents(app_id, Some(options.into()))
+                    .expunge_all_contents(app_id, Some((*options).into()))
                     .await?;
                 crate::json::print_json_output(&resp, color_mode)?;
             }

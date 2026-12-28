@@ -1,5 +1,8 @@
 use aide::{
-    axum::{ApiRouter, routing::post_with},
+    axum::{
+        ApiRouter,
+        routing::{get, patch, post, post_with},
+    },
     transform::TransformOperation,
 };
 use axum::{
@@ -21,7 +24,10 @@ use crate::{
             application::{ApplicationIn, create_app_from_app_in},
             message::validate_create_app_uid,
         },
-        utils::{ApplicationPath, ValidatedJson, api_not_implemented, openapi_tag},
+        utils::{
+            ApplicationPath, ValidatedJson, api_not_available_in_oss,
+            api_not_available_in_oss_docs, api_not_implemented, openapi_tag,
+        },
     },
 };
 
@@ -153,5 +159,30 @@ pub fn router() -> ApiRouter<AppState> {
             "/auth/app-portal-access/{app_id}",
             post_with(app_portal_access, app_portal_access_operation),
             tag,
+        )
+        .api_route_with(
+            "/auth/whoami",
+            get(api_not_available_in_oss),
+            api_not_available_in_oss_docs,
+        )
+        .api_route_with(
+            "/auth/app/{app_id}/expire-all",
+            post(api_not_available_in_oss),
+            api_not_available_in_oss_docs,
+        )
+        .api_route_with(
+            "/management/authentication/{env_id}/api-token",
+            post(api_not_available_in_oss),
+            api_not_available_in_oss_docs,
+        )
+        .api_route_with(
+            "/management/authentication/{env_id}/api-token/{key_id}",
+            patch(api_not_available_in_oss),
+            api_not_available_in_oss_docs,
+        )
+        .api_route_with(
+            "/management/authentication/{env_id}/api-token/{key_id}/expire",
+            post(api_not_available_in_oss),
+            api_not_available_in_oss_docs,
         )
 }

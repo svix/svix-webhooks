@@ -10,13 +10,19 @@ class StreamEventTypeIn implements \JsonSerializable
     private array $setFields = [];
 
     /**
-     * @param string            $name         The event type's name
+     * @param string            $name              The event type's name
      * @param list<string>|null $featureFlags
+     * @param string|null       $featureFlagsQuery Array value filter for feature flags.
+     *
+     * Mutually exclusive with `feature_flags`. See [docs] for the filter syntax.
+     *
+     * [docs]: https://docs.svix.com/array-value-filters
      */
     private function __construct(
         public readonly string $name,
         public readonly ?string $description = null,
         public readonly ?array $featureFlags = null,
+        public readonly ?string $featureFlagsQuery = null,
         public readonly ?bool $deprecated = null,
         public readonly ?bool $archived = null,
         array $setFields = [],
@@ -34,6 +40,7 @@ class StreamEventTypeIn implements \JsonSerializable
             name: $name,
             description: null,
             featureFlags: null,
+            featureFlagsQuery: null,
             deprecated: null,
             archived: null,
             setFields: ['name' => true]
@@ -49,6 +56,7 @@ class StreamEventTypeIn implements \JsonSerializable
             name: $this->name,
             description: $description,
             featureFlags: $this->featureFlags,
+            featureFlagsQuery: $this->featureFlagsQuery,
             deprecated: $this->deprecated,
             archived: $this->archived,
             setFields: $setFields
@@ -64,6 +72,23 @@ class StreamEventTypeIn implements \JsonSerializable
             name: $this->name,
             description: $this->description,
             featureFlags: $featureFlags,
+            featureFlagsQuery: $this->featureFlagsQuery,
+            deprecated: $this->deprecated,
+            archived: $this->archived,
+            setFields: $setFields
+        );
+    }
+
+    public function withFeatureFlagsQuery(?string $featureFlagsQuery): self
+    {
+        $setFields = $this->setFields;
+        $setFields['featureFlagsQuery'] = true;
+
+        return new self(
+            name: $this->name,
+            description: $this->description,
+            featureFlags: $this->featureFlags,
+            featureFlagsQuery: $featureFlagsQuery,
             deprecated: $this->deprecated,
             archived: $this->archived,
             setFields: $setFields
@@ -79,6 +104,7 @@ class StreamEventTypeIn implements \JsonSerializable
             name: $this->name,
             description: $this->description,
             featureFlags: $this->featureFlags,
+            featureFlagsQuery: $this->featureFlagsQuery,
             deprecated: $deprecated,
             archived: $this->archived,
             setFields: $setFields
@@ -94,6 +120,7 @@ class StreamEventTypeIn implements \JsonSerializable
             name: $this->name,
             description: $this->description,
             featureFlags: $this->featureFlags,
+            featureFlagsQuery: $this->featureFlagsQuery,
             deprecated: $this->deprecated,
             archived: $archived,
             setFields: $setFields
@@ -110,6 +137,9 @@ class StreamEventTypeIn implements \JsonSerializable
         }
         if (isset($this->setFields['featureFlags'])) {
             $data['featureFlags'] = $this->featureFlags;
+        }
+        if (isset($this->setFields['featureFlagsQuery'])) {
+            $data['featureFlagsQuery'] = $this->featureFlagsQuery;
         }
         if (null !== $this->deprecated) {
             $data['deprecated'] = $this->deprecated;
@@ -130,6 +160,7 @@ class StreamEventTypeIn implements \JsonSerializable
             name: \Svix\Utils::deserializeString($data, 'name', true, 'StreamEventTypeIn'),
             description: \Svix\Utils::deserializeString($data, 'description', false, 'StreamEventTypeIn'),
             featureFlags: \Svix\Utils::getValFromJson($data, 'featureFlags', false, 'StreamEventTypeIn'),
+            featureFlagsQuery: \Svix\Utils::deserializeString($data, 'featureFlagsQuery', false, 'StreamEventTypeIn'),
             deprecated: \Svix\Utils::deserializeBool($data, 'deprecated', false, 'StreamEventTypeIn'),
             archived: \Svix\Utils::deserializeBool($data, 'archived', false, 'StreamEventTypeIn')
         );

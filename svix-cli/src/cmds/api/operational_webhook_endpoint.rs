@@ -1,4 +1,8 @@
 // this file is @generated
+
+#![allow(unknown_lints)]
+#![allow(clippy::large_unopt_stack_frames)]
+
 use clap::{Args, Subcommand};
 use svix::api::Svix;
 #[allow(unused_imports)]
@@ -73,7 +77,6 @@ pub struct OperationalWebhookEndpointArgs {
     pub command: OperationalWebhookEndpointCommands,
 }
 
-#[allow(clippy::large_enum_variant)]
 #[derive(Subcommand)]
 pub enum OperationalWebhookEndpointCommands {
     /// List operational webhook endpoints.
@@ -105,7 +108,7 @@ pub enum OperationalWebhookEndpointCommands {
 }\n")]
     List {
         #[clap(flatten)]
-        options: OperationalWebhookEndpointListOptions,
+        options: Box<OperationalWebhookEndpointListOptions>,
     },
     /// Create an operational webhook endpoint.
     #[command(help_template = concat!(
@@ -146,7 +149,7 @@ pub enum OperationalWebhookEndpointCommands {
     Create {
         operational_webhook_endpoint_in: crate::json::JsonOf<OperationalWebhookEndpointIn>,
         #[clap(flatten)]
-        options: OperationalWebhookEndpointCreateOptions,
+        options: Box<OperationalWebhookEndpointCreateOptions>,
     },
     /// Get an operational webhook endpoint.
     #[command(help_template = concat!(
@@ -255,7 +258,7 @@ pub enum OperationalWebhookEndpointCommands {
         operational_webhook_endpoint_secret_in:
             Option<crate::json::JsonOf<OperationalWebhookEndpointSecretIn>>,
         #[clap(flatten)]
-        options: OperationalWebhookEndpointRotateSecretOptions,
+        options: Box<OperationalWebhookEndpointRotateSecretOptions>,
     },
     /// Get the additional headers to be sent with the operational webhook.
     #[command(help_template = concat!(
@@ -309,7 +312,7 @@ impl OperationalWebhookEndpointCommands {
                 let resp = client
                     .operational_webhook()
                     .endpoint()
-                    .list(Some(options.into()))
+                    .list(Some((*options).into()))
                     .await?;
                 crate::json::print_json_output(&resp, color_mode)?;
             }
@@ -322,7 +325,7 @@ impl OperationalWebhookEndpointCommands {
                     .endpoint()
                     .create(
                         operational_webhook_endpoint_in.into_inner(),
-                        Some(options.into()),
+                        Some((*options).into()),
                     )
                     .await?;
                 crate::json::print_json_output(&resp, color_mode)?;
@@ -377,7 +380,7 @@ impl OperationalWebhookEndpointCommands {
                         operational_webhook_endpoint_secret_in
                             .unwrap_or_default()
                             .into_inner(),
-                        Some(options.into()),
+                        Some((*options).into()),
                     )
                     .await?;
             }

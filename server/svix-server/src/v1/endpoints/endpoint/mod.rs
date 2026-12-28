@@ -9,7 +9,7 @@ use std::collections::{HashMap, HashSet};
 
 use aide::axum::{
     ApiRouter,
-    routing::{get_with, post_with},
+    routing::{get, get_with, post, post_with},
 };
 use axum::{
     Json,
@@ -43,13 +43,15 @@ use crate::{
     },
     error::{self, HttpError},
     v1::utils::{
-        ApplicationEndpointPath, ModelIn, ValidatedJson, openapi_tag,
+        ApplicationEndpointPath, ModelIn, ValidatedJson, api_not_available_in_oss,
+        api_not_available_in_oss_docs, openapi_tag,
         patch::{
             UnrequiredField, UnrequiredNullableField, patch_field_non_nullable,
             patch_field_nullable,
         },
-        validate_no_control_characters, validate_no_control_characters_unrequired,
-        validation_error,
+        validate_array_value_filter_unsupported,
+        validate_array_value_filter_unsupported_unrequired, validate_no_control_characters,
+        validate_no_control_characters_unrequired, validation_error,
     },
 };
 
@@ -194,6 +196,15 @@ pub struct EndpointIn {
     #[schemars(example = "example_channel_set", length(min = 1, max = 10))]
     pub channels: Option<EventChannelSet>,
 
+    /// Array value filter for message channels this endpoint listens to.
+    ///
+    /// This field currently exists only for compatibility with the Svix Cloud API.
+    /// Svix Server OSS rejects requests that set it.
+    /// If you want array value filters in Svix Server OSS, please open an issue.
+    #[validate(custom(function = "validate_array_value_filter_unsupported"))]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub channels_query: Option<String>,
+
     #[validate(nested)]
     #[serde(default)]
     #[serde(rename = "secret")]
@@ -233,6 +244,7 @@ impl ModelIn for EndpointIn {
             disabled,
             event_types: event_types_ids,
             channels,
+            channels_query: _,
             key: _,
             metadata: _,
         } = self;
@@ -303,6 +315,15 @@ struct EndpointUpdate {
     #[schemars(example = "example_channel_set", length(min = 1, max = 10))]
     pub channels: Option<EventChannelSet>,
 
+    /// Array value filter for message channels this endpoint listens to.
+    ///
+    /// This field currently exists only for compatibility with the Svix Cloud API.
+    /// Svix Server OSS rejects requests that set it.
+    /// If you want array value filters in Svix Server OSS, please open an issue.
+    #[validate(custom(function = "validate_array_value_filter_unsupported"))]
+    #[serde(default)]
+    pub channels_query: Option<String>,
+
     #[serde(default)]
     pub metadata: Metadata,
 }
@@ -321,6 +342,7 @@ impl ModelIn for EndpointUpdate {
             disabled,
             event_types: event_types_ids,
             channels,
+            channels_query: _,
             metadata: _,
         } = self;
 
@@ -347,6 +369,7 @@ impl EndpointUpdate {
             disabled,
             event_types: event_types_ids,
             channels,
+            channels_query,
             metadata,
         } = self;
 
@@ -360,6 +383,7 @@ impl EndpointUpdate {
             disabled,
             event_types: event_types_ids,
             channels,
+            channels_query,
             metadata,
 
             key: None,
@@ -416,6 +440,15 @@ pub struct EndpointPatch {
     #[serde(default, skip_serializing_if = "UnrequiredNullableField::is_absent")]
     pub channels: UnrequiredNullableField<EventChannelSet>,
 
+    /// Array value filter for message channels this endpoint listens to.
+    ///
+    /// This field currently exists only for compatibility with the Svix Cloud API.
+    /// Svix Server OSS rejects requests that set it.
+    /// If you want array value filters in Svix Server OSS, please open an issue.
+    #[validate(custom(function = "validate_array_value_filter_unsupported_unrequired"))]
+    #[serde(default, skip_serializing_if = "UnrequiredNullableField::is_absent")]
+    pub channels_query: UnrequiredNullableField<String>,
+
     #[serde(default)]
     #[serde(skip_serializing_if = "UnrequiredField::is_absent")]
     pub metadata: UnrequiredField<Metadata>,
@@ -435,6 +468,7 @@ impl ModelIn for EndpointPatch {
             disabled,
             event_types: event_types_ids,
             channels,
+            channels_query: _,
             metadata: _,
         } = self;
 
@@ -524,6 +558,12 @@ pub struct EndpointOutCommon {
     /// List of message channels this endpoint listens to (omit for all)
     #[schemars(example = "example_channel_set", length(min = 1, max = 10))]
     pub channels: Option<EventChannelSet>,
+    /// Array value filter for message channels this endpoint listens to.
+    ///
+    /// This field currently exists only for compatibility with the Svix Cloud API.
+    /// If you want array value filters in Svix Server OSS, please open an issue.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub channels_query: Option<String>,
     pub created_at: DateTime<Utc>,
     pub updated_at: DateTime<Utc>,
     /// When the endpoint expires, if ever.
@@ -547,6 +587,7 @@ impl From<endpoint::Model> for EndpointOutCommon {
             event_types: model.event_types_ids.clone(),
             filter_types: model.event_types_ids,
             channels: model.channels,
+            channels_query: None,
             created_at: model.created_at.into(),
             updated_at: model.updated_at.into(),
             expiry: None,
@@ -964,6 +1005,50 @@ pub fn router() -> ApiRouter<AppState> {
                 headers::update_endpoint_headers_operation,
             ),
             tag,
+        )
+        .api_route_with(
+            "/app/{app_id}/endpoint/{endpoint_id}/transformation",
+            get(api_not_available_in_oss).patch(api_not_available_in_oss),
+            api_not_available_in_oss_docs,
+        )
+        .api_route_with(
+            "/app/{app_id}/endpoint/{endpoint_id}/replay-missing",
+            post(api_not_available_in_oss),
+            api_not_available_in_oss_docs,
+        )
+        .api_route_with(
+            "/app/{app_id}/endpoint/{endpoint_id}/bulk-replay",
+            post(api_not_available_in_oss),
+            api_not_available_in_oss_docs,
+        )
+        .api_route_with(
+            "/app/{app_id}/endpoint/{endpoint_id}/oauth",
+            get(api_not_available_in_oss)
+                .put(api_not_available_in_oss)
+                .delete(api_not_available_in_oss),
+            api_not_available_in_oss_docs,
+        )
+        .api_route_with(
+            "/app/{app_id}/endpoint/{endpoint_id}/mtls",
+            get(api_not_available_in_oss)
+                .put(api_not_available_in_oss)
+                .delete(api_not_available_in_oss),
+            api_not_available_in_oss_docs,
+        )
+        .api_route_with(
+            "/app/{app_id}/endpoint/{endpoint_id}/attempt-stats",
+            get(api_not_available_in_oss),
+            api_not_available_in_oss_docs,
+        )
+        .api_route_with(
+            "/app/{app_id}/mcp-events/subscribe",
+            post(api_not_available_in_oss),
+            api_not_available_in_oss_docs,
+        )
+        .api_route_with(
+            "/app/{app_id}/mcp-events/unsubscribe",
+            post(api_not_available_in_oss),
+            api_not_available_in_oss_docs,
         )
 }
 

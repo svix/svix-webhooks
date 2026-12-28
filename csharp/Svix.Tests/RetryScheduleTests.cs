@@ -85,6 +85,38 @@ namespace Svix.Tests
         }
 
         [Fact]
+        public void Http408RequestTimeoutIsRetriedAndLaterSuccessIsReturned()
+        {
+            var lockedClient = new SvixClient(
+                "",
+                new SvixOptions(baseUrl, retryScheduleMilliseconds: new List<int> { 1 })
+            );
+            stub.Given(Request.Create().WithPath("/api/v1/app"))
+                .InScenario("http-408")
+                .WillSetStateTo("unlocked")
+                .RespondWith(Response.Create().WithStatusCode(408).WithBody("{}"));
+            stub.Given(Request.Create().WithPath("/api/v1/app"))
+                .InScenario("http-408")
+                .WhenStateIs("unlocked")
+                .RespondWith(
+                    Response
+                        .Create()
+                        .WithStatusCode(200)
+                        .WithBody("""{"data":[],"iterator":null,"prevIterator":null,"done":true}""")
+                );
+
+            var result = lockedClient.Application.List();
+
+            Assert.Empty(result.Data);
+            Assert.True(result.Done);
+            Assert.Equal(2, stub.LogEntries.Count);
+            Assert.Throws<KeyNotFoundException>(() =>
+                stub.LogEntries[0].RequestMessage.Headers["svix-retry-count"]
+            );
+            Assert.Equal("1", stub.LogEntries[1].RequestMessage.Headers["svix-retry-count"]);
+        }
+
+        [Fact]
         public void Http423LockedIsRetriedAndLaterSuccessIsReturned()
         {
             var lockedClient = new SvixClient(

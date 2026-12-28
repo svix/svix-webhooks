@@ -5,7 +5,7 @@ use colored_json::{Color, ColorMode, ColoredFormatter, PrettyFormatter};
 use serde::{de::DeserializeOwned, Serialize};
 
 #[derive(Clone, Debug, Default, PartialEq)]
-pub struct JsonOf<T>(T);
+pub struct JsonOf<T>(Box<T>);
 
 impl<T: DeserializeOwned> FromStr for JsonOf<T> {
     type Err = Error;
@@ -17,19 +17,19 @@ impl<T: DeserializeOwned> FromStr for JsonOf<T> {
             stdin
                 .read_to_string(&mut input)
                 .context("Error reading stdin for '-' argument")?;
-            Ok(JsonOf(serde_json::from_str(&input)?))
+            Ok(JsonOf(Box::new(serde_json::from_str(&input)?)))
         } else if let Some(remainder) = s.strip_prefix("@") {
             let bytes = fs_err::read(remainder)?;
-            Ok(JsonOf(serde_json::from_slice(&bytes)?))
+            Ok(JsonOf(Box::new(serde_json::from_slice(&bytes)?)))
         } else {
-            Ok(JsonOf(serde_json::from_str(s)?))
+            Ok(JsonOf(Box::new(serde_json::from_str(s)?)))
         }
     }
 }
 
 impl<T> JsonOf<T> {
     pub fn into_inner(self) -> T {
-        self.0
+        *self.0
     }
 }
 

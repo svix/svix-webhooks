@@ -1,0 +1,4 @@
+services:
+  backend:
+    environment:
+      SVIX_JWT_SECRET: "x"

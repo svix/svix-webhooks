@@ -29,6 +29,7 @@ public class ConnectorPatch {
     @JsonProperty private MaybeUnset<Set<String>> allowedEventTypes;
     @JsonProperty private String transformation;
     @JsonProperty private MaybeUnset<Set<String>> featureFlags;
+    @JsonProperty private MaybeUnset<String> featureFlagsQuery;
 
     public ConnectorPatch() {}
 
@@ -209,6 +210,32 @@ public class ConnectorPatch {
 
     public void setFeatureFlags(Set<String> featureFlags) {
         this.featureFlags = new MaybeUnset<>(featureFlags);
+    }
+
+    public ConnectorPatch featureFlagsQuery(String featureFlagsQuery) {
+        this.featureFlagsQuery = new MaybeUnset<>(featureFlagsQuery);
+        return this;
+    }
+
+    /**
+     * Array value filter for feature flags.
+     *
+     * <p>Mutually exclusive with `feature_flags`. See [docs] for the filter syntax.
+     *
+     * <p>[docs]: https://docs.svix.com/array-value-filters
+     *
+     * @return featureFlagsQuery
+     */
+    @javax.annotation.Nullable
+    public String getFeatureFlagsQuery() {
+        if (featureFlagsQuery == null) {
+            return null;
+        }
+        return featureFlagsQuery.getValue();
+    }
+
+    public void setFeatureFlagsQuery(String featureFlagsQuery) {
+        this.featureFlagsQuery = new MaybeUnset<>(featureFlagsQuery);
     }
 
     /**

@@ -11,4 +11,10 @@ type StreamEventTypeOut struct {
 	Deprecated   bool      `json:"deprecated"`
 	Archived     bool      `json:"archived"`
 	FeatureFlags []string  `json:"featureFlags,omitempty"`
+	// Array value filter for feature flags.
+	//
+	// Mutually exclusive with `feature_flags`. See [docs] for the filter syntax.
+	//
+	// [docs]: https://docs.svix.com/array-value-filters
+	FeatureFlagsQuery *string `json:"featureFlagsQuery,omitempty"`
 }

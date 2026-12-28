@@ -25,8 +25,8 @@ opentelemetry.workspace = true
 opentelemetry-otlp.workspace = true
 opentelemetry_sdk.workspace = true
 reqwest = { version = "0.13.4", features = ["json"] }
-rquickjs = { version = "0.14.0", features = ["allocator", "std", "chrono", "loader", "macro", "phf", "bytes", "futures", "parallel", "array-buffer"] }
-rquickjs-serde = "0.8.0"
+rquickjs = { version = "0.15.0", features = ["allocator", "std", "chrono", "loader", "macro", "phf", "bytes", "futures", "parallel", "array-buffer"] }
+rquickjs-serde = "0.9.0"
 serde.workspace = true
 serde-saphyr = "2"
 serde_json.workspace = true

@@ -2423,3 +2423,62 @@ async fn test_send_example() {
     let msg = receiver.data_recv.recv().await.unwrap();
     assert_eq!(msg, serde_json::json!({ "success": true }));
 }
+
+/// Svix Server OSS does not support array value filters, so it must reject
+/// `channelsQuery` instead of ignoring it.
+#[tokio::test]
+async fn test_endpoint_channels_query_is_rejected() {
+    let (client, _jh) = start_svix_server().await;
+
+    let app = create_test_app(&client, "v1EndpointChannelsQueryTestApp")
+        .await
+        .unwrap()
+        .id;
+    let ep = create_test_endpoint(&client, &app, "http://www.example.com")
+        .await
+        .unwrap()
+        .id;
+
+    let _: IgnoredAny = client
+        .post(
+            &format!("api/v1/app/{app}/endpoint/"),
+            json!({
+                "url": "http://www.example.com",
+                "channelsQuery": "project_1337",
+            }),
+            StatusCode::UNPROCESSABLE_ENTITY,
+        )
+        .await
+        .unwrap();
+
+    let _: IgnoredAny = client
+        .put(
+            &format!("api/v1/app/{app}/endpoint/{ep}/"),
+            json!({
+                "url": "http://www.example.com",
+                "channelsQuery": "project_1337",
+            }),
+            StatusCode::UNPROCESSABLE_ENTITY,
+        )
+        .await
+        .unwrap();
+
+    let _: IgnoredAny = client
+        .patch(
+            &format!("api/v1/app/{app}/endpoint/{ep}/"),
+            json!({ "channelsQuery": "project_1337" }),
+            StatusCode::UNPROCESSABLE_ENTITY,
+        )
+        .await
+        .unwrap();
+
+    // A null value sets no filter, so the server accepts it.
+    let _: IgnoredAny = client
+        .patch(
+            &format!("api/v1/app/{app}/endpoint/{ep}/"),
+            json!({ "channelsQuery": null }),
+            StatusCode::OK,
+        )
+        .await
+        .unwrap();
+}

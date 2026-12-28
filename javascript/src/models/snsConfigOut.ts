@@ -6,6 +6,7 @@ export interface SnsConfigOut {
   accessKeyId?: string | null;
   roleArn?: string | null;
   externalId?: string | null;
+  endpointUrl?: string | null;
 }
 
 export const SnsConfigOutSerializer = {
@@ -16,6 +17,7 @@ export const SnsConfigOutSerializer = {
       accessKeyId: object["accessKeyId"],
       roleArn: object["roleArn"],
       externalId: object["externalId"],
+      endpointUrl: object["endpointUrl"],
     };
   },
 
@@ -26,6 +28,7 @@ export const SnsConfigOutSerializer = {
       accessKeyId: self.accessKeyId,
       roleArn: self.roleArn,
       externalId: self.externalId,
+      endpointUrl: self.endpointUrl,
     };
   },
 };

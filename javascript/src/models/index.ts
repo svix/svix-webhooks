@@ -114,6 +114,7 @@ export { type EventTypeIn } from "./eventTypeIn";
 export { type EventTypeOut } from "./eventTypeOut";
 export { type EventTypePatch } from "./eventTypePatch";
 export { type EventTypeUpsertIn } from "./eventTypeUpsertIn";
+export { type ExportEventTypeJsonOut } from "./exportEventTypeJsonOut";
 export { type ExpungeAllContentsOut } from "./expungeAllContentsOut";
 export { type FifoEndpointConfigIn } from "./fifoEndpointConfigIn";
 export { type GenericWebhookConfig } from "./genericWebhookConfig";

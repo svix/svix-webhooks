@@ -1,4 +1,8 @@
 // this file is @generated
+
+#![allow(unknown_lints)]
+#![allow(clippy::large_unopt_stack_frames)]
+
 use clap::{Args, Subcommand};
 use svix::api::Svix;
 #[allow(unused_imports)]
@@ -37,7 +41,6 @@ pub struct EndpointMcpEventsArgs {
     pub command: EndpointMcpEventsCommands,
 }
 
-#[allow(clippy::large_enum_variant)]
 #[derive(Subcommand)]
 pub enum EndpointMcpEventsCommands {
     /// Create or refresh an MCP Events subscription.
@@ -74,7 +77,7 @@ pub enum EndpointMcpEventsCommands {
         app_id: String,
         mcp_events_subscribe_in: crate::json::JsonOf<McpEventsSubscribeIn>,
         #[clap(flatten)]
-        options: EndpointMcpEventsSubscribeOptions,
+        options: Box<EndpointMcpEventsSubscribeOptions>,
     },
     /// Stop an MCP Events subscription.
     ///
@@ -114,7 +117,7 @@ pub enum EndpointMcpEventsCommands {
         app_id: String,
         mcp_events_unsubscribe_in: crate::json::JsonOf<McpEventsUnsubscribeIn>,
         #[clap(flatten)]
-        options: EndpointMcpEventsUnsubscribeOptions,
+        options: Box<EndpointMcpEventsUnsubscribeOptions>,
     },
 }
 
@@ -136,7 +139,7 @@ impl EndpointMcpEventsCommands {
                     .subscribe(
                         app_id,
                         mcp_events_subscribe_in.into_inner(),
-                        Some(options.into()),
+                        Some((*options).into()),
                     )
                     .await?;
                 crate::json::print_json_output(&resp, color_mode)?;
@@ -152,7 +155,7 @@ impl EndpointMcpEventsCommands {
                     .unsubscribe(
                         app_id,
                         mcp_events_unsubscribe_in.into_inner(),
-                        Some(options.into()),
+                        Some((*options).into()),
                     )
                     .await?;
                 crate::json::print_json_output(&resp, color_mode)?;
