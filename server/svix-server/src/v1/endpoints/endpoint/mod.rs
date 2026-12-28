@@ -1050,6 +1050,16 @@ pub fn router() -> ApiRouter<AppState> {
             post(api_not_available_in_oss),
             api_not_available_in_oss_docs,
         )
+        .api_route_with(
+            "/app/{app_id}/mcp-events/poll",
+            post(api_not_available_in_oss),
+            api_not_available_in_oss_docs,
+        )
+        .api_route_with(
+            "/app/{app_id}/mcp-events/poll/unsubscribe",
+            post(api_not_available_in_oss),
+            api_not_available_in_oss_docs,
+        )
 }
 
 #[cfg(test)]
