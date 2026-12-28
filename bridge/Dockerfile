@@ -7,7 +7,7 @@
 FROM cgr.dev/chainguard/wolfi-base@sha256:0832f44406b8c9adac5783a829e2cae1daa7a7f32f56e61135f13151995385fc AS build
 SHELL ["/bin/sh", "-eux", "-c"]
 RUN --mount=target=/var/cache/apk,type=cache,sharing=locked --mount=target=/tmp,type=cache,sharing=locked <<EOF
-    apk add rust~1.98.1 \
+    apk add rust~1.100.1 \
         build-base~1 \
         openssl-dev~4 \
         zlib-dev~1.4 \
