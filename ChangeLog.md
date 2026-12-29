@@ -6,12 +6,18 @@ The Svix Server changelog has moved to [server/ChangeLog.md](./server/ChangeLog.
 The Svix Bridge changelog has moved to [bridge/ChangeLog.md](./bridge/ChangeLog.md).
 
 ## Unreleased
+
+## Version 2.12.0
+* **Note for Svix Server OSS users:** Upgrade the server to v1.107.1 before you upgrade to this version of the SDKs
 * Libs/Go: Don't modify the caller's `HTTPClient` when `TransportWrapper` is set
 * Libs: Add Azure Service Bus as a stream sink and destination type
 * Libs/All **(Breaking)**: Add the `terminate` option to `endpoint.mcpEvents.unsubscribe`, which now returns `McpEventsUnsubscribeOut`
+* Libs/All: Add `endpoint.mcpEvents.poll` and `endpoint.mcpEvents.pollUnsubscribe`
 * Libs/All **(Breaking)**: `ingest.source.rotateToken` now takes a `RotateTokenIn` argument with an optional grace period. The old token stays valid for 24 hours by default
 * Libs/All: Retry on HTTP 408 (request timeout)
 * Libs: Message and attempt list filters for channels and tags now accept array value filters
+* Libs/All: Add `channelsQuery` to endpoints, an array value filter for message channels. Svix Server OSS does not
+  support this filter and rejects requests that set it
 * Libs/C#: Use the token's region for the server URL when `SvixOptions` is passed without a `serverUrl`
 * Libs/Ruby: Drop support for Ruby 3.2, which is EOL upstream
 * Libs/Ruby: Don't convert the caller's `Time` values to UTC in place when serializing requests
