@@ -693,7 +693,7 @@
                     "Authentication"
                 ],
                 "summary": "List Org Group Tokens",
-                "description": "List all org group API tokens.",
+                "description": "List all org group API keys.",
                 "operationId": "v1.authentication.org-group-admin-token.list",
                 "parameters": [
                     {
@@ -744,7 +744,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/ListResponse_GlobalApiTokenCensoredOut_"
+                                    "$ref": "#/components/schemas/ListResponse_GlobalApiKeyCensoredOut_"
                                 }
                             }
                         }
@@ -974,7 +974,7 @@
                     "content": {
                         "application/json": {
                             "schema": {
-                                "$ref": "#/components/schemas/ApiTokenUpdate"
+                                "$ref": "#/components/schemas/ApiKeyUpdate"
                             }
                         }
                     },
@@ -986,7 +986,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/GlobalApiTokenCensoredOut"
+                                    "$ref": "#/components/schemas/GlobalApiKeyCensoredOut"
                                 }
                             }
                         }
@@ -1076,7 +1076,7 @@
                     "Authentication"
                 ],
                 "summary": "Expire Org Group Token",
-                "description": "Expire the selected API Token.",
+                "description": "Expire the selected API key.",
                 "operationId": "v1.authentication.org-group-admin-token.expire",
                 "parameters": [
                     {
@@ -1108,7 +1108,7 @@
                     "content": {
                         "application/json": {
                             "schema": {
-                                "$ref": "#/components/schemas/ApiTokenExpireIn"
+                                "$ref": "#/components/schemas/ApiKeyExpireIn"
                             }
                         }
                     },
@@ -2870,14 +2870,14 @@
                 "x-internal": true
             }
         },
-        "/api/v1/management/authentication/{env_id}/api-token/{key_id}/expire": {
+        "/api/v1/management/authentication/{env_id}/api-key/{key_id}/expire": {
             "post": {
                 "tags": [
-                    "Authentication"
+                    "API Key"
                 ],
-                "summary": "Expire Api Token",
-                "description": "Expire the selected API Token.",
-                "operationId": "v1.management.authentication.expire-api-token",
+                "summary": "Expire API Key",
+                "description": "Expire the selected API key.",
+                "operationId": "v1.management.authentication.api-key.expire",
                 "parameters": [
                     {
                         "in": "path",
@@ -2923,7 +2923,7 @@
                     "content": {
                         "application/json": {
                             "schema": {
-                                "$ref": "#/components/schemas/ApiTokenExpireIn"
+                                "$ref": "#/components/schemas/ApiKeyExpireIn"
                             }
                         }
                     },
@@ -3009,17 +3009,83 @@
                         "HTTPBearer": []
                     }
                 ],
-                "x-internal": true
+                "x-codeSamples": [
+                    {
+                        "lang": "TypeScript",
+                        "label": "JavaScript",
+                        "source": "await svix.management.authentication.apiKey.expire(\"env_id\", \"key_id\", {\n  expiry: 60,\n});"
+                    },
+                    {
+                        "lang": "TypeScript",
+                        "label": "TypeScript",
+                        "source": "await svix.management.authentication.apiKey.expire(\"env_id\", \"key_id\", {\n  expiry: 60,\n});"
+                    },
+                    {
+                        "lang": "Python",
+                        "label": "Python",
+                        "source": "svix.management.authentication.api_key.expire(\n    \"env_id\",\n    \"key_id\",\n    ApiKeyExpireIn(\n        expiry=60,\n    ),\n)"
+                    },
+                    {
+                        "lang": "Python",
+                        "label": "Python (Async)",
+                        "source": "await svix.management.authentication.api_key.expire(\n    \"env_id\",\n    \"key_id\",\n    ApiKeyExpireIn(\n        expiry=60,\n    ),\n)"
+                    },
+                    {
+                        "lang": "Go",
+                        "label": "Go",
+                        "source": "err := svix.Management.Authentication.ApiKey.Expire(\n\tctx,\n\t\"env_id\",\n\t\"key_id\",\n\tApiKeyExpireIn{Expiry: new(int32(60))},\n\tnil,\n)"
+                    },
+                    {
+                        "lang": "Kotlin",
+                        "label": "Kotlin",
+                        "source": "svix.management.authentication.apiKey.expire(\n    \"env_id\",\n    \"key_id\",\n    ApiKeyExpireIn(expiry = 60),\n)"
+                    },
+                    {
+                        "lang": "Java",
+                        "label": "Java",
+                        "source": "svix.getManagement()\n        .getAuthentication()\n        .getApiKey()\n        .expire(\"env_id\", \"key_id\", new ApiKeyExpireIn().expiry(60));"
+                    },
+                    {
+                        "lang": "Ruby",
+                        "label": "Ruby",
+                        "source": "response = svix.management.authentication.api_key.expire(\"env_id\", \"key_id\", {expiry: 60})"
+                    },
+                    {
+                        "lang": "Rust",
+                        "label": "Rust",
+                        "source": "svix.management()\n    .authentication()\n    .api_key()\n    .expire(\n        \"env_id\".to_owned(),\n        \"key_id\".to_owned(),\n        ApiKeyExpireIn { expiry: Some(60) },\n        None,\n    )\n    .await?;"
+                    },
+                    {
+                        "lang": "C#",
+                        "label": "C#",
+                        "source": "var response = svix.Management.Authentication.ApiKey.Expire(\n    \"env_id\",\n    \"key_id\",\n    new ApiKeyExpireIn { Expiry = 60 }\n);"
+                    },
+                    {
+                        "lang": "PHP",
+                        "label": "PHP",
+                        "source": "$svix->management->authentication->apiKey->expire(\n    \"env_id\",\n    \"key_id\",\n    ApiKeyExpireIn::create()\n    ->withExpiry(60)\n);"
+                    },
+                    {
+                        "lang": "Shell",
+                        "label": "CLI",
+                        "source": "svix management authentication api-key expire \"env_id\" \"key_id\" '{\n    \"expiry\": 60\n  }'"
+                    },
+                    {
+                        "lang": "Shell",
+                        "label": "cURL",
+                        "source": "curl -X 'POST' \\\n  'https://api.eu.svix.com/api/v1/management/authentication/env_id/api-key/key_id/expire' \\\n  -H 'Authorization: Bearer AUTH_TOKEN' \\\n  -H 'Content-Type: application/json' \\\n  -d '{\n    \"expiry\": 60\n  }'"
+                    }
+                ]
             }
         },
-        "/api/v1/management/authentication/{env_id}/api-token/{key_id}": {
+        "/api/v1/management/authentication/{env_id}/api-key/{key_id}": {
             "get": {
                 "tags": [
-                    "Authentication"
+                    "API Key"
                 ],
-                "summary": "Get Api Token",
-                "description": "Get an API token",
-                "operationId": "v1.management.authentication.get-api-token",
+                "summary": "Get API Key",
+                "description": "Get an API key.",
+                "operationId": "v1.management.authentication.api-key.get",
                 "parameters": [
                     {
                         "in": "path",
@@ -3058,7 +3124,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/ApiTokenCensoredOut"
+                                    "$ref": "#/components/schemas/ApiKeyCensoredOut"
                                 }
                             }
                         }
@@ -3139,15 +3205,81 @@
                         "HTTPBearer": []
                     }
                 ],
-                "x-internal": true
+                "x-codeSamples": [
+                    {
+                        "lang": "TypeScript",
+                        "label": "JavaScript",
+                        "source": "const response = await svix.management.authentication.apiKey.get(\"env_id\", \"key_id\");"
+                    },
+                    {
+                        "lang": "TypeScript",
+                        "label": "TypeScript",
+                        "source": "const response = await svix.management.authentication.apiKey.get(\"env_id\", \"key_id\");"
+                    },
+                    {
+                        "lang": "Python",
+                        "label": "Python",
+                        "source": "response = svix.management.authentication.api_key.get(\n    \"env_id\",\n    \"key_id\",\n)"
+                    },
+                    {
+                        "lang": "Python",
+                        "label": "Python (Async)",
+                        "source": "response = await svix.management.authentication.api_key.get(\n    \"env_id\",\n    \"key_id\",\n)"
+                    },
+                    {
+                        "lang": "Go",
+                        "label": "Go",
+                        "source": "response, err := svix.Management.Authentication.ApiKey.Get(ctx, \"env_id\", \"key_id\")"
+                    },
+                    {
+                        "lang": "Kotlin",
+                        "label": "Kotlin",
+                        "source": "val response = svix.management.authentication.apiKey.get(\"env_id\", \"key_id\")"
+                    },
+                    {
+                        "lang": "Java",
+                        "label": "Java",
+                        "source": "var response = svix.getManagement().getAuthentication().getApiKey().get(\"env_id\", \"key_id\");"
+                    },
+                    {
+                        "lang": "Ruby",
+                        "label": "Ruby",
+                        "source": "response = svix.management.authentication.api_key.get(\"env_id\", \"key_id\")"
+                    },
+                    {
+                        "lang": "Rust",
+                        "label": "Rust",
+                        "source": "let response = svix\n    .management()\n    .authentication()\n    .api_key()\n    .get(\"env_id\".to_owned(), \"key_id\".to_owned())\n    .await?;"
+                    },
+                    {
+                        "lang": "C#",
+                        "label": "C#",
+                        "source": "var response = svix.Management.Authentication.ApiKey.Get(\"env_id\", \"key_id\");"
+                    },
+                    {
+                        "lang": "PHP",
+                        "label": "PHP",
+                        "source": "$response = $svix->management->authentication->apiKey->get(\n    \"env_id\",\n    \"key_id\"\n);"
+                    },
+                    {
+                        "lang": "Shell",
+                        "label": "CLI",
+                        "source": "svix management authentication api-key get \"env_id\" \"key_id\""
+                    },
+                    {
+                        "lang": "Shell",
+                        "label": "cURL",
+                        "source": "curl -X 'GET' \\\n  'https://api.eu.svix.com/api/v1/management/authentication/env_id/api-key/key_id' \\\n  -H 'Authorization: Bearer AUTH_TOKEN' \\\n  -H 'Accept: application/json'"
+                    }
+                ]
             },
             "put": {
                 "tags": [
-                    "Authentication"
+                    "API Key"
                 ],
-                "summary": "Update Api Token",
-                "description": "Update an API token",
-                "operationId": "v1.management.authentication.update-api-token",
+                "summary": "Update API Key",
+                "description": "Update an API key.",
+                "operationId": "v1.management.authentication.api-key.update",
                 "parameters": [
                     {
                         "in": "path",
@@ -3184,7 +3316,7 @@
                     "content": {
                         "application/json": {
                             "schema": {
-                                "$ref": "#/components/schemas/ApiTokenUpdate"
+                                "$ref": "#/components/schemas/ApiKeyUpdate"
                             }
                         }
                     },
@@ -3196,7 +3328,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/ApiTokenCensoredOut"
+                                    "$ref": "#/components/schemas/ApiKeyCensoredOut"
                                 }
                             }
                         }
@@ -3277,15 +3409,81 @@
                         "HTTPBearer": []
                     }
                 ],
-                "x-internal": true
+                "x-codeSamples": [
+                    {
+                        "lang": "TypeScript",
+                        "label": "JavaScript",
+                        "source": "const response = await svix.management.authentication.apiKey.update(\"env_id\", \"key_id\", {\n  name: \"Production\",\n});"
+                    },
+                    {
+                        "lang": "TypeScript",
+                        "label": "TypeScript",
+                        "source": "const response = await svix.management.authentication.apiKey.update(\"env_id\", \"key_id\", {\n  name: \"Production\",\n});"
+                    },
+                    {
+                        "lang": "Python",
+                        "label": "Python",
+                        "source": "response = svix.management.authentication.api_key.update(\n    \"env_id\",\n    \"key_id\",\n    ApiKeyUpdate(\n        name=\"Production\",\n    ),\n)"
+                    },
+                    {
+                        "lang": "Python",
+                        "label": "Python (Async)",
+                        "source": "response = await svix.management.authentication.api_key.update(\n    \"env_id\",\n    \"key_id\",\n    ApiKeyUpdate(\n        name=\"Production\",\n    ),\n)"
+                    },
+                    {
+                        "lang": "Go",
+                        "label": "Go",
+                        "source": "response, err := svix.Management.Authentication.ApiKey.Update(\n\tctx,\n\t\"env_id\",\n\t\"key_id\",\n\tApiKeyUpdate{Name: \"Production\"},\n)"
+                    },
+                    {
+                        "lang": "Kotlin",
+                        "label": "Kotlin",
+                        "source": "val response =\n    svix.management.authentication.apiKey.update(\n        \"env_id\",\n        \"key_id\",\n        ApiKeyUpdate(name = \"Production\"),\n    )"
+                    },
+                    {
+                        "lang": "Java",
+                        "label": "Java",
+                        "source": "var response = svix.getManagement()\n        .getAuthentication()\n        .getApiKey()\n        .update(\"env_id\", \"key_id\", new ApiKeyUpdate().name(\"Production\"));"
+                    },
+                    {
+                        "lang": "Ruby",
+                        "label": "Ruby",
+                        "source": "response = svix.management.authentication.api_key.update(\"env_id\", \"key_id\", {name: \"Production\"})"
+                    },
+                    {
+                        "lang": "Rust",
+                        "label": "Rust",
+                        "source": "let response = svix\n    .management()\n    .authentication()\n    .api_key()\n    .update(\n        \"env_id\".to_owned(),\n        \"key_id\".to_owned(),\n        ApiKeyUpdate {\n            name: \"Production\".to_owned(),\n        },\n    )\n    .await?;"
+                    },
+                    {
+                        "lang": "C#",
+                        "label": "C#",
+                        "source": "var response = svix.Management.Authentication.ApiKey.Update(\n    \"env_id\",\n    \"key_id\",\n    new ApiKeyUpdate { Name = \"Production\" }\n);"
+                    },
+                    {
+                        "lang": "PHP",
+                        "label": "PHP",
+                        "source": "$response = $svix->management->authentication->apiKey->update(\n    \"env_id\",\n    \"key_id\",\n    ApiKeyUpdate::create(\n        name: \"Production\"\n    )\n\n);"
+                    },
+                    {
+                        "lang": "Shell",
+                        "label": "CLI",
+                        "source": "svix management authentication api-key update \"env_id\" \"key_id\" '{\n    \"name\": \"Production\"\n  }'"
+                    },
+                    {
+                        "lang": "Shell",
+                        "label": "cURL",
+                        "source": "curl -X 'PUT' \\\n  'https://api.eu.svix.com/api/v1/management/authentication/env_id/api-key/key_id' \\\n  -H 'Authorization: Bearer AUTH_TOKEN' \\\n  -H 'Accept: application/json' \\\n  -H 'Content-Type: application/json' \\\n  -d '{\n    \"name\": \"Production\"\n  }'"
+                    }
+                ]
             },
             "patch": {
                 "tags": [
-                    "Authentication"
+                    "API Key"
                 ],
-                "summary": "Patch Api Token",
-                "description": "Patch an API token",
-                "operationId": "v1.management.authentication.patch-api-token",
+                "summary": "Patch API Key",
+                "description": "Patch an API key.",
+                "operationId": "v1.management.authentication.api-key.patch",
                 "parameters": [
                     {
                         "in": "path",
@@ -3322,7 +3520,7 @@
                     "content": {
                         "application/json": {
                             "schema": {
-                                "$ref": "#/components/schemas/ApiTokenPatch"
+                                "$ref": "#/components/schemas/ApiKeyPatch"
                             }
                         }
                     },
@@ -3334,7 +3532,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/ApiTokenCensoredOut"
+                                    "$ref": "#/components/schemas/ApiKeyCensoredOut"
                                 }
                             }
                         }
@@ -3415,17 +3613,83 @@
                         "HTTPBearer": []
                     }
                 ],
-                "x-internal": true
+                "x-codeSamples": [
+                    {
+                        "lang": "TypeScript",
+                        "label": "JavaScript",
+                        "source": "const response = await svix.management.authentication.apiKey.patch(\"env_id\", \"key_id\", {\n  name: \"Production\",\n  scopes: [\"message:Read\"],\n});"
+                    },
+                    {
+                        "lang": "TypeScript",
+                        "label": "TypeScript",
+                        "source": "const response = await svix.management.authentication.apiKey.patch(\"env_id\", \"key_id\", {\n  name: \"Production\",\n  scopes: [\"message:Read\"],\n});"
+                    },
+                    {
+                        "lang": "Python",
+                        "label": "Python",
+                        "source": "response = svix.management.authentication.api_key.patch(\n    \"env_id\",\n    \"key_id\",\n    ApiKeyPatch(\n        name=\"Production\",\n        scopes=[\n            \"message:Read\",\n        ],\n    ),\n)"
+                    },
+                    {
+                        "lang": "Python",
+                        "label": "Python (Async)",
+                        "source": "response = await svix.management.authentication.api_key.patch(\n    \"env_id\",\n    \"key_id\",\n    ApiKeyPatch(\n        name=\"Production\",\n        scopes=[\n            \"message:Read\",\n        ],\n    ),\n)"
+                    },
+                    {
+                        "lang": "Go",
+                        "label": "Go",
+                        "source": "response, err := svix.Management.Authentication.ApiKey.Patch(\n\tctx,\n\t\"env_id\",\n\t\"key_id\",\n\tApiKeyPatch{Name: NewNullable(\"Production\"), Scopes: NewNullable([]string{\"message:Read\"})},\n)"
+                    },
+                    {
+                        "lang": "Kotlin",
+                        "label": "Kotlin",
+                        "source": "val response =\n    svix.management.authentication.apiKey.patch(\n        \"env_id\",\n        \"key_id\",\n        ApiKeyPatch(\n            name = MaybeUnset.Present(\"Production\"),\n            scopes = MaybeUnset.Present(listOf(\"message:Read\")),\n        ),\n    )"
+                    },
+                    {
+                        "lang": "Java",
+                        "label": "Java",
+                        "source": "var response = svix.getManagement()\n        .getAuthentication()\n        .getApiKey()\n        .patch(\n            \"env_id\",\n            \"key_id\",\n            new ApiKeyPatch().name(\"Production\").scopes(List.of(\"message:Read\")));"
+                    },
+                    {
+                        "lang": "Ruby",
+                        "label": "Ruby",
+                        "source": "response = svix\n  .management\n  .authentication\n  .api_key\n  .patch(\"env_id\", \"key_id\", {name: \"Production\", scopes: [\"message:Read\"]})"
+                    },
+                    {
+                        "lang": "Rust",
+                        "label": "Rust",
+                        "source": "let response = svix\n    .management()\n    .authentication()\n    .api_key()\n    .patch(\n        \"env_id\".to_owned(),\n        \"key_id\".to_owned(),\n        ApiKeyPatch {\n            name: js_option::JsOption::Some(\"Production\".to_owned()),\n            scopes: js_option::JsOption::Some(vec![\"message:Read\".to_owned()]),\n        },\n    )\n    .await?;"
+                    },
+                    {
+                        "lang": "C#",
+                        "label": "C#",
+                        "source": "var response = svix.Management.Authentication.ApiKey.Patch(\n    \"env_id\",\n    \"key_id\",\n    new ApiKeyPatch\n    {\n        Name = \"Production\",\n        Scopes = MaybeUnset<List<string>?>.Set([\"message:Read\"]),\n    }\n);"
+                    },
+                    {
+                        "lang": "PHP",
+                        "label": "PHP",
+                        "source": "$response = $svix->management->authentication->apiKey->patch(\n    \"env_id\",\n    \"key_id\",\n    ApiKeyPatch::create()\n    ->withName(\"Production\")\n    ->withScopes([\"message:Read\"])\n);"
+                    },
+                    {
+                        "lang": "Shell",
+                        "label": "CLI",
+                        "source": "svix management authentication api-key patch \"env_id\" \"key_id\" '{\n    \"name\": \"Production\",\n    \"scopes\": [\n      \"message:Read\"\n    ]\n  }'"
+                    },
+                    {
+                        "lang": "Shell",
+                        "label": "cURL",
+                        "source": "curl -X 'PATCH' \\\n  'https://api.eu.svix.com/api/v1/management/authentication/env_id/api-key/key_id' \\\n  -H 'Authorization: Bearer AUTH_TOKEN' \\\n  -H 'Accept: application/json' \\\n  -H 'Content-Type: application/json' \\\n  -d '{\n    \"name\": \"Production\",\n    \"scopes\": [\n      \"message:Read\"\n    ]\n  }'"
+                    }
+                ]
             }
         },
-        "/api/v1/management/authentication/{env_id}/api-token": {
+        "/api/v1/management/authentication/{env_id}/api-key": {
             "get": {
                 "tags": [
-                    "Authentication"
+                    "API Key"
                 ],
-                "summary": "List Api Tokens",
-                "description": "List all API Tokens.",
-                "operationId": "v1.management.authentication.list-api-tokens",
+                "summary": "List API Keys",
+                "description": "List all API keys.",
+                "operationId": "v1.management.authentication.api-key.list",
                 "parameters": [
                     {
                         "in": "path",
@@ -3490,7 +3754,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/ListResponse_ApiTokenCensoredOut_"
+                                    "$ref": "#/components/schemas/ListResponse_ApiKeyCensoredOut_"
                                 }
                             }
                         }
@@ -3571,15 +3835,81 @@
                         "HTTPBearer": []
                     }
                 ],
-                "x-internal": true
+                "x-codeSamples": [
+                    {
+                        "lang": "TypeScript",
+                        "label": "JavaScript",
+                        "source": "const response = await svix.management.authentication.apiKey.list(\"env_id\");"
+                    },
+                    {
+                        "lang": "TypeScript",
+                        "label": "TypeScript",
+                        "source": "const response = await svix.management.authentication.apiKey.list(\"env_id\");"
+                    },
+                    {
+                        "lang": "Python",
+                        "label": "Python",
+                        "source": "response = svix.management.authentication.api_key.list(\n    \"env_id\",\n)"
+                    },
+                    {
+                        "lang": "Python",
+                        "label": "Python (Async)",
+                        "source": "response = await svix.management.authentication.api_key.list(\n    \"env_id\",\n)"
+                    },
+                    {
+                        "lang": "Go",
+                        "label": "Go",
+                        "source": "response, err := svix.Management.Authentication.ApiKey.List(ctx, \"env_id\", nil)"
+                    },
+                    {
+                        "lang": "Kotlin",
+                        "label": "Kotlin",
+                        "source": "val response = svix.management.authentication.apiKey.list(\"env_id\")"
+                    },
+                    {
+                        "lang": "Java",
+                        "label": "Java",
+                        "source": "var response = svix.getManagement().getAuthentication().getApiKey().list(\"env_id\");"
+                    },
+                    {
+                        "lang": "Ruby",
+                        "label": "Ruby",
+                        "source": "response = svix.management.authentication.api_key.list(\"env_id\")"
+                    },
+                    {
+                        "lang": "Rust",
+                        "label": "Rust",
+                        "source": "let response = svix\n    .management()\n    .authentication()\n    .api_key()\n    .list(\"env_id\".to_owned(), None)\n    .await?;"
+                    },
+                    {
+                        "lang": "C#",
+                        "label": "C#",
+                        "source": "var response = svix.Management.Authentication.ApiKey.List(\"env_id\");"
+                    },
+                    {
+                        "lang": "PHP",
+                        "label": "PHP",
+                        "source": "$response = $svix->management->authentication->apiKey->list(\n    \"env_id\"\n);"
+                    },
+                    {
+                        "lang": "Shell",
+                        "label": "CLI",
+                        "source": "svix management authentication api-key list \"env_id\""
+                    },
+                    {
+                        "lang": "Shell",
+                        "label": "cURL",
+                        "source": "curl -X 'GET' \\\n  'https://api.eu.svix.com/api/v1/management/authentication/env_id/api-key' \\\n  -H 'Authorization: Bearer AUTH_TOKEN' \\\n  -H 'Accept: application/json'"
+                    }
+                ]
             },
             "post": {
                 "tags": [
-                    "Authentication"
+                    "API Key"
                 ],
-                "summary": "Create Api Token",
-                "description": "Create a new API Token.",
-                "operationId": "v1.management.authentication.create-api-token",
+                "summary": "Create API Key",
+                "description": "Create a new API key.",
+                "operationId": "v1.management.authentication.api-key.create",
                 "parameters": [
                     {
                         "in": "path",
@@ -3610,7 +3940,7 @@
                     "content": {
                         "application/json": {
                             "schema": {
-                                "$ref": "#/components/schemas/ApiTokenIn"
+                                "$ref": "#/components/schemas/ApiKeyIn"
                             }
                         }
                     },
@@ -3622,7 +3952,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/ApiTokenOut"
+                                    "$ref": "#/components/schemas/ApiKeyOut"
                                 }
                             }
                         }
@@ -3703,7 +4033,73 @@
                         "HTTPBearer": []
                     }
                 ],
-                "x-internal": true
+                "x-codeSamples": [
+                    {
+                        "lang": "TypeScript",
+                        "label": "JavaScript",
+                        "source": "const response = await svix.management.authentication.apiKey.create(\"env_id\", {\n  name: \"Production\",\n  scopes: [\"message:Read\"],\n});"
+                    },
+                    {
+                        "lang": "TypeScript",
+                        "label": "TypeScript",
+                        "source": "const response = await svix.management.authentication.apiKey.create(\"env_id\", {\n  name: \"Production\",\n  scopes: [\"message:Read\"],\n});"
+                    },
+                    {
+                        "lang": "Python",
+                        "label": "Python",
+                        "source": "response = svix.management.authentication.api_key.create(\n    \"env_id\",\n    ApiKeyIn(\n        name=\"Production\",\n        scopes=[\n            \"message:Read\",\n        ],\n    ),\n)"
+                    },
+                    {
+                        "lang": "Python",
+                        "label": "Python (Async)",
+                        "source": "response = await svix.management.authentication.api_key.create(\n    \"env_id\",\n    ApiKeyIn(\n        name=\"Production\",\n        scopes=[\n            \"message:Read\",\n        ],\n    ),\n)"
+                    },
+                    {
+                        "lang": "Go",
+                        "label": "Go",
+                        "source": "response, err := svix.Management.Authentication.ApiKey.Create(\n\tctx,\n\t\"env_id\",\n\tApiKeyIn{Name: \"Production\", Scopes: []string{\"message:Read\"}},\n\tnil,\n)"
+                    },
+                    {
+                        "lang": "Kotlin",
+                        "label": "Kotlin",
+                        "source": "val response =\n    svix.management.authentication.apiKey.create(\n        \"env_id\",\n        ApiKeyIn(name = \"Production\", scopes = listOf(\"message:Read\")),\n    )"
+                    },
+                    {
+                        "lang": "Java",
+                        "label": "Java",
+                        "source": "var response = svix.getManagement()\n        .getAuthentication()\n        .getApiKey()\n        .create(\"env_id\", new ApiKeyIn().name(\"Production\").scopes(List.of(\"message:Read\")));"
+                    },
+                    {
+                        "lang": "Ruby",
+                        "label": "Ruby",
+                        "source": "response = svix.management.authentication.api_key.create(\"env_id\", {name: \"Production\", scopes: [\"message:Read\"]})"
+                    },
+                    {
+                        "lang": "Rust",
+                        "label": "Rust",
+                        "source": "let response = svix\n    .management()\n    .authentication()\n    .api_key()\n    .create(\n        \"env_id\".to_owned(),\n        ApiKeyIn {\n            name: \"Production\".to_owned(),\n            scopes: Some(vec![\"message:Read\".to_owned()]),\n        },\n        None,\n    )\n    .await?;"
+                    },
+                    {
+                        "lang": "C#",
+                        "label": "C#",
+                        "source": "var response = svix.Management.Authentication.ApiKey.Create(\n    \"env_id\",\n    new ApiKeyIn { Name = \"Production\", Scopes = [\"message:Read\"] }\n);"
+                    },
+                    {
+                        "lang": "PHP",
+                        "label": "PHP",
+                        "source": "$response = $svix->management->authentication->apiKey->create(\n    \"env_id\",\n    ApiKeyIn::create(\n        name: \"Production\"\n    )\n    ->withScopes([\"message:Read\"])\n);"
+                    },
+                    {
+                        "lang": "Shell",
+                        "label": "CLI",
+                        "source": "svix management authentication api-key create \"env_id\" '{\n    \"name\": \"Production\",\n    \"scopes\": [\n      \"message:Read\"\n    ]\n  }'"
+                    },
+                    {
+                        "lang": "Shell",
+                        "label": "cURL",
+                        "source": "curl -X 'POST' \\\n  'https://api.eu.svix.com/api/v1/management/authentication/env_id/api-key' \\\n  -H 'Authorization: Bearer AUTH_TOKEN' \\\n  -H 'Accept: application/json' \\\n  -H 'Content-Type: application/json' \\\n  -d '{\n    \"name\": \"Production\",\n    \"scopes\": [\n      \"message:Read\"\n    ]\n  }'"
+                    }
+                ]
             }
         },
         "/api/v1/auth/stream-portal-access/{stream_id}": {
@@ -49179,13 +49575,13 @@
                     "descending"
                 ]
             },
-            "ListResponse_GlobalApiTokenCensoredOut_": {
+            "ListResponse_GlobalApiKeyCensoredOut_": {
                 "type": "object",
                 "properties": {
                     "data": {
                         "type": "array",
                         "items": {
-                            "$ref": "#/components/schemas/GlobalApiTokenCensoredOut"
+                            "$ref": "#/components/schemas/GlobalApiKeyCensoredOut"
                         }
                     },
                     "iterator": {
@@ -49210,26 +49606,34 @@
                     "iterator"
                 ]
             },
-            "GlobalApiTokenCensoredOut": {
+            "GlobalApiKeyCensoredOut": {
                 "type": "object",
                 "properties": {
                     "id": {
-                        "type": "string"
+                        "description": "The API key's ID.",
+                        "type": "string",
+                        "example": "key_1srOrx2ZWZBpBUvZwXKQmoEYga2"
                     },
                     "censoredToken": {
-                        "type": "string"
+                        "description": "A censored copy of the API key.",
+                        "type": "string",
+                        "example": "testsk_...QeUa.eu"
                     },
                     "name": {
+                        "description": "The API key's name.",
                         "type": [
                             "string",
                             "null"
-                        ]
+                        ],
+                        "example": "Production"
                     },
                     "createdAt": {
+                        "description": "When the API key was created.",
                         "type": "string",
                         "format": "date-time"
                     },
                     "expiresAt": {
+                        "description": "When the API key expires. Null means it does not expire.",
                         "type": [
                             "string",
                             "null"
@@ -49237,13 +49641,17 @@
                         "format": "date-time"
                     },
                     "scopes": {
+                        "description": "The scopes assigned to this API key. Each scope is a `resource:Action` pair, such as `message:Read`. Null means the key is unrestricted.",
                         "type": [
                             "array",
                             "null"
                         ],
                         "items": {
                             "type": "string"
-                        }
+                        },
+                        "example": [
+                            "message:Read"
+                        ]
                     }
                 },
                 "required": [
@@ -49278,22 +49686,30 @@
                 "type": "object",
                 "properties": {
                     "token": {
-                        "type": "string"
+                        "description": "The API key secret. This is only returned when the key is created.",
+                        "type": "string",
+                        "example": "testsk_2Y8qN3vL9pKxR4mT6wHcQeUa.eu"
                     },
                     "id": {
-                        "type": "string"
+                        "description": "The API key's ID.",
+                        "type": "string",
+                        "example": "key_1srOrx2ZWZBpBUvZwXKQmoEYga2"
                     },
                     "name": {
+                        "description": "The API key's name.",
                         "type": [
                             "string",
                             "null"
-                        ]
+                        ],
+                        "example": "Production"
                     },
                     "createdAt": {
+                        "description": "When the API key was created.",
                         "type": "string",
                         "format": "date-time"
                     },
                     "expiresAt": {
+                        "description": "When the API key expires. Null means it does not expire.",
                         "type": [
                             "string",
                             "null"
@@ -49301,13 +49717,17 @@
                         "format": "date-time"
                     },
                     "scopes": {
+                        "description": "The scopes assigned to this API key. Each scope is a `resource:Action` pair, such as `message:Read`. Null means the key is unrestricted.",
                         "type": [
                             "array",
                             "null"
                         ],
                         "items": {
                             "type": "string"
-                        }
+                        },
+                        "example": [
+                            "message:Read"
+                        ]
                     }
                 },
                 "required": [
@@ -49316,28 +49736,31 @@
                     "token"
                 ]
             },
-            "ApiTokenUpdate": {
+            "ApiKeyUpdate": {
                 "type": "object",
                 "properties": {
                     "name": {
+                        "description": "The API key's name.",
                         "type": "string",
-                        "maxLength": 512
+                        "maxLength": 512,
+                        "example": "Production"
                     }
                 },
                 "required": [
                     "name"
                 ]
             },
-            "ApiTokenExpireIn": {
+            "ApiKeyExpireIn": {
                 "type": "object",
                 "properties": {
                     "expiry": {
-                        "description": "How many seconds until the old key is expired.",
+                        "description": "How many seconds until the API key is expired. Set to 0 to expire it immediately.",
                         "type": "integer",
                         "format": "int32",
+                        "default": 0,
                         "minimum": 0,
                         "maximum": 259200,
-                        "default": 0
+                        "example": 60
                     }
                 }
             },
@@ -49654,26 +50077,34 @@
                     "id"
                 ]
             },
-            "ApiTokenCensoredOut": {
+            "ApiKeyCensoredOut": {
                 "type": "object",
                 "properties": {
                     "censoredToken": {
-                        "type": "string"
+                        "description": "A censored copy of the API key.",
+                        "type": "string",
+                        "example": "testsk_...QeUa.eu"
                     },
                     "id": {
-                        "type": "string"
+                        "description": "The API key's ID.",
+                        "type": "string",
+                        "example": "key_1srOrx2ZWZBpBUvZwXKQmoEYga2"
                     },
                     "name": {
+                        "description": "The API key's name.",
                         "type": [
                             "string",
                             "null"
-                        ]
+                        ],
+                        "example": "Production"
                     },
                     "createdAt": {
+                        "description": "When the API key was created.",
                         "type": "string",
                         "format": "date-time"
                     },
                     "expiresAt": {
+                        "description": "When the API key expires. Null means it does not expire.",
                         "type": [
                             "string",
                             "null"
@@ -49681,13 +50112,17 @@
                         "format": "date-time"
                     },
                     "scopes": {
+                        "description": "The scopes assigned to this API key. Each scope is a `resource:Action` pair, such as `message:Read`. Null means the key is unrestricted.",
                         "type": [
                             "array",
                             "null"
                         ],
                         "items": {
                             "type": "string"
-                        }
+                        },
+                        "example": [
+                            "message:Read"
+                        ]
                     }
                 },
                 "required": [
@@ -49696,17 +50131,20 @@
                     "id"
                 ]
             },
-            "ApiTokenPatch": {
+            "ApiKeyPatch": {
                 "type": "object",
                 "properties": {
                     "name": {
+                        "description": "The API key's name. Omit to leave the current name unchanged.",
                         "type": [
                             "string",
                             "null"
                         ],
-                        "maxLength": 512
+                        "maxLength": 512,
+                        "example": "Production"
                     },
                     "scopes": {
+                        "description": "Limits what the API key can do. Each entry is a `resource:Action` scope, such as `message:Read`. Set to null to make the key unrestricted. Omit to leave the current scopes unchanged.",
                         "type": [
                             "array",
                             "null"
@@ -49714,17 +50152,20 @@
                         "items": {
                             "type": "string"
                         },
-                        "minItems": 1
+                        "minItems": 1,
+                        "example": [
+                            "message:Read"
+                        ]
                     }
                 }
             },
-            "ListResponse_ApiTokenCensoredOut_": {
+            "ListResponse_ApiKeyCensoredOut_": {
                 "type": "object",
                 "properties": {
                     "data": {
                         "type": "array",
                         "items": {
-                            "$ref": "#/components/schemas/ApiTokenCensoredOut"
+                            "$ref": "#/components/schemas/ApiKeyCensoredOut"
                         }
                     },
                     "iterator": {
@@ -49749,14 +50190,17 @@
                     "iterator"
                 ]
             },
-            "ApiTokenIn": {
+            "ApiKeyIn": {
                 "type": "object",
                 "properties": {
                     "name": {
+                        "description": "The API key's name.",
                         "type": "string",
-                        "maxLength": 512
+                        "maxLength": 512,
+                        "example": "Production"
                     },
                     "scopes": {
+                        "description": "Limits what the API key can do. Each entry is a `resource:Action` scope, such as `message:Read`. Omit this field or set it to null for unrestricted access.",
                         "type": [
                             "array",
                             "null"
@@ -49764,11 +50208,68 @@
                         "items": {
                             "type": "string"
                         },
-                        "minItems": 1
+                        "minItems": 1,
+                        "example": [
+                            "message:Read"
+                        ]
                     }
                 },
                 "required": [
                     "name"
+                ]
+            },
+            "ApiKeyOut": {
+                "type": "object",
+                "properties": {
+                    "token": {
+                        "description": "The API key secret. This is only returned when the key is created.",
+                        "type": "string",
+                        "example": "testsk_2Y8qN3vL9pKxR4mT6wHcQeUa.eu"
+                    },
+                    "id": {
+                        "description": "The API key's ID.",
+                        "type": "string",
+                        "example": "key_1srOrx2ZWZBpBUvZwXKQmoEYga2"
+                    },
+                    "name": {
+                        "description": "The API key's name.",
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "example": "Production"
+                    },
+                    "createdAt": {
+                        "description": "When the API key was created.",
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "expiresAt": {
+                        "description": "When the API key expires. Null means it does not expire.",
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    },
+                    "scopes": {
+                        "description": "The scopes assigned to this API key. Each scope is a `resource:Action` pair, such as `message:Read`. Null means the key is unrestricted.",
+                        "type": [
+                            "array",
+                            "null"
+                        ],
+                        "items": {
+                            "type": "string"
+                        },
+                        "example": [
+                            "message:Read"
+                        ]
+                    }
+                },
+                "required": [
+                    "createdAt",
+                    "id",
+                    "token"
                 ]
             },
             "StreamPortalAccessIn": {
@@ -67041,6 +67542,10 @@
             "description": "Easily give your users access to our pre-built management UI."
         },
         {
+            "name": "API Key",
+            "description": "API keys are used to authenticate requests to the Svix API. API Key endpoints can only be used from the Svix dashboard or with a Management API Key."
+        },
+        {
             "name": "Health",
             "description": "Health checks for the API."
         },
@@ -67131,6 +67636,12 @@
             "tags": [
                 "Webhook",
                 "Webhook Endpoint"
+            ]
+        },
+        {
+            "name": "Management",
+            "tags": [
+                "API Key"
             ]
         },
         {

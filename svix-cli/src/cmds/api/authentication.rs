@@ -278,12 +278,12 @@ pub enum AuthenticationCommands {
   \"oldTokenExpiry\": 123
 }\n\nExample response:
 {
-  \"token\": \"...\",
-  \"id\": \"...\",
-  \"name\": \"...\",
+  \"token\": \"testsk_2Y8qN3vL9pKxR4mT6wHcQeUa.eu\",
+  \"id\": \"key_1srOrx2ZWZBpBUvZwXKQmoEYga2\",
+  \"name\": \"Production\",
   \"createdAt\": \"2030-01-01T00:00:00Z\",
   \"expiresAt\": \"2030-01-01T00:00:00Z\",
-  \"scopes\": [\"...\"]
+  \"scopes\": [\"message:Read\"]
 }\n")]
     RotateStreamPollerToken {
         stream_id: String,
@@ -303,12 +303,12 @@ pub enum AuthenticationCommands {
         ))]
     #[command(after_help = "Example response:
 {
-  \"token\": \"...\",
-  \"id\": \"...\",
-  \"name\": \"...\",
+  \"token\": \"testsk_2Y8qN3vL9pKxR4mT6wHcQeUa.eu\",
+  \"id\": \"key_1srOrx2ZWZBpBUvZwXKQmoEYga2\",
+  \"name\": \"Production\",
   \"createdAt\": \"2030-01-01T00:00:00Z\",
   \"expiresAt\": \"2030-01-01T00:00:00Z\",
-  \"scopes\": [\"...\"]
+  \"scopes\": [\"message:Read\"]
 }\n")]
     GetStreamPollerToken { stream_id: String, sink_id: String },
 }
