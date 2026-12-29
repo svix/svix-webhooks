@@ -12,18 +12,19 @@ use svix_ksuid::KsuidLike;
 use svix_server::{
     cfg::Configuration,
     core::types::{
-        ApplicationId, BaseId, EndpointId, MessageAttemptTriggerType, MessageId, OrganizationId,
+        ApplicationId, BaseId, EndpointId, MessageAttemptTriggerType, MessageId, MessageUid,
+        OrganizationId,
     },
     queue::{
         MessageTask, QueueTask, TaskQueueConsumer, TaskQueueDelivery, TaskQueueProducer, new_pair,
     },
     redis::RedisManager,
-    v1::endpoints::message::MessageOut,
+    v1::{endpoints::message::MessageOut, utils::ListResponse},
 };
 use tokio::time::timeout;
 
 use crate::utils::{
-    common_calls::{create_test_app, create_test_endpoint, message_in},
+    common_calls::{create_test_app, create_test_endpoint, message_in, message_in_with_uid},
     get_default_test_config, start_svix_server_with_cfg_and_org_id_and_prefix,
 };
 
@@ -244,4 +245,77 @@ async fn test_redis_streams_dlq() {
 
     let res = c.receive_all(wait_time).await.unwrap();
     assert!(res.is_empty());
+}
+
+#[tokio::test]
+// run with `cargo test -- --ignored redis` only when redis is up and configured
+#[ignore]
+async fn test_redis_message_not_kept_when_queueing_fails() {
+    let mut cfg = get_default_test_config();
+    cfg.worker_enabled = false;
+
+    let cfg = std::sync::Arc::new(cfg);
+    let prefix = svix_ksuid::Ksuid::now(None).to_string();
+    let main_queue = format!("{prefix}{{queue}}_svix_v3_main");
+
+    let pool = get_pool(&cfg).await;
+    let mut conn = pool.get().await.unwrap();
+
+    let (client, _jh) = start_svix_server_with_cfg_and_org_id_and_prefix(
+        &cfg,
+        OrganizationId::new(None, None),
+        prefix.clone(),
+    )
+    .await;
+
+    let app_id = create_test_app(&client, "v1MessageCRTestApp")
+        .await
+        .unwrap()
+        .id;
+
+    let _endp_id = create_test_endpoint(&client, &app_id, "http://localhost:2/bad/url/")
+        .await
+        .unwrap()
+        .id;
+
+    let msg_path = format!("api/v1/app/{app_id}/msg/");
+    let msg_in = message_in_with_uid(
+        "user.signup",
+        serde_json::json!({"test": "value"}),
+        MessageUid("test1".to_owned()),
+    )
+    .unwrap();
+
+    // Adding to a stream fails while its key holds a string
+    let _: () = conn.set(&main_queue, "not a stream").await.unwrap();
+
+    client
+        .post_without_response(&msg_path, &msg_in, StatusCode::INTERNAL_SERVER_ERROR)
+        .await
+        .unwrap();
+
+    let messages: ListResponse<MessageOut> = client.get(&msg_path, StatusCode::OK).await.unwrap();
+    assert!(messages.data.is_empty());
+
+    let _: () = conn.del(&main_queue).await.unwrap();
+
+    // The same event ID can be used again, and is queued once
+    let msg: MessageOut = client
+        .post(&msg_path, &msg_in, StatusCode::ACCEPTED)
+        .await
+        .unwrap();
+
+    client
+        .post_without_response(&msg_path, &msg_in, StatusCode::CONFLICT)
+        .await
+        .unwrap();
+
+    let (_p, mut c) = new_pair(&cfg, Some(&prefix)).await;
+
+    let res = c.receive_all(Duration::from_millis(500)).await.unwrap();
+    assert_eq!(res.len(), 1);
+    match &*res[0].task {
+        QueueTask::MessageBatch(batch) => assert_eq!(batch.msg_id, msg.id),
+        task => panic!("Unexpected task: {task:?}"),
+    }
 }
