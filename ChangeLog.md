@@ -6,6 +6,7 @@ The Svix Server changelog has moved to [server/ChangeLog.md](./server/ChangeLog.
 The Svix Bridge changelog has moved to [bridge/ChangeLog.md](./bridge/ChangeLog.md).
 
 ## Unreleased
+* Libs/Go: Percent-encode path parameters so reserved characters (`/`, `?`, `#`, `%`) do not alter the request URL
 
 ## Version 2.12.0
 * **Note for Svix Server OSS users:** Upgrade the server to v1.107.1 before you upgrade to this version of the SDKs
