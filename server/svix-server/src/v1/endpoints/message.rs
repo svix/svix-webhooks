@@ -459,22 +459,43 @@ pub(crate) async fn create_message_inner(
         .filtered_endpoints(trigger_type, &msg.event_type, msg.channels.as_ref())
         .is_empty()
     {
-        queue_tx
-            .send(
-                &MessageTaskBatch::new_task(
-                    msg.id.clone(),
-                    app.id.clone(),
-                    force_endpoint,
-                    MessageAttemptTriggerType::Scheduled,
-                ),
-                None,
-            )
-            .await?;
+        let task = MessageTaskBatch::new_task(
+            msg.id.clone(),
+            app.id.clone(),
+            force_endpoint,
+            MessageAttemptTriggerType::Scheduled,
+        );
+        if let Err(e) = queue_tx.send(&task, None).await {
+            // Without a task the message would never be sent, and retrying with the same event ID
+            // would fail with a conflict.
+            if let Err(delete_err) = delete_message(db, msg.id.clone()).await {
+                tracing::error!(
+                    msg_id = msg.id.to_string(),
+                    "Failed to delete message that could not be queued: {delete_err}"
+                );
+            }
+            return Err(e);
+        }
     }
 
     let msg_out = MessageOut::from_msg_and_payload(msg, Some(msg_content.payload), with_content);
 
     Ok(msg_out)
+}
+
+async fn delete_message(db: &DatabaseConnection, msg_id: MessageId) -> Result<()> {
+    db.transaction(|txn| {
+        async move {
+            messagecontent::Entity::delete_by_id(msg_id.clone())
+                .exec(txn)
+                .await?;
+            message::Entity::delete_by_id(msg_id).exec(txn).await?;
+            Ok(())
+        }
+        .boxed()
+    })
+    .await?;
+    Ok(())
 }
 
 pub fn validate_create_app_uid(
