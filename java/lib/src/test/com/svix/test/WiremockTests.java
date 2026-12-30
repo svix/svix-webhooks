@@ -131,6 +131,27 @@ public class WiremockTests {
     }
 
     @Test
+    public void testDateWithZeroSecondsInQueryParam() throws Exception {
+        Svix svx = testClient();
+        wireMockRule.stubFor(
+                WireMock.get(urlPathEqualTo("/api/v1/app/ap/attempt/endpoint/endp"))
+                        .willReturn(
+                                WireMock.ok().withBodyFile("ListResponseMessageAttemptOut.json")));
+
+        OffsetDateTime before = OffsetDateTime.of(2025, 2, 22, 16, 7, 0, 0, ZoneOffset.UTC);
+        MessageAttemptListByEndpointOptions opts = new MessageAttemptListByEndpointOptions();
+        opts.setBefore(before);
+
+        svx.getMessageAttempt().listByEndpoint("ap", "endp", opts);
+
+        wireMockRule.verify(
+                1,
+                getRequestedFor(
+                        urlEqualTo(
+                                "/api/v1/app/ap/attempt/endpoint/endp?before=2025-02-22T16%3A07%3A00Z&with_content=false&expanded_statuses=true")));
+    }
+
+    @Test
     public void testDateESTRequestBody() throws Exception {
         Svix svx = testClient();
         wireMockRule.stubFor(
