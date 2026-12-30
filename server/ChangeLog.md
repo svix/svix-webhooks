@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+* Fix failed manual resends and recovers cancelling the remaining automatic retries of a message
 
 ## Version 1.107.1
 * Add `tags` and `deliverAt` to `MessageOut`, `groupName` and `descriptionTranslations` to `EventTypeOut`, and `msg` to `MessageAttemptOut` for cloud API parity (Svix Server OSS never sets them for now)

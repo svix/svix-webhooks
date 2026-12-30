@@ -28,6 +28,7 @@ use crate::utils::{
     TestClient, TestReceiver,
     common_calls::{
         create_test_app, create_test_endpoint, create_test_message, default_test_endpoint,
+        get_msg_attempt_list_and_assert_count,
     },
     get_default_test_config,
 };
@@ -429,6 +430,80 @@ async fn test_message_attempt_operational_webhooks() {
     } else {
         panic!("Invalid type for op_webhook_out")
     }
+}
+
+/// A failed resend must neither prevent nor duplicate the "exhausted" event, which is sent when the
+/// automatic retries are used up.
+#[tokio::test]
+async fn test_message_attempt_exhausted_after_failed_resend() {
+    let mut cfg = get_default_test_config();
+    cfg.retry_schedule = vec![Duration::from_secs(3)];
+    let (client_regular, client_op, org_id, _jh) = start_svix_server_with_operational_webhooks(cfg);
+
+    let op_app: ApplicationOut = client_op
+        .post(
+            "api/v1/app/",
+            ApplicationIn {
+                name: "Operational webhook app".to_owned(),
+                rate_limit: None,
+                throttle_rate: None,
+                uid: Some(ApplicationUid(org_id.to_string())),
+                metadata: Metadata::default(),
+            },
+            StatusCode::CREATED,
+        )
+        .await
+        .unwrap();
+    let mut op_receiver = TestReceiver::start(StatusCode::OK);
+    create_test_endpoint(&client_op, &op_app.id, &op_receiver.endpoint)
+        .await
+        .unwrap();
+
+    let app_id = create_test_app(&client_regular, "app").await.unwrap().id;
+    let mut receiver = TestReceiver::start(StatusCode::INTERNAL_SERVER_ERROR);
+    let endp_id = create_test_endpoint(&client_regular, &app_id, &receiver.endpoint)
+        .await
+        .unwrap()
+        .id;
+    let event = op_receiver.recv_body_value().await.unwrap();
+    assert_eq!(event["type"], "endpoint.created");
+
+    let msg_id = create_test_message(
+        &client_regular,
+        &app_id,
+        serde_json::json!({"test": "value"}),
+    )
+    .await
+    .unwrap()
+    .id;
+    receiver.recv_body_value().await.unwrap();
+    get_msg_attempt_list_and_assert_count(&client_regular, &app_id, &msg_id, 1)
+        .await
+        .unwrap();
+
+    client_regular
+        .post_without_response(
+            &format!("api/v1/app/{app_id}/msg/{msg_id}/endpoint/{endp_id}/resend/"),
+            serde_json::json!({}),
+            StatusCode::ACCEPTED,
+        )
+        .await
+        .unwrap();
+    receiver.recv_body_value().await.unwrap();
+    get_msg_attempt_list_and_assert_count(&client_regular, &app_id, &msg_id, 2)
+        .await
+        .unwrap();
+    // Not exhausted yet
+    assert!(op_receiver.data_recv.try_recv().is_err());
+
+    receiver.recv_body_value().await.unwrap();
+    let event = op_receiver.recv_body_value().await.unwrap();
+    assert_eq!(event["type"], "message.attempt.exhausted");
+    tokio::time::sleep(Duration::from_secs(1)).await;
+    assert!(op_receiver.data_recv.try_recv().is_err());
+
+    receiver.jh.abort();
+    op_receiver.jh.abort();
 }
 
 #[tokio::test]

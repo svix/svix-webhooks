@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 
 use chrono::Utc;
-use sea_orm::{ActiveValue::Set, Order, QueryOrder, QuerySelect, entity::prelude::*};
+use sea_orm::{ActiveValue::Set, Condition, Order, QueryOrder, QuerySelect, entity::prelude::*};
 
 use crate::core::types::{
     BaseId, EndpointId, MessageAttemptId, MessageAttemptTriggerType, MessageEndpointId, MessageId,
@@ -67,6 +67,22 @@ impl Entity {
 
     pub fn secure_find_by_endpoint(endp_id: EndpointId) -> Select<Entity> {
         Self::find().filter(Column::EndpId.eq(endp_id))
+    }
+
+    /// Selects the attempt which decides whether automatic retries go on for this message and
+    /// endpoint.
+    ///
+    /// That's the latest one, except that failed manual attempts are skipped: they don't affect the
+    /// retry schedule.
+    pub fn latest_for_retry_schedule(msg_id: MessageId, endp_id: EndpointId) -> Select<Entity> {
+        Self::secure_find_by_msg(msg_id)
+            .filter(Column::EndpId.eq(endp_id))
+            .filter(
+                Condition::any()
+                    .add(Column::TriggerType.eq(MessageAttemptTriggerType::Scheduled))
+                    .add(Column::Status.eq(MessageStatus::Success)),
+            )
+            .order_by_desc(Column::Id)
     }
 }
 

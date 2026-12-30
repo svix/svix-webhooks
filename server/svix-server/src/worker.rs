@@ -19,7 +19,7 @@ use http::{
 };
 use itertools::Itertools;
 use sea_orm::{
-    ActiveModelTrait, ColumnTrait, DatabaseConnection, EntityTrait, QueryFilter, QueryOrder, Set,
+    ActiveModelTrait, ColumnTrait, DatabaseConnection, EntityTrait, QueryFilter, Set,
     prelude::DateTimeUtc,
 };
 use serde::{Deserialize, Serialize};
@@ -594,7 +594,16 @@ async fn handle_failed_dispatch(
     let attempt_count = msg_task.attempt_count as usize;
     if msg_task.trigger_type == MessageAttemptTriggerType::Manual {
         tracing::debug!("Manual retry failed");
-        attempt.next_attempt = Set(None);
+        // Automatic retries go on as planned, so keep showing when the next one is due
+        let next_attempt = messageattempt::Entity::latest_for_retry_schedule(
+            msg_task.msg_id.clone(),
+            msg_task.endpoint_id.clone(),
+        )
+        .one(*db)
+        .await?
+        .and_then(|latest| latest.next_attempt)
+        .filter(|next_attempt| *next_attempt > Utc::now());
+        attempt.next_attempt = Set(next_attempt);
         attempt.insert(*db).await?;
         Ok(())
     } else if attempt_count < retry_schedule.len() {
@@ -852,11 +861,12 @@ async fn process_queue_task_inner(
                         ))
                     })?;
 
-                let latest_attempt = messageattempt::Entity::secure_find_by_msg(msg.id.clone())
-                    .filter(messageattempt::Column::EndpId.eq(task.endpoint_id.clone()))
-                    .order_by_desc(messageattempt::Column::Id)
-                    .one(db)
-                    .await?;
+                let latest_attempt = messageattempt::Entity::latest_for_retry_schedule(
+                    msg.id.clone(),
+                    task.endpoint_id.clone(),
+                )
+                .one(db)
+                .await?;
 
                 let status = match latest_attempt {
                     Some(attempt) => {

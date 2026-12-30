@@ -6,6 +6,7 @@ use std::{
     time::Duration,
 };
 
+use chrono::Utc;
 use reqwest::StatusCode;
 use serde_json::json;
 use svix_server::{
@@ -24,7 +25,7 @@ use crate::utils::{
     TestReceiver,
     common_calls::{
         create_test_app, create_test_endpoint, create_test_message, create_test_msg_with,
-        endpoint_in, get_msg_attempt_list_and_assert_count,
+        endpoint_in, get_msg_attempt_list_and_assert_count, recover_webhooks,
     },
     get_default_test_config, run_with_retries, start_svix_server, start_svix_server_with_cfg,
 };
@@ -1555,4 +1556,150 @@ async fn test_pagination_forward_and_back() {
     assert_eq!(backwards_msgs.len(), 20);
     assert_eq!(&forward_msgs[0..10], &backwards_msgs[10..20]);
     assert_eq!(&forward_msgs[10..20], &backwards_msgs[0..10]);
+}
+
+#[derive(Clone, Copy)]
+enum ManualRetry {
+    Resend,
+    Recover,
+}
+
+/// A manual attempt which fails while automatic retries are still planned must not cancel them.
+async fn run_failed_manual_retry_keeps_schedule(manual_retry: ManualRetry) {
+    let mut cfg = get_default_test_config();
+    cfg.retry_schedule = vec![Duration::from_secs(3), Duration::from_millis(1)];
+    let (client, _jh) = start_svix_server_with_cfg(&cfg).await;
+
+    let before_msg = Utc::now();
+    let app_id = create_test_app(&client, "app").await.unwrap().id;
+    let mut receiver = TestReceiver::start(StatusCode::INTERNAL_SERVER_ERROR);
+    let endp_id = create_test_endpoint(&client, &app_id, &receiver.endpoint)
+        .await
+        .unwrap()
+        .id;
+    let msg_id = create_test_message(&client, &app_id, json!({"test": "data"}))
+        .await
+        .unwrap()
+        .id;
+
+    receiver.data_recv.recv().await.unwrap();
+    get_msg_attempt_list_and_assert_count(&client, &app_id, &msg_id, 1)
+        .await
+        .unwrap();
+
+    match manual_retry {
+        ManualRetry::Resend => {
+            client
+                .post_without_response(
+                    &format!("api/v1/app/{app_id}/msg/{msg_id}/endpoint/{endp_id}/resend/"),
+                    json!({}),
+                    StatusCode::ACCEPTED,
+                )
+                .await
+                .unwrap();
+        }
+        ManualRetry::Recover => {
+            recover_webhooks(
+                &client,
+                before_msg,
+                &format!("api/v1/app/{app_id}/endpoint/{endp_id}/recover/"),
+            )
+            .await;
+        }
+    }
+
+    receiver.data_recv.recv().await.unwrap();
+    get_msg_attempt_list_and_assert_count(&client, &app_id, &msg_id, 2)
+        .await
+        .unwrap();
+
+    // The next automatic retry is still planned, and shown as such
+    let destinations_url = format!("api/v1/app/{app_id}/msg/{msg_id}/endpoint/");
+    let endpoint_msgs_url = format!("api/v1/app/{app_id}/endpoint/{endp_id}/msg/");
+    let destinations: serde_json::Value =
+        client.get(&destinations_url, StatusCode::OK).await.unwrap();
+    assert!(destinations["data"][0]["nextAttempt"].is_string());
+    let msgs: ListResponse<EndpointMessageOut> = client
+        .get(&endpoint_msgs_url, StatusCode::OK)
+        .await
+        .unwrap();
+    assert_eq!(msgs.data[0].status, MessageStatus::Sending);
+
+    // The manual attempt doesn't use up any of the automatic ones
+    for _ in 0..cfg.retry_schedule.len() {
+        receiver.recv_body_value().await.unwrap();
+    }
+    get_msg_attempt_list_and_assert_count(&client, &app_id, &msg_id, 4)
+        .await
+        .unwrap();
+
+    let destinations: serde_json::Value =
+        client.get(&destinations_url, StatusCode::OK).await.unwrap();
+    assert!(destinations["data"][0]["nextAttempt"].is_null());
+    let msgs: ListResponse<EndpointMessageOut> = client
+        .get(&endpoint_msgs_url, StatusCode::OK)
+        .await
+        .unwrap();
+    assert_eq!(msgs.data[0].status, MessageStatus::Fail);
+
+    receiver.jh.abort();
+}
+
+#[tokio::test]
+async fn test_failed_resend_keeps_scheduled_retries() {
+    run_failed_manual_retry_keeps_schedule(ManualRetry::Resend).await;
+}
+
+#[tokio::test]
+async fn test_failed_recover_keeps_scheduled_retries() {
+    run_failed_manual_retry_keeps_schedule(ManualRetry::Recover).await;
+}
+
+#[tokio::test]
+async fn test_successful_resend_stops_scheduled_retries() {
+    let mut cfg = get_default_test_config();
+    cfg.retry_schedule = vec![Duration::from_secs(3)];
+    let (client, _jh) = start_svix_server_with_cfg(&cfg).await;
+
+    let app_id = create_test_app(&client, "app").await.unwrap().id;
+    let mut receiver = TestReceiver::start(StatusCode::INTERNAL_SERVER_ERROR);
+    let endp_id = create_test_endpoint(&client, &app_id, &receiver.endpoint)
+        .await
+        .unwrap()
+        .id;
+    let msg_id = create_test_message(&client, &app_id, json!({"test": "data"}))
+        .await
+        .unwrap()
+        .id;
+
+    receiver.data_recv.recv().await.unwrap();
+    get_msg_attempt_list_and_assert_count(&client, &app_id, &msg_id, 1)
+        .await
+        .unwrap();
+
+    // One resend which fails, then one which succeeds
+    for (status_code, attempts) in [(StatusCode::INTERNAL_SERVER_ERROR, 2), (StatusCode::OK, 3)] {
+        receiver.set_response_status_code(status_code);
+        client
+            .post_without_response(
+                &format!("api/v1/app/{app_id}/msg/{msg_id}/endpoint/{endp_id}/resend/"),
+                json!({}),
+                StatusCode::ACCEPTED,
+            )
+            .await
+            .unwrap();
+        receiver.data_recv.recv().await.unwrap();
+        get_msg_attempt_list_and_assert_count(&client, &app_id, &msg_id, attempts)
+            .await
+            .unwrap();
+    }
+
+    // Longer than the retry delay including jitter
+    tokio::time::sleep(Duration::from_secs(5)).await;
+    assert!(receiver.data_recv.try_recv().is_err());
+    get_msg_attempt_list_and_assert_count(&client, &app_id, &msg_id, 3)
+        .await
+        .unwrap();
+
+    receiver.jh.abort();
 }
