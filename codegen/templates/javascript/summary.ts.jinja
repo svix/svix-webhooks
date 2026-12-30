@@ -39,7 +39,7 @@ export type SvixOptions = {
   },
   {
     /** The number of times the client will retry if a server-side error,
-     *  HTTP 423 (Locked), or a timeout is received.
+     *  HTTP 408 (Request Timeout), HTTP 423 (Locked), or a timeout is received.
      *  Default: 2
      */
     numRetries?: number;

@@ -131,6 +131,27 @@ public class WiremockTests {
     }
 
     @Test
+    public void testDateWithZeroSecondsInQueryParam() throws Exception {
+        Svix svx = testClient();
+        wireMockRule.stubFor(
+                WireMock.get(urlPathEqualTo("/api/v1/app/ap/attempt/endpoint/endp"))
+                        .willReturn(
+                                WireMock.ok().withBodyFile("ListResponseMessageAttemptOut.json")));
+
+        OffsetDateTime before = OffsetDateTime.of(2025, 2, 22, 16, 7, 0, 0, ZoneOffset.UTC);
+        MessageAttemptListByEndpointOptions opts = new MessageAttemptListByEndpointOptions();
+        opts.setBefore(before);
+
+        svx.getMessageAttempt().listByEndpoint("ap", "endp", opts);
+
+        wireMockRule.verify(
+                1,
+                getRequestedFor(
+                        urlEqualTo(
+                                "/api/v1/app/ap/attempt/endpoint/endp?before=2025-02-22T16%3A07%3A00Z&with_content=false&expanded_statuses=true")));
+    }
+
+    @Test
     public void testDateESTRequestBody() throws Exception {
         Svix svx = testClient();
         wireMockRule.stubFor(
@@ -257,7 +278,7 @@ public class WiremockTests {
 
     @Test
     public void testRetryForStatus() throws Exception {
-        for (int status : new int[] {500, 423}) {
+        for (int status : new int[] {500, 423, 408}) {
             wireMockRule.resetAll();
 
             SvixOptions opts = new SvixOptions();
@@ -266,10 +287,10 @@ public class WiremockTests {
             Svix svx = new Svix("testtk_asd12.eu", opts);
 
             wireMockRule.stubFor(
-                    WireMock.get(urlEqualTo("/api/v1/app")).willReturn(WireMock.status(status)));
+                    WireMock.post(urlEqualTo("/api/v1/app")).willReturn(WireMock.status(status)));
 
             try {
-                svx.getApplication().list();
+                svx.getApplication().create(new ApplicationIn().name("timeout app"));
                 fail("expected ApiException for status " + status);
             } catch (ApiException e) {
                 assertEquals(status, e.getCode());
@@ -285,19 +306,19 @@ public class WiremockTests {
                 if (i == 0) {
                     wireMockRule.verify(
                             1,
-                            getRequestedFor(urlEqualTo("/api/v1/app"))
+                            postRequestedFor(urlEqualTo("/api/v1/app"))
                                     .withoutHeader("svix-retry-count"));
                 } else {
                     wireMockRule.verify(
                             1,
-                            getRequestedFor(urlEqualTo("/api/v1/app"))
+                            postRequestedFor(urlEqualTo("/api/v1/app"))
                                     .withHeader("svix-retry-count", equalTo(Integer.toString(i))));
                 }
             }
 
             wireMockRule.verify(
                     4,
-                    getRequestedFor(urlEqualTo("/api/v1/app"))
+                    postRequestedFor(urlEqualTo("/api/v1/app"))
                             .withHeader("svix-req-id", equalTo(req_id)));
         }
     }

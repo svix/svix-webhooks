@@ -111,7 +111,7 @@ module Svix
       [0.05, 0.1, 0.2].each_with_index do |sleep_duration, index|
         begin
           res = http.request(request)
-          return res unless Integer(res.code) >= 500 || Integer(res.code) == 423
+          return res unless Integer(res.code).then { |c| c == 408 || c == 423 || c >= 500 }
         rescue *RETRYABLE_ERRORS
           # retried below
         end
@@ -130,7 +130,7 @@ module Svix
           if v.is_a?(Array)
             encoded_query_pairs.append("#{k}=" + CGI.escape(v.sort.join(",")))
           elsif v.is_a?(Time)
-            encoded_query_pairs.append("#{k}=#{CGI.escape(v.utc.to_datetime.rfc3339)}")
+            encoded_query_pairs.append("#{k}=#{CGI.escape(v.getutc.to_datetime.rfc3339)}")
           else
             encoded_query_pairs.append("#{k}=#{CGI.escape(v.to_s)}")
           end

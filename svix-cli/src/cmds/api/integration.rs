@@ -1,4 +1,8 @@
 // this file is @generated
+
+#![allow(unknown_lints)]
+#![allow(clippy::large_unopt_stack_frames)]
+
 use clap::{Args, Subcommand};
 use svix::api::Svix;
 #[allow(unused_imports)]
@@ -67,7 +71,6 @@ pub struct IntegrationArgs {
     pub command: IntegrationCommands,
 }
 
-#[allow(clippy::large_enum_variant)]
 #[derive(Subcommand)]
 pub enum IntegrationCommands {
     /// List the application's integrations.
@@ -95,7 +98,7 @@ pub enum IntegrationCommands {
     List {
         app_id: String,
         #[clap(flatten)]
-        options: IntegrationListOptions,
+        options: Box<IntegrationListOptions>,
     },
     /// Create an integration.
     #[command(help_template = concat!(
@@ -122,7 +125,7 @@ pub enum IntegrationCommands {
         app_id: String,
         integration_in: crate::json::JsonOf<IntegrationIn>,
         #[clap(flatten)]
-        options: IntegrationCreateOptions,
+        options: Box<IntegrationCreateOptions>,
     },
     /// Get an integration.
     #[command(help_template = concat!(
@@ -195,7 +198,7 @@ pub enum IntegrationCommands {
         app_id: String,
         id: String,
         #[clap(flatten)]
-        options: IntegrationRotateKeyOptions,
+        options: Box<IntegrationRotateKeyOptions>,
     },
 }
 
@@ -209,7 +212,7 @@ impl IntegrationCommands {
             Self::List { app_id, options } => {
                 let resp = client
                     .integration()
-                    .list(app_id, Some(options.into()))
+                    .list(app_id, Some((*options).into()))
                     .await?;
                 crate::json::print_json_output(&resp, color_mode)?;
             }
@@ -220,7 +223,7 @@ impl IntegrationCommands {
             } => {
                 let resp = client
                     .integration()
-                    .create(app_id, integration_in.into_inner(), Some(options.into()))
+                    .create(app_id, integration_in.into_inner(), Some((*options).into()))
                     .await?;
                 crate::json::print_json_output(&resp, color_mode)?;
             }
@@ -249,7 +252,7 @@ impl IntegrationCommands {
             } => {
                 let resp = client
                     .integration()
-                    .rotate_key(app_id, id, Some(options.into()))
+                    .rotate_key(app_id, id, Some((*options).into()))
                     .await?;
                 crate::json::print_json_output(&resp, color_mode)?;
             }

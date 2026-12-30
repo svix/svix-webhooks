@@ -5,7 +5,7 @@ use std::collections::HashMap;
 
 use aide::axum::{
     ApiRouter,
-    routing::{get_with, post, post_with},
+    routing::{get, get_with, post, post_with},
 };
 use axum::{
     Json,
@@ -652,6 +652,11 @@ pub fn router() -> ApiRouter<AppState> {
                 .patch_with(patch_event_type, patch_event_type_operation)
                 .delete_with(delete_event_type, delete_event_type_operation),
             &tag,
+        )
+        .api_route_with(
+            "/event-type/export/openapi.json",
+            get(api_not_available_in_oss),
+            api_not_available_in_oss_docs,
         )
         .api_route_with(
             "/event-type/import/openapi",

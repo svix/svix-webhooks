@@ -39,6 +39,18 @@ module Svix
       EventTypeOut.deserialize(res)
     end
 
+    def export_openapi_json(options = {})
+      options = options.transform_keys(&:to_s)
+      res = @client.execute_request(
+        "GET",
+        "/api/v1/event-type/export/openapi.json",
+        query_params: {
+          "limit" => options["limit"]
+        }
+      )
+      ExportEventTypeJsonOut.deserialize(res)
+    end
+
     def import_openapi(event_type_import_open_api_in, options = {})
       options = options.transform_keys(&:to_s)
       res = @client.execute_request(

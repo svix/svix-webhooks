@@ -1,4 +1,8 @@
 // this file is @generated
+
+#![allow(unknown_lints)]
+#![allow(clippy::large_unopt_stack_frames)]
+
 use clap::{Args, Subcommand};
 use svix::api::Svix;
 #[allow(unused_imports)]
@@ -30,6 +34,34 @@ impl From<EndpointMcpEventsUnsubscribeOptions> for svix::api::EndpointMcpEventsU
     }
 }
 
+#[derive(Args, Clone)]
+pub struct EndpointMcpEventsPollUnsubscribeOptions {
+    #[arg(long)]
+    pub idempotency_key: Option<String>,
+}
+
+impl From<EndpointMcpEventsPollUnsubscribeOptions>
+    for svix::api::EndpointMcpEventsPollUnsubscribeOptions
+{
+    fn from(value: EndpointMcpEventsPollUnsubscribeOptions) -> Self {
+        let EndpointMcpEventsPollUnsubscribeOptions { idempotency_key } = value;
+        Self { idempotency_key }
+    }
+}
+
+#[derive(Args, Clone)]
+pub struct EndpointMcpEventsPollOptions {
+    #[arg(long)]
+    pub idempotency_key: Option<String>,
+}
+
+impl From<EndpointMcpEventsPollOptions> for svix::api::EndpointMcpEventsPollOptions {
+    fn from(value: EndpointMcpEventsPollOptions) -> Self {
+        let EndpointMcpEventsPollOptions { idempotency_key } = value;
+        Self { idempotency_key }
+    }
+}
+
 #[derive(Args)]
 #[command(args_conflicts_with_subcommands = true, flatten_help = true)]
 pub struct EndpointMcpEventsArgs {
@@ -37,7 +69,6 @@ pub struct EndpointMcpEventsArgs {
     pub command: EndpointMcpEventsCommands,
 }
 
-#[allow(clippy::large_enum_variant)]
 #[derive(Subcommand)]
 pub enum EndpointMcpEventsCommands {
     /// Create or refresh an MCP Events subscription.
@@ -74,7 +105,7 @@ pub enum EndpointMcpEventsCommands {
         app_id: String,
         mcp_events_subscribe_in: crate::json::JsonOf<McpEventsSubscribeIn>,
         #[clap(flatten)]
-        options: EndpointMcpEventsSubscribeOptions,
+        options: Box<EndpointMcpEventsSubscribeOptions>,
     },
     /// Stop an MCP Events subscription.
     ///
@@ -114,7 +145,86 @@ pub enum EndpointMcpEventsCommands {
         app_id: String,
         mcp_events_unsubscribe_in: crate::json::JsonOf<McpEventsUnsubscribeIn>,
         #[clap(flatten)]
-        options: EndpointMcpEventsUnsubscribeOptions,
+        options: Box<EndpointMcpEventsUnsubscribeOptions>,
+    },
+    /// Stop an MCP Events poll subscription.
+    ///
+    /// The polling endpoint of the subscription is deleted, and Svix no longer
+    /// keeps events for it. A later poll with the same `name`, `arguments` and
+    /// `subscriber` makes a new subscription.
+    ///
+    /// The request succeeds if the subscription doesn't exist, so it can be
+    /// repeated.
+    #[command(help_template = concat!(
+            "{about-with-newline}\n",
+            "{usage-heading} {usage}\n\n",
+            "Example: svix endpoint mcp-events poll-unsubscribe app_abc000000000000000000000000 {...}\n",
+            "{after-help}",
+            "\n",
+            "{all-args}",
+        ))]
+    #[command(after_help = "Example body:
+{
+  \"name\": \"user.signup\",
+  \"arguments\": {\"key\": \"...\"},
+  \"subscriber\": \"...\"
+}\n")]
+    PollUnsubscribe {
+        app_id: String,
+        mcp_events_poll_unsubscribe_in: crate::json::JsonOf<McpEventsPollUnsubscribeIn>,
+        #[clap(flatten)]
+        options: Box<EndpointMcpEventsPollUnsubscribeOptions>,
+    },
+    /// Poll an MCP Events subscription.
+    ///
+    /// Forward an MCP server's `events/poll` requests here, and return the
+    /// response's `events`, `cursor`, `truncated`, `hasMore`, and `nextPollMs`
+    /// as the `events/poll` result.
+    ///
+    /// The first poll makes the subscription, which receives events from then
+    /// on. Each poll keeps the subscription for `ttlMs` more. A poll of an expired
+    /// subscription makes a new one.
+    ///
+    /// A poll doesn't enable a subscription whose polling endpoint is disabled.
+    /// Such a subscription gets no new events until the polling endpoint is
+    /// enabled.
+    #[command(help_template = concat!(
+            "{about-with-newline}\n",
+            "{usage-heading} {usage}\n\n",
+            "Example: svix endpoint mcp-events poll app_abc000000000000000000000000 {...}\n",
+            "{after-help}",
+            "\n",
+            "{all-args}",
+        ))]
+    #[command(after_help = "Example body:
+{
+  \"name\": \"user.signup\",
+  \"arguments\": {\"key\": \"...\"},
+  \"cursor\": \"...\",
+  \"maxAgeMs\": 123,
+  \"maxEvents\": 123,
+  \"subscriber\": \"...\",
+  \"ttlMs\": 123,
+  \"channels\": [\"...\"]
+}\n\nExample response:
+{
+  \"id\": \"unique-identifier\",
+  \"events\": [{
+    \"eventId\": \"...\",
+    \"name\": \"user.signup\",
+    \"timestamp\": \"2030-01-01T00:00:00Z\",
+    \"data\": {\"key\": \"...\"}
+  }],
+  \"cursor\": \"...\",
+  \"truncated\": true,
+  \"hasMore\": true,
+  \"nextPollMs\": 123
+}\n")]
+    Poll {
+        app_id: String,
+        mcp_events_poll_in: crate::json::JsonOf<McpEventsPollIn>,
+        #[clap(flatten)]
+        options: Box<EndpointMcpEventsPollOptions>,
     },
 }
 
@@ -136,7 +246,7 @@ impl EndpointMcpEventsCommands {
                     .subscribe(
                         app_id,
                         mcp_events_subscribe_in.into_inner(),
-                        Some(options.into()),
+                        Some((*options).into()),
                     )
                     .await?;
                 crate::json::print_json_output(&resp, color_mode)?;
@@ -152,7 +262,38 @@ impl EndpointMcpEventsCommands {
                     .unsubscribe(
                         app_id,
                         mcp_events_unsubscribe_in.into_inner(),
-                        Some(options.into()),
+                        Some((*options).into()),
+                    )
+                    .await?;
+                crate::json::print_json_output(&resp, color_mode)?;
+            }
+            Self::PollUnsubscribe {
+                app_id,
+                mcp_events_poll_unsubscribe_in,
+                options,
+            } => {
+                client
+                    .endpoint()
+                    .mcp_events()
+                    .poll_unsubscribe(
+                        app_id,
+                        mcp_events_poll_unsubscribe_in.into_inner(),
+                        Some((*options).into()),
+                    )
+                    .await?;
+            }
+            Self::Poll {
+                app_id,
+                mcp_events_poll_in,
+                options,
+            } => {
+                let resp = client
+                    .endpoint()
+                    .mcp_events()
+                    .poll(
+                        app_id,
+                        mcp_events_poll_in.into_inner(),
+                        Some((*options).into()),
                     )
                     .await?;
                 crate::json::print_json_output(&resp, color_mode)?;

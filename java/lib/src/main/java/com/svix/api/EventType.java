@@ -10,6 +10,7 @@ import com.svix.models.EventTypeIn;
 import com.svix.models.EventTypeOut;
 import com.svix.models.EventTypePatch;
 import com.svix.models.EventTypeUpsertIn;
+import com.svix.models.ExportEventTypeJsonOut;
 import com.svix.models.ListResponseEventTypeOut;
 
 import okhttp3.Headers;
@@ -89,6 +90,28 @@ public class EventType {
         }
         return this.client.executeRequest(
                 "POST", url.build(), Headers.of(headers), eventTypeIn, EventTypeOut.class);
+    }
+
+    /**
+     * Exports an OpenAPI specification for event types, suitable for passing to a code generator.
+     */
+    public ExportEventTypeJsonOut exportOpenapiJson() throws IOException, ApiException {
+
+        return this.exportOpenapiJson(new EventTypeExportOpenapiJsonOptions());
+    }
+
+    /**
+     * Exports an OpenAPI specification for event types, suitable for passing to a code generator.
+     */
+    public ExportEventTypeJsonOut exportOpenapiJson(final EventTypeExportOpenapiJsonOptions options)
+            throws IOException, ApiException {
+        HttpUrl.Builder url =
+                this.client.newUrlBuilder().encodedPath("/api/v1/event-type/export/openapi.json");
+        if (options.limit != null) {
+            url.addQueryParameter("limit", Utils.serializeQueryParam(options.limit));
+        }
+        return this.client.executeRequest(
+                "GET", url.build(), null, null, ExportEventTypeJsonOut.class);
     }
 
     /**

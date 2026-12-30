@@ -693,7 +693,7 @@
                     "Authentication"
                 ],
                 "summary": "List Org Group Tokens",
-                "description": "List all org group API tokens.",
+                "description": "List all org group API keys.",
                 "operationId": "v1.authentication.org-group-admin-token.list",
                 "parameters": [
                     {
@@ -744,7 +744,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/ListResponse_GlobalApiTokenCensoredOut_"
+                                    "$ref": "#/components/schemas/ListResponse_GlobalApiKeyCensoredOut_"
                                 }
                             }
                         }
@@ -974,7 +974,7 @@
                     "content": {
                         "application/json": {
                             "schema": {
-                                "$ref": "#/components/schemas/ApiTokenUpdate"
+                                "$ref": "#/components/schemas/ApiKeyUpdate"
                             }
                         }
                     },
@@ -986,7 +986,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/GlobalApiTokenCensoredOut"
+                                    "$ref": "#/components/schemas/GlobalApiKeyCensoredOut"
                                 }
                             }
                         }
@@ -1076,7 +1076,7 @@
                     "Authentication"
                 ],
                 "summary": "Expire Org Group Token",
-                "description": "Expire the selected API Token.",
+                "description": "Expire the selected API key.",
                 "operationId": "v1.authentication.org-group-admin-token.expire",
                 "parameters": [
                     {
@@ -1108,7 +1108,7 @@
                     "content": {
                         "application/json": {
                             "schema": {
-                                "$ref": "#/components/schemas/ApiTokenExpireIn"
+                                "$ref": "#/components/schemas/ApiKeyExpireIn"
                             }
                         }
                     },
@@ -2870,14 +2870,14 @@
                 "x-internal": true
             }
         },
-        "/api/v1/management/authentication/{env_id}/api-token/{key_id}/expire": {
+        "/api/v1/management/authentication/{env_id}/api-key/{key_id}/expire": {
             "post": {
                 "tags": [
-                    "Authentication"
+                    "API Key"
                 ],
-                "summary": "Expire Api Token",
-                "description": "Expire the selected API Token.",
-                "operationId": "v1.management.authentication.expire-api-token",
+                "summary": "Expire API Key",
+                "description": "Expire the selected API key.",
+                "operationId": "v1.management.authentication.api-key.expire",
                 "parameters": [
                     {
                         "in": "path",
@@ -2923,7 +2923,7 @@
                     "content": {
                         "application/json": {
                             "schema": {
-                                "$ref": "#/components/schemas/ApiTokenExpireIn"
+                                "$ref": "#/components/schemas/ApiKeyExpireIn"
                             }
                         }
                     },
@@ -3009,17 +3009,83 @@
                         "HTTPBearer": []
                     }
                 ],
-                "x-internal": true
+                "x-codeSamples": [
+                    {
+                        "lang": "TypeScript",
+                        "label": "JavaScript",
+                        "source": "await svix.management.authentication.apiKey.expire(\"env_id\", \"key_id\", {\n  expiry: 60,\n});"
+                    },
+                    {
+                        "lang": "TypeScript",
+                        "label": "TypeScript",
+                        "source": "await svix.management.authentication.apiKey.expire(\"env_id\", \"key_id\", {\n  expiry: 60,\n});"
+                    },
+                    {
+                        "lang": "Python",
+                        "label": "Python",
+                        "source": "svix.management.authentication.api_key.expire(\n    \"env_id\",\n    \"key_id\",\n    ApiKeyExpireIn(\n        expiry=60,\n    ),\n)"
+                    },
+                    {
+                        "lang": "Python",
+                        "label": "Python (Async)",
+                        "source": "await svix.management.authentication.api_key.expire(\n    \"env_id\",\n    \"key_id\",\n    ApiKeyExpireIn(\n        expiry=60,\n    ),\n)"
+                    },
+                    {
+                        "lang": "Go",
+                        "label": "Go",
+                        "source": "err := svix.Management.Authentication.ApiKey.Expire(\n\tctx,\n\t\"env_id\",\n\t\"key_id\",\n\tApiKeyExpireIn{Expiry: new(int32(60))},\n\tnil,\n)"
+                    },
+                    {
+                        "lang": "Kotlin",
+                        "label": "Kotlin",
+                        "source": "svix.management.authentication.apiKey.expire(\n    \"env_id\",\n    \"key_id\",\n    ApiKeyExpireIn(expiry = 60),\n)"
+                    },
+                    {
+                        "lang": "Java",
+                        "label": "Java",
+                        "source": "svix.getManagement()\n        .getAuthentication()\n        .getApiKey()\n        .expire(\"env_id\", \"key_id\", new ApiKeyExpireIn().expiry(60));"
+                    },
+                    {
+                        "lang": "Ruby",
+                        "label": "Ruby",
+                        "source": "response = svix.management.authentication.api_key.expire(\"env_id\", \"key_id\", {expiry: 60})"
+                    },
+                    {
+                        "lang": "Rust",
+                        "label": "Rust",
+                        "source": "svix.management()\n    .authentication()\n    .api_key()\n    .expire(\n        \"env_id\".to_owned(),\n        \"key_id\".to_owned(),\n        ApiKeyExpireIn { expiry: Some(60) },\n        None,\n    )\n    .await?;"
+                    },
+                    {
+                        "lang": "C#",
+                        "label": "C#",
+                        "source": "var response = svix.Management.Authentication.ApiKey.Expire(\n    \"env_id\",\n    \"key_id\",\n    new ApiKeyExpireIn { Expiry = 60 }\n);"
+                    },
+                    {
+                        "lang": "PHP",
+                        "label": "PHP",
+                        "source": "$svix->management->authentication->apiKey->expire(\n    \"env_id\",\n    \"key_id\",\n    ApiKeyExpireIn::create()\n    ->withExpiry(60)\n);"
+                    },
+                    {
+                        "lang": "Shell",
+                        "label": "CLI",
+                        "source": "svix management authentication api-key expire \"env_id\" \"key_id\" '{\n    \"expiry\": 60\n  }'"
+                    },
+                    {
+                        "lang": "Shell",
+                        "label": "cURL",
+                        "source": "curl -X 'POST' \\\n  'https://api.eu.svix.com/api/v1/management/authentication/env_id/api-key/key_id/expire' \\\n  -H 'Authorization: Bearer AUTH_TOKEN' \\\n  -H 'Content-Type: application/json' \\\n  -d '{\n    \"expiry\": 60\n  }'"
+                    }
+                ]
             }
         },
-        "/api/v1/management/authentication/{env_id}/api-token/{key_id}": {
+        "/api/v1/management/authentication/{env_id}/api-key/{key_id}": {
             "get": {
                 "tags": [
-                    "Authentication"
+                    "API Key"
                 ],
-                "summary": "Get Api Token",
-                "description": "Get an API token",
-                "operationId": "v1.management.authentication.get-api-token",
+                "summary": "Get API Key",
+                "description": "Get an API key.",
+                "operationId": "v1.management.authentication.api-key.get",
                 "parameters": [
                     {
                         "in": "path",
@@ -3058,7 +3124,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/ApiTokenCensoredOut"
+                                    "$ref": "#/components/schemas/ApiKeyCensoredOut"
                                 }
                             }
                         }
@@ -3139,15 +3205,81 @@
                         "HTTPBearer": []
                     }
                 ],
-                "x-internal": true
+                "x-codeSamples": [
+                    {
+                        "lang": "TypeScript",
+                        "label": "JavaScript",
+                        "source": "const response = await svix.management.authentication.apiKey.get(\"env_id\", \"key_id\");"
+                    },
+                    {
+                        "lang": "TypeScript",
+                        "label": "TypeScript",
+                        "source": "const response = await svix.management.authentication.apiKey.get(\"env_id\", \"key_id\");"
+                    },
+                    {
+                        "lang": "Python",
+                        "label": "Python",
+                        "source": "response = svix.management.authentication.api_key.get(\n    \"env_id\",\n    \"key_id\",\n)"
+                    },
+                    {
+                        "lang": "Python",
+                        "label": "Python (Async)",
+                        "source": "response = await svix.management.authentication.api_key.get(\n    \"env_id\",\n    \"key_id\",\n)"
+                    },
+                    {
+                        "lang": "Go",
+                        "label": "Go",
+                        "source": "response, err := svix.Management.Authentication.ApiKey.Get(ctx, \"env_id\", \"key_id\")"
+                    },
+                    {
+                        "lang": "Kotlin",
+                        "label": "Kotlin",
+                        "source": "val response = svix.management.authentication.apiKey.get(\"env_id\", \"key_id\")"
+                    },
+                    {
+                        "lang": "Java",
+                        "label": "Java",
+                        "source": "var response = svix.getManagement().getAuthentication().getApiKey().get(\"env_id\", \"key_id\");"
+                    },
+                    {
+                        "lang": "Ruby",
+                        "label": "Ruby",
+                        "source": "response = svix.management.authentication.api_key.get(\"env_id\", \"key_id\")"
+                    },
+                    {
+                        "lang": "Rust",
+                        "label": "Rust",
+                        "source": "let response = svix\n    .management()\n    .authentication()\n    .api_key()\n    .get(\"env_id\".to_owned(), \"key_id\".to_owned())\n    .await?;"
+                    },
+                    {
+                        "lang": "C#",
+                        "label": "C#",
+                        "source": "var response = svix.Management.Authentication.ApiKey.Get(\"env_id\", \"key_id\");"
+                    },
+                    {
+                        "lang": "PHP",
+                        "label": "PHP",
+                        "source": "$response = $svix->management->authentication->apiKey->get(\n    \"env_id\",\n    \"key_id\"\n);"
+                    },
+                    {
+                        "lang": "Shell",
+                        "label": "CLI",
+                        "source": "svix management authentication api-key get \"env_id\" \"key_id\""
+                    },
+                    {
+                        "lang": "Shell",
+                        "label": "cURL",
+                        "source": "curl -X 'GET' \\\n  'https://api.eu.svix.com/api/v1/management/authentication/env_id/api-key/key_id' \\\n  -H 'Authorization: Bearer AUTH_TOKEN' \\\n  -H 'Accept: application/json'"
+                    }
+                ]
             },
             "put": {
                 "tags": [
-                    "Authentication"
+                    "API Key"
                 ],
-                "summary": "Update Api Token",
-                "description": "Update an API token",
-                "operationId": "v1.management.authentication.update-api-token",
+                "summary": "Update API Key",
+                "description": "Update an API key.",
+                "operationId": "v1.management.authentication.api-key.update",
                 "parameters": [
                     {
                         "in": "path",
@@ -3184,7 +3316,7 @@
                     "content": {
                         "application/json": {
                             "schema": {
-                                "$ref": "#/components/schemas/ApiTokenUpdate"
+                                "$ref": "#/components/schemas/ApiKeyUpdate"
                             }
                         }
                     },
@@ -3196,7 +3328,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/ApiTokenCensoredOut"
+                                    "$ref": "#/components/schemas/ApiKeyCensoredOut"
                                 }
                             }
                         }
@@ -3277,15 +3409,81 @@
                         "HTTPBearer": []
                     }
                 ],
-                "x-internal": true
+                "x-codeSamples": [
+                    {
+                        "lang": "TypeScript",
+                        "label": "JavaScript",
+                        "source": "const response = await svix.management.authentication.apiKey.update(\"env_id\", \"key_id\", {\n  name: \"Production\",\n});"
+                    },
+                    {
+                        "lang": "TypeScript",
+                        "label": "TypeScript",
+                        "source": "const response = await svix.management.authentication.apiKey.update(\"env_id\", \"key_id\", {\n  name: \"Production\",\n});"
+                    },
+                    {
+                        "lang": "Python",
+                        "label": "Python",
+                        "source": "response = svix.management.authentication.api_key.update(\n    \"env_id\",\n    \"key_id\",\n    ApiKeyUpdate(\n        name=\"Production\",\n    ),\n)"
+                    },
+                    {
+                        "lang": "Python",
+                        "label": "Python (Async)",
+                        "source": "response = await svix.management.authentication.api_key.update(\n    \"env_id\",\n    \"key_id\",\n    ApiKeyUpdate(\n        name=\"Production\",\n    ),\n)"
+                    },
+                    {
+                        "lang": "Go",
+                        "label": "Go",
+                        "source": "response, err := svix.Management.Authentication.ApiKey.Update(\n\tctx,\n\t\"env_id\",\n\t\"key_id\",\n\tApiKeyUpdate{Name: \"Production\"},\n)"
+                    },
+                    {
+                        "lang": "Kotlin",
+                        "label": "Kotlin",
+                        "source": "val response =\n    svix.management.authentication.apiKey.update(\n        \"env_id\",\n        \"key_id\",\n        ApiKeyUpdate(name = \"Production\"),\n    )"
+                    },
+                    {
+                        "lang": "Java",
+                        "label": "Java",
+                        "source": "var response = svix.getManagement()\n        .getAuthentication()\n        .getApiKey()\n        .update(\"env_id\", \"key_id\", new ApiKeyUpdate().name(\"Production\"));"
+                    },
+                    {
+                        "lang": "Ruby",
+                        "label": "Ruby",
+                        "source": "response = svix.management.authentication.api_key.update(\"env_id\", \"key_id\", {name: \"Production\"})"
+                    },
+                    {
+                        "lang": "Rust",
+                        "label": "Rust",
+                        "source": "let response = svix\n    .management()\n    .authentication()\n    .api_key()\n    .update(\n        \"env_id\".to_owned(),\n        \"key_id\".to_owned(),\n        ApiKeyUpdate {\n            name: \"Production\".to_owned(),\n        },\n    )\n    .await?;"
+                    },
+                    {
+                        "lang": "C#",
+                        "label": "C#",
+                        "source": "var response = svix.Management.Authentication.ApiKey.Update(\n    \"env_id\",\n    \"key_id\",\n    new ApiKeyUpdate { Name = \"Production\" }\n);"
+                    },
+                    {
+                        "lang": "PHP",
+                        "label": "PHP",
+                        "source": "$response = $svix->management->authentication->apiKey->update(\n    \"env_id\",\n    \"key_id\",\n    ApiKeyUpdate::create(\n        name: \"Production\"\n    )\n\n);"
+                    },
+                    {
+                        "lang": "Shell",
+                        "label": "CLI",
+                        "source": "svix management authentication api-key update \"env_id\" \"key_id\" '{\n    \"name\": \"Production\"\n  }'"
+                    },
+                    {
+                        "lang": "Shell",
+                        "label": "cURL",
+                        "source": "curl -X 'PUT' \\\n  'https://api.eu.svix.com/api/v1/management/authentication/env_id/api-key/key_id' \\\n  -H 'Authorization: Bearer AUTH_TOKEN' \\\n  -H 'Accept: application/json' \\\n  -H 'Content-Type: application/json' \\\n  -d '{\n    \"name\": \"Production\"\n  }'"
+                    }
+                ]
             },
             "patch": {
                 "tags": [
-                    "Authentication"
+                    "API Key"
                 ],
-                "summary": "Patch Api Token",
-                "description": "Patch an API token",
-                "operationId": "v1.management.authentication.patch-api-token",
+                "summary": "Patch API Key",
+                "description": "Patch an API key.",
+                "operationId": "v1.management.authentication.api-key.patch",
                 "parameters": [
                     {
                         "in": "path",
@@ -3322,7 +3520,7 @@
                     "content": {
                         "application/json": {
                             "schema": {
-                                "$ref": "#/components/schemas/ApiTokenPatch"
+                                "$ref": "#/components/schemas/ApiKeyPatch"
                             }
                         }
                     },
@@ -3334,7 +3532,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/ApiTokenCensoredOut"
+                                    "$ref": "#/components/schemas/ApiKeyCensoredOut"
                                 }
                             }
                         }
@@ -3415,17 +3613,83 @@
                         "HTTPBearer": []
                     }
                 ],
-                "x-internal": true
+                "x-codeSamples": [
+                    {
+                        "lang": "TypeScript",
+                        "label": "JavaScript",
+                        "source": "const response = await svix.management.authentication.apiKey.patch(\"env_id\", \"key_id\", {\n  name: \"Production\",\n  scopes: [\"message:Read\"],\n});"
+                    },
+                    {
+                        "lang": "TypeScript",
+                        "label": "TypeScript",
+                        "source": "const response = await svix.management.authentication.apiKey.patch(\"env_id\", \"key_id\", {\n  name: \"Production\",\n  scopes: [\"message:Read\"],\n});"
+                    },
+                    {
+                        "lang": "Python",
+                        "label": "Python",
+                        "source": "response = svix.management.authentication.api_key.patch(\n    \"env_id\",\n    \"key_id\",\n    ApiKeyPatch(\n        name=\"Production\",\n        scopes=[\n            \"message:Read\",\n        ],\n    ),\n)"
+                    },
+                    {
+                        "lang": "Python",
+                        "label": "Python (Async)",
+                        "source": "response = await svix.management.authentication.api_key.patch(\n    \"env_id\",\n    \"key_id\",\n    ApiKeyPatch(\n        name=\"Production\",\n        scopes=[\n            \"message:Read\",\n        ],\n    ),\n)"
+                    },
+                    {
+                        "lang": "Go",
+                        "label": "Go",
+                        "source": "response, err := svix.Management.Authentication.ApiKey.Patch(\n\tctx,\n\t\"env_id\",\n\t\"key_id\",\n\tApiKeyPatch{Name: NewNullable(\"Production\"), Scopes: NewNullable([]string{\"message:Read\"})},\n)"
+                    },
+                    {
+                        "lang": "Kotlin",
+                        "label": "Kotlin",
+                        "source": "val response =\n    svix.management.authentication.apiKey.patch(\n        \"env_id\",\n        \"key_id\",\n        ApiKeyPatch(\n            name = MaybeUnset.Present(\"Production\"),\n            scopes = MaybeUnset.Present(listOf(\"message:Read\")),\n        ),\n    )"
+                    },
+                    {
+                        "lang": "Java",
+                        "label": "Java",
+                        "source": "var response = svix.getManagement()\n        .getAuthentication()\n        .getApiKey()\n        .patch(\n            \"env_id\",\n            \"key_id\",\n            new ApiKeyPatch().name(\"Production\").scopes(List.of(\"message:Read\")));"
+                    },
+                    {
+                        "lang": "Ruby",
+                        "label": "Ruby",
+                        "source": "response = svix\n  .management\n  .authentication\n  .api_key\n  .patch(\"env_id\", \"key_id\", {name: \"Production\", scopes: [\"message:Read\"]})"
+                    },
+                    {
+                        "lang": "Rust",
+                        "label": "Rust",
+                        "source": "let response = svix\n    .management()\n    .authentication()\n    .api_key()\n    .patch(\n        \"env_id\".to_owned(),\n        \"key_id\".to_owned(),\n        ApiKeyPatch {\n            name: js_option::JsOption::Some(\"Production\".to_owned()),\n            scopes: js_option::JsOption::Some(vec![\"message:Read\".to_owned()]),\n        },\n    )\n    .await?;"
+                    },
+                    {
+                        "lang": "C#",
+                        "label": "C#",
+                        "source": "var response = svix.Management.Authentication.ApiKey.Patch(\n    \"env_id\",\n    \"key_id\",\n    new ApiKeyPatch\n    {\n        Name = \"Production\",\n        Scopes = MaybeUnset<List<string>?>.Set([\"message:Read\"]),\n    }\n);"
+                    },
+                    {
+                        "lang": "PHP",
+                        "label": "PHP",
+                        "source": "$response = $svix->management->authentication->apiKey->patch(\n    \"env_id\",\n    \"key_id\",\n    ApiKeyPatch::create()\n    ->withName(\"Production\")\n    ->withScopes([\"message:Read\"])\n);"
+                    },
+                    {
+                        "lang": "Shell",
+                        "label": "CLI",
+                        "source": "svix management authentication api-key patch \"env_id\" \"key_id\" '{\n    \"name\": \"Production\",\n    \"scopes\": [\n      \"message:Read\"\n    ]\n  }'"
+                    },
+                    {
+                        "lang": "Shell",
+                        "label": "cURL",
+                        "source": "curl -X 'PATCH' \\\n  'https://api.eu.svix.com/api/v1/management/authentication/env_id/api-key/key_id' \\\n  -H 'Authorization: Bearer AUTH_TOKEN' \\\n  -H 'Accept: application/json' \\\n  -H 'Content-Type: application/json' \\\n  -d '{\n    \"name\": \"Production\",\n    \"scopes\": [\n      \"message:Read\"\n    ]\n  }'"
+                    }
+                ]
             }
         },
-        "/api/v1/management/authentication/{env_id}/api-token": {
+        "/api/v1/management/authentication/{env_id}/api-key": {
             "get": {
                 "tags": [
-                    "Authentication"
+                    "API Key"
                 ],
-                "summary": "List Api Tokens",
-                "description": "List all API Tokens.",
-                "operationId": "v1.management.authentication.list-api-tokens",
+                "summary": "List API Keys",
+                "description": "List all API keys.",
+                "operationId": "v1.management.authentication.api-key.list",
                 "parameters": [
                     {
                         "in": "path",
@@ -3490,7 +3754,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/ListResponse_ApiTokenCensoredOut_"
+                                    "$ref": "#/components/schemas/ListResponse_ApiKeyCensoredOut_"
                                 }
                             }
                         }
@@ -3571,15 +3835,81 @@
                         "HTTPBearer": []
                     }
                 ],
-                "x-internal": true
+                "x-codeSamples": [
+                    {
+                        "lang": "TypeScript",
+                        "label": "JavaScript",
+                        "source": "const response = await svix.management.authentication.apiKey.list(\"env_id\");"
+                    },
+                    {
+                        "lang": "TypeScript",
+                        "label": "TypeScript",
+                        "source": "const response = await svix.management.authentication.apiKey.list(\"env_id\");"
+                    },
+                    {
+                        "lang": "Python",
+                        "label": "Python",
+                        "source": "response = svix.management.authentication.api_key.list(\n    \"env_id\",\n)"
+                    },
+                    {
+                        "lang": "Python",
+                        "label": "Python (Async)",
+                        "source": "response = await svix.management.authentication.api_key.list(\n    \"env_id\",\n)"
+                    },
+                    {
+                        "lang": "Go",
+                        "label": "Go",
+                        "source": "response, err := svix.Management.Authentication.ApiKey.List(ctx, \"env_id\", nil)"
+                    },
+                    {
+                        "lang": "Kotlin",
+                        "label": "Kotlin",
+                        "source": "val response = svix.management.authentication.apiKey.list(\"env_id\")"
+                    },
+                    {
+                        "lang": "Java",
+                        "label": "Java",
+                        "source": "var response = svix.getManagement().getAuthentication().getApiKey().list(\"env_id\");"
+                    },
+                    {
+                        "lang": "Ruby",
+                        "label": "Ruby",
+                        "source": "response = svix.management.authentication.api_key.list(\"env_id\")"
+                    },
+                    {
+                        "lang": "Rust",
+                        "label": "Rust",
+                        "source": "let response = svix\n    .management()\n    .authentication()\n    .api_key()\n    .list(\"env_id\".to_owned(), None)\n    .await?;"
+                    },
+                    {
+                        "lang": "C#",
+                        "label": "C#",
+                        "source": "var response = svix.Management.Authentication.ApiKey.List(\"env_id\");"
+                    },
+                    {
+                        "lang": "PHP",
+                        "label": "PHP",
+                        "source": "$response = $svix->management->authentication->apiKey->list(\n    \"env_id\"\n);"
+                    },
+                    {
+                        "lang": "Shell",
+                        "label": "CLI",
+                        "source": "svix management authentication api-key list \"env_id\""
+                    },
+                    {
+                        "lang": "Shell",
+                        "label": "cURL",
+                        "source": "curl -X 'GET' \\\n  'https://api.eu.svix.com/api/v1/management/authentication/env_id/api-key' \\\n  -H 'Authorization: Bearer AUTH_TOKEN' \\\n  -H 'Accept: application/json'"
+                    }
+                ]
             },
             "post": {
                 "tags": [
-                    "Authentication"
+                    "API Key"
                 ],
-                "summary": "Create Api Token",
-                "description": "Create a new API Token.",
-                "operationId": "v1.management.authentication.create-api-token",
+                "summary": "Create API Key",
+                "description": "Create a new API key.",
+                "operationId": "v1.management.authentication.api-key.create",
                 "parameters": [
                     {
                         "in": "path",
@@ -3610,7 +3940,7 @@
                     "content": {
                         "application/json": {
                             "schema": {
-                                "$ref": "#/components/schemas/ApiTokenIn"
+                                "$ref": "#/components/schemas/ApiKeyIn"
                             }
                         }
                     },
@@ -3622,7 +3952,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/ApiTokenOut"
+                                    "$ref": "#/components/schemas/ApiKeyOut"
                                 }
                             }
                         }
@@ -3703,7 +4033,73 @@
                         "HTTPBearer": []
                     }
                 ],
-                "x-internal": true
+                "x-codeSamples": [
+                    {
+                        "lang": "TypeScript",
+                        "label": "JavaScript",
+                        "source": "const response = await svix.management.authentication.apiKey.create(\"env_id\", {\n  name: \"Production\",\n  scopes: [\"message:Read\"],\n});"
+                    },
+                    {
+                        "lang": "TypeScript",
+                        "label": "TypeScript",
+                        "source": "const response = await svix.management.authentication.apiKey.create(\"env_id\", {\n  name: \"Production\",\n  scopes: [\"message:Read\"],\n});"
+                    },
+                    {
+                        "lang": "Python",
+                        "label": "Python",
+                        "source": "response = svix.management.authentication.api_key.create(\n    \"env_id\",\n    ApiKeyIn(\n        name=\"Production\",\n        scopes=[\n            \"message:Read\",\n        ],\n    ),\n)"
+                    },
+                    {
+                        "lang": "Python",
+                        "label": "Python (Async)",
+                        "source": "response = await svix.management.authentication.api_key.create(\n    \"env_id\",\n    ApiKeyIn(\n        name=\"Production\",\n        scopes=[\n            \"message:Read\",\n        ],\n    ),\n)"
+                    },
+                    {
+                        "lang": "Go",
+                        "label": "Go",
+                        "source": "response, err := svix.Management.Authentication.ApiKey.Create(\n\tctx,\n\t\"env_id\",\n\tApiKeyIn{Name: \"Production\", Scopes: []string{\"message:Read\"}},\n\tnil,\n)"
+                    },
+                    {
+                        "lang": "Kotlin",
+                        "label": "Kotlin",
+                        "source": "val response =\n    svix.management.authentication.apiKey.create(\n        \"env_id\",\n        ApiKeyIn(name = \"Production\", scopes = listOf(\"message:Read\")),\n    )"
+                    },
+                    {
+                        "lang": "Java",
+                        "label": "Java",
+                        "source": "var response = svix.getManagement()\n        .getAuthentication()\n        .getApiKey()\n        .create(\"env_id\", new ApiKeyIn().name(\"Production\").scopes(List.of(\"message:Read\")));"
+                    },
+                    {
+                        "lang": "Ruby",
+                        "label": "Ruby",
+                        "source": "response = svix.management.authentication.api_key.create(\"env_id\", {name: \"Production\", scopes: [\"message:Read\"]})"
+                    },
+                    {
+                        "lang": "Rust",
+                        "label": "Rust",
+                        "source": "let response = svix\n    .management()\n    .authentication()\n    .api_key()\n    .create(\n        \"env_id\".to_owned(),\n        ApiKeyIn {\n            name: \"Production\".to_owned(),\n            scopes: Some(vec![\"message:Read\".to_owned()]),\n        },\n        None,\n    )\n    .await?;"
+                    },
+                    {
+                        "lang": "C#",
+                        "label": "C#",
+                        "source": "var response = svix.Management.Authentication.ApiKey.Create(\n    \"env_id\",\n    new ApiKeyIn { Name = \"Production\", Scopes = [\"message:Read\"] }\n);"
+                    },
+                    {
+                        "lang": "PHP",
+                        "label": "PHP",
+                        "source": "$response = $svix->management->authentication->apiKey->create(\n    \"env_id\",\n    ApiKeyIn::create(\n        name: \"Production\"\n    )\n    ->withScopes([\"message:Read\"])\n);"
+                    },
+                    {
+                        "lang": "Shell",
+                        "label": "CLI",
+                        "source": "svix management authentication api-key create \"env_id\" '{\n    \"name\": \"Production\",\n    \"scopes\": [\n      \"message:Read\"\n    ]\n  }'"
+                    },
+                    {
+                        "lang": "Shell",
+                        "label": "cURL",
+                        "source": "curl -X 'POST' \\\n  'https://api.eu.svix.com/api/v1/management/authentication/env_id/api-key' \\\n  -H 'Authorization: Bearer AUTH_TOKEN' \\\n  -H 'Accept: application/json' \\\n  -H 'Content-Type: application/json' \\\n  -d '{\n    \"name\": \"Production\",\n    \"scopes\": [\n      \"message:Read\"\n    ]\n  }'"
+                    }
+                ]
             }
         },
         "/api/v1/auth/stream-portal-access/{stream_id}": {
@@ -8508,6 +8904,399 @@
                         "lang": "Shell",
                         "label": "cURL",
                         "source": "curl -X 'POST' \\\n  'https://api.eu.svix.com/api/v1/app/app_1srOrx2ZWZBpBUvZwXKQmoEYga2/mcp-events/unsubscribe' \\\n  -H 'Authorization: Bearer AUTH_TOKEN' \\\n  -H 'Accept: application/json' \\\n  -H 'Content-Type: application/json' \\\n  -d '{\n    \"name\": \"user.signup\",\n    \"arguments\": {},\n    \"delivery\": {\n      \"mode\": \"webhook\",\n      \"url\": \"sample string\"\n    },\n    \"terminate\": {\n      \"code\": 1,\n      \"message\": \"sample string\",\n      \"data\": {}\n    }\n  }'"
+                    }
+                ]
+            }
+        },
+        "/api/v1/app/{app_id}/mcp-events/poll/unsubscribe": {
+            "post": {
+                "tags": [
+                    "Endpoint"
+                ],
+                "summary": "Unsubscribe from polled MCP Events",
+                "description": "Stop an MCP Events poll subscription.\n\nThe polling endpoint of the subscription is deleted, and Svix no longer\nkeeps events for it. A later poll with the same `name`, `arguments` and\n`subscriber` makes a new subscription.\n\nThe request succeeds if the subscription doesn't exist, so it can be\nrepeated.",
+                "operationId": "v1.endpoint.mcp-events.poll-unsubscribe",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "app_id",
+                        "description": "The Application's ID or UID.",
+                        "required": true,
+                        "schema": {
+                            "description": "The Application's ID or UID.",
+                            "type": "string",
+                            "maxLength": 256,
+                            "minLength": 1,
+                            "pattern": "^[a-zA-Z0-9\\-_.]+$",
+                            "example": "unique-identifier"
+                        },
+                        "style": "simple"
+                    },
+                    {
+                        "in": "header",
+                        "name": "idempotency-key",
+                        "description": "The request's idempotency key",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "style": "simple"
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/McpEventsPollUnsubscribeIn"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "204": {
+                        "description": "no content"
+                    },
+                    "400": {
+                        "description": "Bad request",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HttpErrorOut"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HttpErrorOut"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HttpErrorOut"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HttpErrorOut"
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HttpErrorOut"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation Error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HTTPValidationError"
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too Many Requests",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HttpErrorOut"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "HTTPBearer": []
+                    }
+                ],
+                "x-codeSamples": [
+                    {
+                        "lang": "TypeScript",
+                        "label": "JavaScript",
+                        "source": "await svix.endpoint.mcpEvents.pollUnsubscribe(\"app_1srOrx2ZWZBpBUvZwXKQmoEYga2\", {\n  name: \"user.signup\",\n  arguments: {},\n  subscriber: \"sample string\",\n});"
+                    },
+                    {
+                        "lang": "TypeScript",
+                        "label": "TypeScript",
+                        "source": "await svix.endpoint.mcpEvents.pollUnsubscribe(\"app_1srOrx2ZWZBpBUvZwXKQmoEYga2\", {\n  name: \"user.signup\",\n  arguments: {},\n  subscriber: \"sample string\",\n});"
+                    },
+                    {
+                        "lang": "Python",
+                        "label": "Python",
+                        "source": "svix.endpoint.mcp_events.poll_unsubscribe(\n    \"app_1srOrx2ZWZBpBUvZwXKQmoEYga2\",\n    McpEventsPollUnsubscribeIn(\n        name=\"user.signup\",\n        arguments={},\n        subscriber=\"sample string\",\n    ),\n)"
+                    },
+                    {
+                        "lang": "Python",
+                        "label": "Python (Async)",
+                        "source": "await svix.endpoint.mcp_events.poll_unsubscribe(\n    \"app_1srOrx2ZWZBpBUvZwXKQmoEYga2\",\n    McpEventsPollUnsubscribeIn(\n        name=\"user.signup\",\n        arguments={},\n        subscriber=\"sample string\",\n    ),\n)"
+                    },
+                    {
+                        "lang": "Go",
+                        "label": "Go",
+                        "source": "err := svix.Endpoint.McpEvents.PollUnsubscribe(\n\tctx,\n\t\"app_1srOrx2ZWZBpBUvZwXKQmoEYga2\",\n\tMcpEventsPollUnsubscribeIn{\n\t\tName:       \"user.signup\",\n\t\tArguments:  nil,\n\t\tSubscriber: new(\"sample string\"),\n\t},\n\tnil,\n)"
+                    },
+                    {
+                        "lang": "Kotlin",
+                        "label": "Kotlin",
+                        "source": "svix.endpoint.mcpEvents.pollUnsubscribe(\n    \"app_1srOrx2ZWZBpBUvZwXKQmoEYga2\",\n    McpEventsPollUnsubscribeIn(\n        name = \"user.signup\",\n        arguments = mapOf(),\n        subscriber = \"sample string\",\n    ),\n)"
+                    },
+                    {
+                        "lang": "Java",
+                        "label": "Java",
+                        "source": "svix.getEndpoint()\n        .getMcpEvents()\n        .pollUnsubscribe(\n            \"app_1srOrx2ZWZBpBUvZwXKQmoEYga2\",\n            new McpEventsPollUnsubscribeIn()\n                .name(\"user.signup\")\n                .arguments(Map.of())\n                .subscriber(\"sample string\"));"
+                    },
+                    {
+                        "lang": "Ruby",
+                        "label": "Ruby",
+                        "source": "response = svix\n  .endpoint\n  .mcp_events\n  .poll_unsubscribe(\n    \"app_1srOrx2ZWZBpBUvZwXKQmoEYga2\",\n    {name: \"user.signup\", arguments: {}, subscriber: \"sample string\"}\n  )"
+                    },
+                    {
+                        "lang": "Rust",
+                        "label": "Rust",
+                        "source": "svix.endpoint()\n    .mcp_events()\n    .poll_unsubscribe(\n        \"app_1srOrx2ZWZBpBUvZwXKQmoEYga2\".to_owned(),\n        McpEventsPollUnsubscribeIn {\n            name: \"user.signup\".to_owned(),\n            arguments: Some(serde_json::json!({})),\n            subscriber: Some(\"sample string\".to_owned()),\n        },\n        None,\n    )\n    .await?;"
+                    },
+                    {
+                        "lang": "C#",
+                        "label": "C#",
+                        "source": "var response = svix.Endpoint.McpEvents.PollUnsubscribe(\n    \"app_1srOrx2ZWZBpBUvZwXKQmoEYga2\",\n    new McpEventsPollUnsubscribeIn\n    {\n        Name = \"user.signup\",\n        Arguments = new Dictionary<string, string> { },\n        Subscriber = \"sample string\",\n    }\n);"
+                    },
+                    {
+                        "lang": "PHP",
+                        "label": "PHP",
+                        "source": "$svix->endpoint->mcpEvents->pollUnsubscribe(\n    \"app_1srOrx2ZWZBpBUvZwXKQmoEYga2\",\n    McpEventsPollUnsubscribeIn::create(\n        name: \"user.signup\"\n    )\n    ->withSubscriber(\"sample string\")\n);"
+                    },
+                    {
+                        "lang": "Shell",
+                        "label": "CLI",
+                        "source": "svix endpoint mcp-events poll-unsubscribe \"app_1srOrx2ZWZBpBUvZwXKQmoEYga2\" '{\n    \"name\": \"user.signup\",\n    \"arguments\": {},\n    \"subscriber\": \"sample string\"\n  }'"
+                    },
+                    {
+                        "lang": "Shell",
+                        "label": "cURL",
+                        "source": "curl -X 'POST' \\\n  'https://api.eu.svix.com/api/v1/app/app_1srOrx2ZWZBpBUvZwXKQmoEYga2/mcp-events/poll/unsubscribe' \\\n  -H 'Authorization: Bearer AUTH_TOKEN' \\\n  -H 'Content-Type: application/json' \\\n  -d '{\n    \"name\": \"user.signup\",\n    \"arguments\": {},\n    \"subscriber\": \"sample string\"\n  }'"
+                    }
+                ]
+            }
+        },
+        "/api/v1/app/{app_id}/mcp-events/poll": {
+            "post": {
+                "tags": [
+                    "Endpoint"
+                ],
+                "summary": "Poll MCP Events",
+                "description": "Poll an MCP Events subscription.\n\nForward an MCP server's `events/poll` requests here, and return the\nresponse's `events`, `cursor`, `truncated`, `hasMore`, and `nextPollMs`\nas the `events/poll` result.\n\nThe first poll makes the subscription, which receives events from then\non. Each poll keeps the subscription for `ttlMs` more. A poll of an expired\nsubscription makes a new one.\n\nA poll doesn't enable a subscription whose polling endpoint is disabled.\nSuch a subscription gets no new events until the polling endpoint is\nenabled.",
+                "operationId": "v1.endpoint.mcp-events.poll",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "app_id",
+                        "description": "The Application's ID or UID.",
+                        "required": true,
+                        "schema": {
+                            "description": "The Application's ID or UID.",
+                            "type": "string",
+                            "maxLength": 256,
+                            "minLength": 1,
+                            "pattern": "^[a-zA-Z0-9\\-_.]+$",
+                            "example": "unique-identifier"
+                        },
+                        "style": "simple"
+                    },
+                    {
+                        "in": "header",
+                        "name": "idempotency-key",
+                        "description": "The request's idempotency key",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "style": "simple"
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/McpEventsPollIn"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/McpEventsPollOut"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Bad request",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HttpErrorOut"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HttpErrorOut"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HttpErrorOut"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HttpErrorOut"
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HttpErrorOut"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation Error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HTTPValidationError"
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too Many Requests",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HttpErrorOut"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "HTTPBearer": []
+                    }
+                ],
+                "x-codeSamples": [
+                    {
+                        "lang": "TypeScript",
+                        "label": "JavaScript",
+                        "source": "const response = await svix.endpoint.mcpEvents.poll(\"app_1srOrx2ZWZBpBUvZwXKQmoEYga2\", {\n  name: \"user.signup\",\n  arguments: {},\n  cursor: \"sample string\",\n  maxAgeMs: 1,\n  maxEvents: 1,\n  subscriber: \"sample string\",\n  ttlMs: 1,\n  channels: [],\n});"
+                    },
+                    {
+                        "lang": "TypeScript",
+                        "label": "TypeScript",
+                        "source": "const response = await svix.endpoint.mcpEvents.poll(\"app_1srOrx2ZWZBpBUvZwXKQmoEYga2\", {\n  name: \"user.signup\",\n  arguments: {},\n  cursor: \"sample string\",\n  maxAgeMs: 1,\n  maxEvents: 1,\n  subscriber: \"sample string\",\n  ttlMs: 1,\n  channels: [],\n});"
+                    },
+                    {
+                        "lang": "Python",
+                        "label": "Python",
+                        "source": "response = svix.endpoint.mcp_events.poll(\n    \"app_1srOrx2ZWZBpBUvZwXKQmoEYga2\",\n    McpEventsPollIn(\n        name=\"user.signup\",\n        arguments={},\n        cursor=\"sample string\",\n        max_age_ms=1,\n        max_events=1,\n        subscriber=\"sample string\",\n        ttl_ms=1,\n        channels=[],\n    ),\n)"
+                    },
+                    {
+                        "lang": "Python",
+                        "label": "Python (Async)",
+                        "source": "response = await svix.endpoint.mcp_events.poll(\n    \"app_1srOrx2ZWZBpBUvZwXKQmoEYga2\",\n    McpEventsPollIn(\n        name=\"user.signup\",\n        arguments={},\n        cursor=\"sample string\",\n        max_age_ms=1,\n        max_events=1,\n        subscriber=\"sample string\",\n        ttl_ms=1,\n        channels=[],\n    ),\n)"
+                    },
+                    {
+                        "lang": "Go",
+                        "label": "Go",
+                        "source": "response, err := svix.Endpoint.McpEvents.Poll(\n\tctx,\n\t\"app_1srOrx2ZWZBpBUvZwXKQmoEYga2\",\n\tMcpEventsPollIn{\n\t\tName:       \"user.signup\",\n\t\tArguments:  nil,\n\t\tCursor:     new(\"sample string\"),\n\t\tMaxAgeMs:   new(uint64(1)),\n\t\tMaxEvents:  new(uint16(1)),\n\t\tSubscriber: new(\"sample string\"),\n\t\tTtlMs:      new(uint64(1)),\n\t\tChannels:   []string{},\n\t},\n\tnil,\n)"
+                    },
+                    {
+                        "lang": "Kotlin",
+                        "label": "Kotlin",
+                        "source": "val response =\n    svix.endpoint.mcpEvents.poll(\n        \"app_1srOrx2ZWZBpBUvZwXKQmoEYga2\",\n        McpEventsPollIn(\n            name = \"user.signup\",\n            arguments = mapOf(),\n            cursor = \"sample string\",\n            maxAgeMs = 1u,\n            maxEvents = 1u,\n            subscriber = \"sample string\",\n            ttlMs = 1u,\n            channels = setOf(),\n        ),\n    )"
+                    },
+                    {
+                        "lang": "Java",
+                        "label": "Java",
+                        "source": "var response = svix.getEndpoint()\n        .getMcpEvents()\n        .poll(\n            \"app_1srOrx2ZWZBpBUvZwXKQmoEYga2\",\n            new McpEventsPollIn()\n                .name(\"user.signup\")\n                .arguments(Map.of())\n                .cursor(\"sample string\")\n                .maxAgeMs(1L)\n                .maxEvents(1)\n                .subscriber(\"sample string\")\n                .ttlMs(1L)\n                .channels(Set.of()));"
+                    },
+                    {
+                        "lang": "Ruby",
+                        "label": "Ruby",
+                        "source": "response = svix\n  .endpoint\n  .mcp_events\n  .poll(\n    \"app_1srOrx2ZWZBpBUvZwXKQmoEYga2\",\n    {\n      name: \"user.signup\",\n      arguments: {},\n      cursor: \"sample string\",\n      maxAgeMs: 1,\n      maxEvents: 1,\n      subscriber: \"sample string\",\n      ttlMs: 1,\n      channels: []\n    }\n  )"
+                    },
+                    {
+                        "lang": "Rust",
+                        "label": "Rust",
+                        "source": "let response = svix\n    .endpoint()\n    .mcp_events()\n    .poll(\n        \"app_1srOrx2ZWZBpBUvZwXKQmoEYga2\".to_owned(),\n        McpEventsPollIn {\n            name: \"user.signup\".to_owned(),\n            arguments: Some(serde_json::json!({})),\n            cursor: Some(\"sample string\".to_owned()),\n            max_age_ms: Some(1),\n            max_events: Some(1),\n            subscriber: Some(\"sample string\".to_owned()),\n            ttl_ms: Some(1),\n            channels: Some(BTreeSet::new()),\n        },\n        None,\n    )\n    .await?;"
+                    },
+                    {
+                        "lang": "C#",
+                        "label": "C#",
+                        "source": "var response = svix.Endpoint.McpEvents.Poll(\n    \"app_1srOrx2ZWZBpBUvZwXKQmoEYga2\",\n    new McpEventsPollIn\n    {\n        Name = \"user.signup\",\n        Arguments = new Dictionary<string, string> { },\n        Cursor = \"sample string\",\n        MaxAgeMs = 1,\n        MaxEvents = 1,\n        Subscriber = \"sample string\",\n        TtlMs = 1,\n        Channels = [],\n    }\n);"
+                    },
+                    {
+                        "lang": "PHP",
+                        "label": "PHP",
+                        "source": "$response = $svix->endpoint->mcpEvents->poll(\n    \"app_1srOrx2ZWZBpBUvZwXKQmoEYga2\",\n    McpEventsPollIn::create(\n        name: \"user.signup\"\n    )\n    ->withCursor(\"sample string\")\n    ->withMaxAgeMs(1)\n    ->withMaxEvents(1)\n    ->withSubscriber(\"sample string\")\n    ->withTtlMs(1)\n    ->withChannels([])\n);"
+                    },
+                    {
+                        "lang": "Shell",
+                        "label": "CLI",
+                        "source": "svix endpoint mcp-events poll \"app_1srOrx2ZWZBpBUvZwXKQmoEYga2\" '{\n    \"name\": \"user.signup\",\n    \"arguments\": {},\n    \"cursor\": \"sample string\",\n    \"maxAgeMs\": 1,\n    \"maxEvents\": 1,\n    \"subscriber\": \"sample string\",\n    \"ttlMs\": 1,\n    \"channels\": []\n  }'"
+                    },
+                    {
+                        "lang": "Shell",
+                        "label": "cURL",
+                        "source": "curl -X 'POST' \\\n  'https://api.eu.svix.com/api/v1/app/app_1srOrx2ZWZBpBUvZwXKQmoEYga2/mcp-events/poll' \\\n  -H 'Authorization: Bearer AUTH_TOKEN' \\\n  -H 'Accept: application/json' \\\n  -H 'Content-Type: application/json' \\\n  -d '{\n    \"name\": \"user.signup\",\n    \"arguments\": {},\n    \"cursor\": \"sample string\",\n    \"maxAgeMs\": 1,\n    \"maxEvents\": 1,\n    \"subscriber\": \"sample string\",\n    \"ttlMs\": 1,\n    \"channels\": []\n  }'"
                     }
                 ]
             }
@@ -14145,6 +14934,186 @@
                     }
                 ],
                 "x-internal": true
+            }
+        },
+        "/api/v1/event-type/export/openapi.json": {
+            "get": {
+                "tags": [
+                    "Event Type"
+                ],
+                "summary": "Event Type Export To Openapi Json",
+                "description": "Exports an OpenAPI specification for event types, suitable for passing to a code\ngenerator.",
+                "operationId": "v1.event-type.export-openapi-json",
+                "parameters": [
+                    {
+                        "in": "query",
+                        "name": "limit",
+                        "description": "Maximum number of event types to export.",
+                        "schema": {
+                            "description": "Maximum number of event types to export.",
+                            "type": "integer",
+                            "format": "uint32",
+                            "minimum": 1,
+                            "maximum": 2000,
+                            "default": 500
+                        },
+                        "style": "form"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ExportEventTypeJsonOut"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Bad request",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HttpErrorOut"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HttpErrorOut"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HttpErrorOut"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HttpErrorOut"
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HttpErrorOut"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation Error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HTTPValidationError"
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too Many Requests",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HttpErrorOut"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "HTTPBearer": []
+                    }
+                ],
+                "x-codeSamples": [
+                    {
+                        "lang": "TypeScript",
+                        "label": "JavaScript",
+                        "source": "const response = await svix.eventType.exportOpenapiJson();"
+                    },
+                    {
+                        "lang": "TypeScript",
+                        "label": "TypeScript",
+                        "source": "const response = await svix.eventType.exportOpenapiJson();"
+                    },
+                    {
+                        "lang": "Python",
+                        "label": "Python",
+                        "source": "response = svix.event_type.export_openapi_json()"
+                    },
+                    {
+                        "lang": "Python",
+                        "label": "Python (Async)",
+                        "source": "response = await svix.event_type.export_openapi_json()"
+                    },
+                    {
+                        "lang": "Go",
+                        "label": "Go",
+                        "source": "response, err := svix.EventType.ExportOpenapiJson(ctx, nil)"
+                    },
+                    {
+                        "lang": "Kotlin",
+                        "label": "Kotlin",
+                        "source": "val response = svix.eventType.exportOpenapiJson()"
+                    },
+                    {
+                        "lang": "Java",
+                        "label": "Java",
+                        "source": "var response = svix.getEventType().exportOpenapiJson();"
+                    },
+                    {
+                        "lang": "Ruby",
+                        "label": "Ruby",
+                        "source": "response = svix.event_type.export_openapi_json"
+                    },
+                    {
+                        "lang": "Rust",
+                        "label": "Rust",
+                        "source": "let response = svix.event_type().export_openapi_json(None).await?;"
+                    },
+                    {
+                        "lang": "C#",
+                        "label": "C#",
+                        "source": "var response = svix.EventType.ExportOpenapiJson();"
+                    },
+                    {
+                        "lang": "PHP",
+                        "label": "PHP",
+                        "source": "$response = $svix->eventType->exportOpenapiJson();"
+                    },
+                    {
+                        "lang": "Shell",
+                        "label": "CLI",
+                        "source": "svix event-type export-openapi-json"
+                    },
+                    {
+                        "lang": "Shell",
+                        "label": "cURL",
+                        "source": "curl -X 'GET' \\\n  'https://api.eu.svix.com/api/v1/event-type/export/openapi.json' \\\n  -H 'Authorization: Bearer AUTH_TOKEN' \\\n  -H 'Accept: application/json'"
+                    }
+                ]
             }
         },
         "/api/v1/event-type/import/openapi": {
@@ -30186,67 +31155,67 @@
                     {
                         "lang": "TypeScript",
                         "label": "JavaScript",
-                        "source": "const response = await svix.streaming.eventType.create({\n  name: \"user.signup\",\n  description: \"sample string\",\n  featureFlags: [\"cool-new-feature\"],\n  deprecated: true,\n  archived: true,\n});"
+                        "source": "const response = await svix.streaming.eventType.create({\n  name: \"user.signup\",\n  description: \"sample string\",\n  featureFlags: [\"cool-new-feature\"],\n  featureFlagsQuery: \"sample string\",\n  deprecated: true,\n  archived: true,\n});"
                     },
                     {
                         "lang": "TypeScript",
                         "label": "TypeScript",
-                        "source": "const response = await svix.streaming.eventType.create({\n  name: \"user.signup\",\n  description: \"sample string\",\n  featureFlags: [\"cool-new-feature\"],\n  deprecated: true,\n  archived: true,\n});"
+                        "source": "const response = await svix.streaming.eventType.create({\n  name: \"user.signup\",\n  description: \"sample string\",\n  featureFlags: [\"cool-new-feature\"],\n  featureFlagsQuery: \"sample string\",\n  deprecated: true,\n  archived: true,\n});"
                     },
                     {
                         "lang": "Python",
                         "label": "Python",
-                        "source": "response = svix.streaming.event_type.create(\n    StreamEventTypeIn(\n        name=\"user.signup\",\n        description=\"sample string\",\n        feature_flags=[\n            \"cool-new-feature\",\n        ],\n        deprecated=True,\n        archived=True,\n    ),\n)"
+                        "source": "response = svix.streaming.event_type.create(\n    StreamEventTypeIn(\n        name=\"user.signup\",\n        description=\"sample string\",\n        feature_flags=[\n            \"cool-new-feature\",\n        ],\n        feature_flags_query=\"sample string\",\n        deprecated=True,\n        archived=True,\n    ),\n)"
                     },
                     {
                         "lang": "Python",
                         "label": "Python (Async)",
-                        "source": "response = await svix.streaming.event_type.create(\n    StreamEventTypeIn(\n        name=\"user.signup\",\n        description=\"sample string\",\n        feature_flags=[\n            \"cool-new-feature\",\n        ],\n        deprecated=True,\n        archived=True,\n    ),\n)"
+                        "source": "response = await svix.streaming.event_type.create(\n    StreamEventTypeIn(\n        name=\"user.signup\",\n        description=\"sample string\",\n        feature_flags=[\n            \"cool-new-feature\",\n        ],\n        feature_flags_query=\"sample string\",\n        deprecated=True,\n        archived=True,\n    ),\n)"
                     },
                     {
                         "lang": "Go",
                         "label": "Go",
-                        "source": "response, err := svix.Streaming.EventType.Create(\n\tctx,\n\tStreamEventTypeIn{\n\t\tName:         \"user.signup\",\n\t\tDescription:  new(\"sample string\"),\n\t\tFeatureFlags: []string{\"cool-new-feature\"},\n\t\tDeprecated:   new(true),\n\t\tArchived:     new(true),\n\t},\n\tnil,\n)"
+                        "source": "response, err := svix.Streaming.EventType.Create(\n\tctx,\n\tStreamEventTypeIn{\n\t\tName:              \"user.signup\",\n\t\tDescription:       new(\"sample string\"),\n\t\tFeatureFlags:      []string{\"cool-new-feature\"},\n\t\tFeatureFlagsQuery: new(\"sample string\"),\n\t\tDeprecated:        new(true),\n\t\tArchived:          new(true),\n\t},\n\tnil,\n)"
                     },
                     {
                         "lang": "Kotlin",
                         "label": "Kotlin",
-                        "source": "val response =\n    svix.streaming.eventType.create(\n        StreamEventTypeIn(\n            name = \"user.signup\",\n            description = \"sample string\",\n            featureFlags = setOf(\"cool-new-feature\"),\n            deprecated = true,\n            archived = true,\n        )\n    )"
+                        "source": "val response =\n    svix.streaming.eventType.create(\n        StreamEventTypeIn(\n            name = \"user.signup\",\n            description = \"sample string\",\n            featureFlags = setOf(\"cool-new-feature\"),\n            featureFlagsQuery = \"sample string\",\n            deprecated = true,\n            archived = true,\n        )\n    )"
                     },
                     {
                         "lang": "Java",
                         "label": "Java",
-                        "source": "var response = svix.getStreaming()\n        .getEventType()\n        .create(new StreamEventTypeIn()\n            .name(\"user.signup\")\n            .description(\"sample string\")\n            .featureFlags(Set.of(\"cool-new-feature\"))\n            .deprecated(true)\n            .archived(true));"
+                        "source": "var response = svix.getStreaming()\n        .getEventType()\n        .create(new StreamEventTypeIn()\n            .name(\"user.signup\")\n            .description(\"sample string\")\n            .featureFlags(Set.of(\"cool-new-feature\"))\n            .featureFlagsQuery(\"sample string\")\n            .deprecated(true)\n            .archived(true));"
                     },
                     {
                         "lang": "Ruby",
                         "label": "Ruby",
-                        "source": "response = svix\n  .streaming\n  .event_type\n  .create(\n    {\n      name: \"user.signup\",\n      description: \"sample string\",\n      featureFlags: [\"cool-new-feature\"],\n      deprecated: true,\n      archived: true\n    }\n  )"
+                        "source": "response = svix\n  .streaming\n  .event_type\n  .create(\n    {\n      name: \"user.signup\",\n      description: \"sample string\",\n      featureFlags: [\"cool-new-feature\"],\n      featureFlagsQuery: \"sample string\",\n      deprecated: true,\n      archived: true\n    }\n  )"
                     },
                     {
                         "lang": "Rust",
                         "label": "Rust",
-                        "source": "let response = svix\n    .streaming()\n    .event_type()\n    .create(\n        StreamEventTypeIn {\n            name: \"user.signup\".to_owned(),\n            description: Some(\"sample string\".to_owned()),\n            feature_flags: Some(\n                BTreeSet::from_iter([\"cool-new-feature\".to_owned()]),\n            ),\n            deprecated: Some(true),\n            archived: Some(true),\n        },\n        None,\n    )\n    .await?;"
+                        "source": "let response = svix\n    .streaming()\n    .event_type()\n    .create(\n        StreamEventTypeIn {\n            name: \"user.signup\".to_owned(),\n            description: Some(\"sample string\".to_owned()),\n            feature_flags: Some(\n                BTreeSet::from_iter([\"cool-new-feature\".to_owned()]),\n            ),\n            feature_flags_query: Some(\"sample string\".to_owned()),\n            deprecated: Some(true),\n            archived: Some(true),\n        },\n        None,\n    )\n    .await?;"
                     },
                     {
                         "lang": "C#",
                         "label": "C#",
-                        "source": "var response = svix.Streaming.EventType.Create(\n    new StreamEventTypeIn\n    {\n        Name = \"user.signup\",\n        Description = \"sample string\",\n        FeatureFlags = [\"cool-new-feature\"],\n        Deprecated = true,\n        Archived = true,\n    }\n);"
+                        "source": "var response = svix.Streaming.EventType.Create(\n    new StreamEventTypeIn\n    {\n        Name = \"user.signup\",\n        Description = \"sample string\",\n        FeatureFlags = [\"cool-new-feature\"],\n        FeatureFlagsQuery = \"sample string\",\n        Deprecated = true,\n        Archived = true,\n    }\n);"
                     },
                     {
                         "lang": "PHP",
                         "label": "PHP",
-                        "source": "$response = $svix->streaming->eventType->create(\n    StreamEventTypeIn::create(\n        name: \"user.signup\"\n    )\n    ->withDescription(\"sample string\")\n    ->withFeatureFlags([\"cool-new-feature\"])\n    ->withDeprecated(true)\n    ->withArchived(true)\n);"
+                        "source": "$response = $svix->streaming->eventType->create(\n    StreamEventTypeIn::create(\n        name: \"user.signup\"\n    )\n    ->withDescription(\"sample string\")\n    ->withFeatureFlags([\"cool-new-feature\"])\n    ->withFeatureFlagsQuery(\"sample string\")\n    ->withDeprecated(true)\n    ->withArchived(true)\n);"
                     },
                     {
                         "lang": "Shell",
                         "label": "CLI",
-                        "source": "svix streaming event-type create '{\n    \"name\": \"user.signup\",\n    \"description\": \"sample string\",\n    \"featureFlags\": [\n      \"cool-new-feature\"\n    ],\n    \"deprecated\": true,\n    \"archived\": true\n  }'"
+                        "source": "svix streaming event-type create '{\n    \"name\": \"user.signup\",\n    \"description\": \"sample string\",\n    \"featureFlags\": [\n      \"cool-new-feature\"\n    ],\n    \"featureFlagsQuery\": \"sample string\",\n    \"deprecated\": true,\n    \"archived\": true\n  }'"
                     },
                     {
                         "lang": "Shell",
                         "label": "cURL",
-                        "source": "curl -X 'POST' \\\n  'https://api.eu.svix.com/api/v1/stream/event-type' \\\n  -H 'Authorization: Bearer AUTH_TOKEN' \\\n  -H 'Accept: application/json' \\\n  -H 'Content-Type: application/json' \\\n  -d '{\n    \"name\": \"user.signup\",\n    \"description\": \"sample string\",\n    \"featureFlags\": [\n      \"cool-new-feature\"\n    ],\n    \"deprecated\": true,\n    \"archived\": true\n  }'"
+                        "source": "curl -X 'POST' \\\n  'https://api.eu.svix.com/api/v1/stream/event-type' \\\n  -H 'Authorization: Bearer AUTH_TOKEN' \\\n  -H 'Accept: application/json' \\\n  -H 'Content-Type: application/json' \\\n  -d '{\n    \"name\": \"user.signup\",\n    \"description\": \"sample string\",\n    \"featureFlags\": [\n      \"cool-new-feature\"\n    ],\n    \"featureFlagsQuery\": \"sample string\",\n    \"deprecated\": true,\n    \"archived\": true\n  }'"
                     }
                 ]
             }
@@ -30564,67 +31533,67 @@
                     {
                         "lang": "TypeScript",
                         "label": "JavaScript",
-                        "source": "const response = await svix.streaming.eventType.upsert(\"name\", {\n  name: \"user.signup\",\n  description: \"sample string\",\n  featureFlags: [\"cool-new-feature\"],\n  deprecated: true,\n  archived: true,\n});"
+                        "source": "const response = await svix.streaming.eventType.upsert(\"name\", {\n  name: \"user.signup\",\n  description: \"sample string\",\n  featureFlags: [\"cool-new-feature\"],\n  featureFlagsQuery: \"sample string\",\n  deprecated: true,\n  archived: true,\n});"
                     },
                     {
                         "lang": "TypeScript",
                         "label": "TypeScript",
-                        "source": "const response = await svix.streaming.eventType.upsert(\"name\", {\n  name: \"user.signup\",\n  description: \"sample string\",\n  featureFlags: [\"cool-new-feature\"],\n  deprecated: true,\n  archived: true,\n});"
+                        "source": "const response = await svix.streaming.eventType.upsert(\"name\", {\n  name: \"user.signup\",\n  description: \"sample string\",\n  featureFlags: [\"cool-new-feature\"],\n  featureFlagsQuery: \"sample string\",\n  deprecated: true,\n  archived: true,\n});"
                     },
                     {
                         "lang": "Python",
                         "label": "Python",
-                        "source": "response = svix.streaming.event_type.upsert(\n    \"name\",\n    StreamEventTypeIn(\n        name=\"user.signup\",\n        description=\"sample string\",\n        feature_flags=[\n            \"cool-new-feature\",\n        ],\n        deprecated=True,\n        archived=True,\n    ),\n)"
+                        "source": "response = svix.streaming.event_type.upsert(\n    \"name\",\n    StreamEventTypeIn(\n        name=\"user.signup\",\n        description=\"sample string\",\n        feature_flags=[\n            \"cool-new-feature\",\n        ],\n        feature_flags_query=\"sample string\",\n        deprecated=True,\n        archived=True,\n    ),\n)"
                     },
                     {
                         "lang": "Python",
                         "label": "Python (Async)",
-                        "source": "response = await svix.streaming.event_type.upsert(\n    \"name\",\n    StreamEventTypeIn(\n        name=\"user.signup\",\n        description=\"sample string\",\n        feature_flags=[\n            \"cool-new-feature\",\n        ],\n        deprecated=True,\n        archived=True,\n    ),\n)"
+                        "source": "response = await svix.streaming.event_type.upsert(\n    \"name\",\n    StreamEventTypeIn(\n        name=\"user.signup\",\n        description=\"sample string\",\n        feature_flags=[\n            \"cool-new-feature\",\n        ],\n        feature_flags_query=\"sample string\",\n        deprecated=True,\n        archived=True,\n    ),\n)"
                     },
                     {
                         "lang": "Go",
                         "label": "Go",
-                        "source": "response, err := svix.Streaming.EventType.Upsert(\n\tctx,\n\t\"name\",\n\tStreamEventTypeIn{\n\t\tName:         \"user.signup\",\n\t\tDescription:  new(\"sample string\"),\n\t\tFeatureFlags: []string{\"cool-new-feature\"},\n\t\tDeprecated:   new(true),\n\t\tArchived:     new(true),\n\t},\n)"
+                        "source": "response, err := svix.Streaming.EventType.Upsert(\n\tctx,\n\t\"name\",\n\tStreamEventTypeIn{\n\t\tName:              \"user.signup\",\n\t\tDescription:       new(\"sample string\"),\n\t\tFeatureFlags:      []string{\"cool-new-feature\"},\n\t\tFeatureFlagsQuery: new(\"sample string\"),\n\t\tDeprecated:        new(true),\n\t\tArchived:          new(true),\n\t},\n)"
                     },
                     {
                         "lang": "Kotlin",
                         "label": "Kotlin",
-                        "source": "val response =\n    svix.streaming.eventType.upsert(\n        \"name\",\n        StreamEventTypeIn(\n            name = \"user.signup\",\n            description = \"sample string\",\n            featureFlags = setOf(\"cool-new-feature\"),\n            deprecated = true,\n            archived = true,\n        ),\n    )"
+                        "source": "val response =\n    svix.streaming.eventType.upsert(\n        \"name\",\n        StreamEventTypeIn(\n            name = \"user.signup\",\n            description = \"sample string\",\n            featureFlags = setOf(\"cool-new-feature\"),\n            featureFlagsQuery = \"sample string\",\n            deprecated = true,\n            archived = true,\n        ),\n    )"
                     },
                     {
                         "lang": "Java",
                         "label": "Java",
-                        "source": "var response = svix.getStreaming()\n        .getEventType()\n        .upsert(\n            \"name\",\n            new StreamEventTypeIn()\n                .name(\"user.signup\")\n                .description(\"sample string\")\n                .featureFlags(Set.of(\"cool-new-feature\"))\n                .deprecated(true)\n                .archived(true));"
+                        "source": "var response = svix.getStreaming()\n        .getEventType()\n        .upsert(\n            \"name\",\n            new StreamEventTypeIn()\n                .name(\"user.signup\")\n                .description(\"sample string\")\n                .featureFlags(Set.of(\"cool-new-feature\"))\n                .featureFlagsQuery(\"sample string\")\n                .deprecated(true)\n                .archived(true));"
                     },
                     {
                         "lang": "Ruby",
                         "label": "Ruby",
-                        "source": "response = svix\n  .streaming\n  .event_type\n  .upsert(\n    \"name\",\n    {\n      name: \"user.signup\",\n      description: \"sample string\",\n      featureFlags: [\"cool-new-feature\"],\n      deprecated: true,\n      archived: true\n    }\n  )"
+                        "source": "response = svix\n  .streaming\n  .event_type\n  .upsert(\n    \"name\",\n    {\n      name: \"user.signup\",\n      description: \"sample string\",\n      featureFlags: [\"cool-new-feature\"],\n      featureFlagsQuery: \"sample string\",\n      deprecated: true,\n      archived: true\n    }\n  )"
                     },
                     {
                         "lang": "Rust",
                         "label": "Rust",
-                        "source": "let response = svix\n    .streaming()\n    .event_type()\n    .upsert(\n        \"name\".to_owned(),\n        StreamEventTypeIn {\n            name: \"user.signup\".to_owned(),\n            description: Some(\"sample string\".to_owned()),\n            feature_flags: Some(\n                BTreeSet::from_iter([\"cool-new-feature\".to_owned()]),\n            ),\n            deprecated: Some(true),\n            archived: Some(true),\n        },\n    )\n    .await?;"
+                        "source": "let response = svix\n    .streaming()\n    .event_type()\n    .upsert(\n        \"name\".to_owned(),\n        StreamEventTypeIn {\n            name: \"user.signup\".to_owned(),\n            description: Some(\"sample string\".to_owned()),\n            feature_flags: Some(\n                BTreeSet::from_iter([\"cool-new-feature\".to_owned()]),\n            ),\n            feature_flags_query: Some(\"sample string\".to_owned()),\n            deprecated: Some(true),\n            archived: Some(true),\n        },\n    )\n    .await?;"
                     },
                     {
                         "lang": "C#",
                         "label": "C#",
-                        "source": "var response = svix.Streaming.EventType.Upsert(\n    \"name\",\n    new StreamEventTypeIn\n    {\n        Name = \"user.signup\",\n        Description = \"sample string\",\n        FeatureFlags = [\"cool-new-feature\"],\n        Deprecated = true,\n        Archived = true,\n    }\n);"
+                        "source": "var response = svix.Streaming.EventType.Upsert(\n    \"name\",\n    new StreamEventTypeIn\n    {\n        Name = \"user.signup\",\n        Description = \"sample string\",\n        FeatureFlags = [\"cool-new-feature\"],\n        FeatureFlagsQuery = \"sample string\",\n        Deprecated = true,\n        Archived = true,\n    }\n);"
                     },
                     {
                         "lang": "PHP",
                         "label": "PHP",
-                        "source": "$response = $svix->streaming->eventType->upsert(\n    \"name\",\n    StreamEventTypeIn::create(\n        name: \"user.signup\"\n    )\n    ->withDescription(\"sample string\")\n    ->withFeatureFlags([\"cool-new-feature\"])\n    ->withDeprecated(true)\n    ->withArchived(true)\n);"
+                        "source": "$response = $svix->streaming->eventType->upsert(\n    \"name\",\n    StreamEventTypeIn::create(\n        name: \"user.signup\"\n    )\n    ->withDescription(\"sample string\")\n    ->withFeatureFlags([\"cool-new-feature\"])\n    ->withFeatureFlagsQuery(\"sample string\")\n    ->withDeprecated(true)\n    ->withArchived(true)\n);"
                     },
                     {
                         "lang": "Shell",
                         "label": "CLI",
-                        "source": "svix streaming event-type upsert \"name\" '{\n    \"name\": \"user.signup\",\n    \"description\": \"sample string\",\n    \"featureFlags\": [\n      \"cool-new-feature\"\n    ],\n    \"deprecated\": true,\n    \"archived\": true\n  }'"
+                        "source": "svix streaming event-type upsert \"name\" '{\n    \"name\": \"user.signup\",\n    \"description\": \"sample string\",\n    \"featureFlags\": [\n      \"cool-new-feature\"\n    ],\n    \"featureFlagsQuery\": \"sample string\",\n    \"deprecated\": true,\n    \"archived\": true\n  }'"
                     },
                     {
                         "lang": "Shell",
                         "label": "cURL",
-                        "source": "curl -X 'PUT' \\\n  'https://api.eu.svix.com/api/v1/stream/event-type/name' \\\n  -H 'Authorization: Bearer AUTH_TOKEN' \\\n  -H 'Accept: application/json' \\\n  -H 'Content-Type: application/json' \\\n  -d '{\n    \"name\": \"user.signup\",\n    \"description\": \"sample string\",\n    \"featureFlags\": [\n      \"cool-new-feature\"\n    ],\n    \"deprecated\": true,\n    \"archived\": true\n  }'"
+                        "source": "curl -X 'PUT' \\\n  'https://api.eu.svix.com/api/v1/stream/event-type/name' \\\n  -H 'Authorization: Bearer AUTH_TOKEN' \\\n  -H 'Accept: application/json' \\\n  -H 'Content-Type: application/json' \\\n  -d '{\n    \"name\": \"user.signup\",\n    \"description\": \"sample string\",\n    \"featureFlags\": [\n      \"cool-new-feature\"\n    ],\n    \"featureFlagsQuery\": \"sample string\",\n    \"deprecated\": true,\n    \"archived\": true\n  }'"
                     }
                 ]
             },
@@ -30934,67 +31903,67 @@
                     {
                         "lang": "TypeScript",
                         "label": "JavaScript",
-                        "source": "const response = await svix.streaming.eventType.patch(\"name\", {\n  description: \"sample string\",\n  featureFlags: [\"cool-new-feature\"],\n  deprecated: true,\n  archived: true,\n});"
+                        "source": "const response = await svix.streaming.eventType.patch(\"name\", {\n  description: \"sample string\",\n  featureFlags: [\"cool-new-feature\"],\n  featureFlagsQuery: \"sample string\",\n  deprecated: true,\n  archived: true,\n});"
                     },
                     {
                         "lang": "TypeScript",
                         "label": "TypeScript",
-                        "source": "const response = await svix.streaming.eventType.patch(\"name\", {\n  description: \"sample string\",\n  featureFlags: [\"cool-new-feature\"],\n  deprecated: true,\n  archived: true,\n});"
+                        "source": "const response = await svix.streaming.eventType.patch(\"name\", {\n  description: \"sample string\",\n  featureFlags: [\"cool-new-feature\"],\n  featureFlagsQuery: \"sample string\",\n  deprecated: true,\n  archived: true,\n});"
                     },
                     {
                         "lang": "Python",
                         "label": "Python",
-                        "source": "response = svix.streaming.event_type.patch(\n    \"name\",\n    StreamEventTypePatch(\n        description=\"sample string\",\n        feature_flags=[\n            \"cool-new-feature\",\n        ],\n        deprecated=True,\n        archived=True,\n    ),\n)"
+                        "source": "response = svix.streaming.event_type.patch(\n    \"name\",\n    StreamEventTypePatch(\n        description=\"sample string\",\n        feature_flags=[\n            \"cool-new-feature\",\n        ],\n        feature_flags_query=\"sample string\",\n        deprecated=True,\n        archived=True,\n    ),\n)"
                     },
                     {
                         "lang": "Python",
                         "label": "Python (Async)",
-                        "source": "response = await svix.streaming.event_type.patch(\n    \"name\",\n    StreamEventTypePatch(\n        description=\"sample string\",\n        feature_flags=[\n            \"cool-new-feature\",\n        ],\n        deprecated=True,\n        archived=True,\n    ),\n)"
+                        "source": "response = await svix.streaming.event_type.patch(\n    \"name\",\n    StreamEventTypePatch(\n        description=\"sample string\",\n        feature_flags=[\n            \"cool-new-feature\",\n        ],\n        feature_flags_query=\"sample string\",\n        deprecated=True,\n        archived=True,\n    ),\n)"
                     },
                     {
                         "lang": "Go",
                         "label": "Go",
-                        "source": "response, err := svix.Streaming.EventType.Patch(\n\tctx,\n\t\"name\",\n\tStreamEventTypePatch{\n\t\tDescription:  NewNullable(\"sample string\"),\n\t\tFeatureFlags: NewNullable([]string{\"cool-new-feature\"}),\n\t\tDeprecated:   new(true),\n\t\tArchived:     new(true),\n\t},\n)"
+                        "source": "response, err := svix.Streaming.EventType.Patch(\n\tctx,\n\t\"name\",\n\tStreamEventTypePatch{\n\t\tDescription:       NewNullable(\"sample string\"),\n\t\tFeatureFlags:      NewNullable([]string{\"cool-new-feature\"}),\n\t\tFeatureFlagsQuery: NewNullable(\"sample string\"),\n\t\tDeprecated:        new(true),\n\t\tArchived:          new(true),\n\t},\n)"
                     },
                     {
                         "lang": "Kotlin",
                         "label": "Kotlin",
-                        "source": "val response =\n    svix.streaming.eventType.patch(\n        \"name\",\n        StreamEventTypePatch(\n            description = MaybeUnset.Present(\"sample string\"),\n            featureFlags = MaybeUnset.Present(setOf(\"cool-new-feature\")),\n            deprecated = true,\n            archived = true,\n        ),\n    )"
+                        "source": "val response =\n    svix.streaming.eventType.patch(\n        \"name\",\n        StreamEventTypePatch(\n            description = MaybeUnset.Present(\"sample string\"),\n            featureFlags = MaybeUnset.Present(setOf(\"cool-new-feature\")),\n            featureFlagsQuery = MaybeUnset.Present(\"sample string\"),\n            deprecated = true,\n            archived = true,\n        ),\n    )"
                     },
                     {
                         "lang": "Java",
                         "label": "Java",
-                        "source": "var response = svix.getStreaming()\n        .getEventType()\n        .patch(\n            \"name\",\n            new StreamEventTypePatch()\n                .description(\"sample string\")\n                .featureFlags(Set.of(\"cool-new-feature\"))\n                .deprecated(true)\n                .archived(true));"
+                        "source": "var response = svix.getStreaming()\n        .getEventType()\n        .patch(\n            \"name\",\n            new StreamEventTypePatch()\n                .description(\"sample string\")\n                .featureFlags(Set.of(\"cool-new-feature\"))\n                .featureFlagsQuery(\"sample string\")\n                .deprecated(true)\n                .archived(true));"
                     },
                     {
                         "lang": "Ruby",
                         "label": "Ruby",
-                        "source": "response = svix\n  .streaming\n  .event_type\n  .patch(\"name\", {description: \"sample string\", featureFlags: [\"cool-new-feature\"], deprecated: true, archived: true})"
+                        "source": "response = svix\n  .streaming\n  .event_type\n  .patch(\n    \"name\",\n    {\n      description: \"sample string\",\n      featureFlags: [\"cool-new-feature\"],\n      featureFlagsQuery: \"sample string\",\n      deprecated: true,\n      archived: true\n    }\n  )"
                     },
                     {
                         "lang": "Rust",
                         "label": "Rust",
-                        "source": "let response = svix\n    .streaming()\n    .event_type()\n    .patch(\n        \"name\".to_owned(),\n        StreamEventTypePatch {\n            description: js_option::JsOption::Some(\"sample string\".to_owned()),\n            feature_flags: js_option::JsOption::Some(\n                BTreeSet::from_iter([\"cool-new-feature\".to_owned()]),\n            ),\n            deprecated: Some(true),\n            archived: Some(true),\n        },\n    )\n    .await?;"
+                        "source": "let response = svix\n    .streaming()\n    .event_type()\n    .patch(\n        \"name\".to_owned(),\n        StreamEventTypePatch {\n            description: js_option::JsOption::Some(\"sample string\".to_owned()),\n            feature_flags: js_option::JsOption::Some(\n                BTreeSet::from_iter([\"cool-new-feature\".to_owned()]),\n            ),\n            feature_flags_query: js_option::JsOption::Some(\n                \"sample string\".to_owned(),\n            ),\n            deprecated: Some(true),\n            archived: Some(true),\n        },\n    )\n    .await?;"
                     },
                     {
                         "lang": "C#",
                         "label": "C#",
-                        "source": "var response = svix.Streaming.EventType.Patch(\n    \"name\",\n    new StreamEventTypePatch\n    {\n        Description = \"sample string\",\n        FeatureFlags = MaybeUnset<List<string>?>.Set([\"cool-new-feature\"]),\n        Deprecated = true,\n        Archived = true,\n    }\n);"
+                        "source": "var response = svix.Streaming.EventType.Patch(\n    \"name\",\n    new StreamEventTypePatch\n    {\n        Description = \"sample string\",\n        FeatureFlags = MaybeUnset<List<string>?>.Set([\"cool-new-feature\"]),\n        FeatureFlagsQuery = \"sample string\",\n        Deprecated = true,\n        Archived = true,\n    }\n);"
                     },
                     {
                         "lang": "PHP",
                         "label": "PHP",
-                        "source": "$response = $svix->streaming->eventType->patch(\n    \"name\",\n    StreamEventTypePatch::create()\n    ->withDescription(\"sample string\")\n    ->withFeatureFlags([\"cool-new-feature\"])\n    ->withDeprecated(true)\n    ->withArchived(true)\n);"
+                        "source": "$response = $svix->streaming->eventType->patch(\n    \"name\",\n    StreamEventTypePatch::create()\n    ->withDescription(\"sample string\")\n    ->withFeatureFlags([\"cool-new-feature\"])\n    ->withFeatureFlagsQuery(\"sample string\")\n    ->withDeprecated(true)\n    ->withArchived(true)\n);"
                     },
                     {
                         "lang": "Shell",
                         "label": "CLI",
-                        "source": "svix streaming event-type patch \"name\" '{\n    \"description\": \"sample string\",\n    \"featureFlags\": [\n      \"cool-new-feature\"\n    ],\n    \"deprecated\": true,\n    \"archived\": true\n  }'"
+                        "source": "svix streaming event-type patch \"name\" '{\n    \"description\": \"sample string\",\n    \"featureFlags\": [\n      \"cool-new-feature\"\n    ],\n    \"featureFlagsQuery\": \"sample string\",\n    \"deprecated\": true,\n    \"archived\": true\n  }'"
                     },
                     {
                         "lang": "Shell",
                         "label": "cURL",
-                        "source": "curl -X 'PATCH' \\\n  'https://api.eu.svix.com/api/v1/stream/event-type/name' \\\n  -H 'Authorization: Bearer AUTH_TOKEN' \\\n  -H 'Accept: application/json' \\\n  -H 'Content-Type: application/json' \\\n  -d '{\n    \"description\": \"sample string\",\n    \"featureFlags\": [\n      \"cool-new-feature\"\n    ],\n    \"deprecated\": true,\n    \"archived\": true\n  }'"
+                        "source": "curl -X 'PATCH' \\\n  'https://api.eu.svix.com/api/v1/stream/event-type/name' \\\n  -H 'Authorization: Bearer AUTH_TOKEN' \\\n  -H 'Accept: application/json' \\\n  -H 'Content-Type: application/json' \\\n  -d '{\n    \"description\": \"sample string\",\n    \"featureFlags\": [\n      \"cool-new-feature\"\n    ],\n    \"featureFlagsQuery\": \"sample string\",\n    \"deprecated\": true,\n    \"archived\": true\n  }'"
                     }
                 ]
             }
@@ -39872,67 +40841,67 @@
                     {
                         "lang": "TypeScript",
                         "label": "JavaScript",
-                        "source": "const response = await svix.connector.create({\n  name: \"My first connector\",\n  uid: \"unique-identifier\",\n  logo: \"https://example.com/logo.png\",\n  description: \"Example connector description\",\n  kind: ConnectorKind.Custom,\n  instructions: \"Markdown-formatted instructions\",\n  allowedEventTypes: [\"user.signup\", \"user.deleted\"],\n  transformation: \"function handler(webhook) { /* ... */ }\",\n  featureFlags: [],\n  productType: ConnectorProduct.Dispatch,\n});"
+                        "source": "const response = await svix.connector.create({\n  name: \"My first connector\",\n  uid: \"unique-identifier\",\n  logo: \"https://example.com/logo.png\",\n  description: \"Example connector description\",\n  kind: ConnectorKind.Custom,\n  instructions: \"Markdown-formatted instructions\",\n  allowedEventTypes: [\"user.signup\", \"user.deleted\"],\n  transformation: \"function handler(webhook) { /* ... */ }\",\n  featureFlags: [],\n  featureFlagsQuery: \"sample string\",\n  productType: ConnectorProduct.Dispatch,\n});"
                     },
                     {
                         "lang": "TypeScript",
                         "label": "TypeScript",
-                        "source": "const response = await svix.connector.create({\n  name: \"My first connector\",\n  uid: \"unique-identifier\",\n  logo: \"https://example.com/logo.png\",\n  description: \"Example connector description\",\n  kind: ConnectorKind.Custom,\n  instructions: \"Markdown-formatted instructions\",\n  allowedEventTypes: [\"user.signup\", \"user.deleted\"],\n  transformation: \"function handler(webhook) { /* ... */ }\",\n  featureFlags: [],\n  productType: ConnectorProduct.Dispatch,\n});"
+                        "source": "const response = await svix.connector.create({\n  name: \"My first connector\",\n  uid: \"unique-identifier\",\n  logo: \"https://example.com/logo.png\",\n  description: \"Example connector description\",\n  kind: ConnectorKind.Custom,\n  instructions: \"Markdown-formatted instructions\",\n  allowedEventTypes: [\"user.signup\", \"user.deleted\"],\n  transformation: \"function handler(webhook) { /* ... */ }\",\n  featureFlags: [],\n  featureFlagsQuery: \"sample string\",\n  productType: ConnectorProduct.Dispatch,\n});"
                     },
                     {
                         "lang": "Python",
                         "label": "Python",
-                        "source": "response = svix.connector.create(\n    ConnectorIn(\n        name=\"My first connector\",\n        uid=\"unique-identifier\",\n        logo=\"https://example.com/logo.png\",\n        description=\"Example connector description\",\n        kind=ConnectorKind.CUSTOM,\n        instructions=\"Markdown-formatted instructions\",\n        allowed_event_types=[\n            \"user.signup\",\n            \"user.deleted\",\n        ],\n        transformation=\"function handler(webhook) { /* ... */ }\",\n        feature_flags=[],\n        product_type=ConnectorProduct.DISPATCH,\n    ),\n)"
+                        "source": "response = svix.connector.create(\n    ConnectorIn(\n        name=\"My first connector\",\n        uid=\"unique-identifier\",\n        logo=\"https://example.com/logo.png\",\n        description=\"Example connector description\",\n        kind=ConnectorKind.CUSTOM,\n        instructions=\"Markdown-formatted instructions\",\n        allowed_event_types=[\n            \"user.signup\",\n            \"user.deleted\",\n        ],\n        transformation=\"function handler(webhook) { /* ... */ }\",\n        feature_flags=[],\n        feature_flags_query=\"sample string\",\n        product_type=ConnectorProduct.DISPATCH,\n    ),\n)"
                     },
                     {
                         "lang": "Python",
                         "label": "Python (Async)",
-                        "source": "response = await svix.connector.create(\n    ConnectorIn(\n        name=\"My first connector\",\n        uid=\"unique-identifier\",\n        logo=\"https://example.com/logo.png\",\n        description=\"Example connector description\",\n        kind=ConnectorKind.CUSTOM,\n        instructions=\"Markdown-formatted instructions\",\n        allowed_event_types=[\n            \"user.signup\",\n            \"user.deleted\",\n        ],\n        transformation=\"function handler(webhook) { /* ... */ }\",\n        feature_flags=[],\n        product_type=ConnectorProduct.DISPATCH,\n    ),\n)"
+                        "source": "response = await svix.connector.create(\n    ConnectorIn(\n        name=\"My first connector\",\n        uid=\"unique-identifier\",\n        logo=\"https://example.com/logo.png\",\n        description=\"Example connector description\",\n        kind=ConnectorKind.CUSTOM,\n        instructions=\"Markdown-formatted instructions\",\n        allowed_event_types=[\n            \"user.signup\",\n            \"user.deleted\",\n        ],\n        transformation=\"function handler(webhook) { /* ... */ }\",\n        feature_flags=[],\n        feature_flags_query=\"sample string\",\n        product_type=ConnectorProduct.DISPATCH,\n    ),\n)"
                     },
                     {
                         "lang": "Go",
                         "label": "Go",
-                        "source": "response, err := svix.Connector.Create(\n\tctx,\n\tConnectorIn{\n\t\tName:              \"My first connector\",\n\t\tUid:               new(\"unique-identifier\"),\n\t\tLogo:              new(\"https://example.com/logo.png\"),\n\t\tDescription:       new(\"Example connector description\"),\n\t\tKind:              new(CONNECTORKIND_CUSTOM),\n\t\tInstructions:      new(\"Markdown-formatted instructions\"),\n\t\tAllowedEventTypes: []string{\"user.signup\", \"user.deleted\"},\n\t\tTransformation:    \"function handler(webhook) { /* ... */ }\",\n\t\tFeatureFlags:      []string{},\n\t\tProductType:       new(CONNECTORPRODUCT_DISPATCH),\n\t},\n\tnil,\n)"
+                        "source": "response, err := svix.Connector.Create(\n\tctx,\n\tConnectorIn{\n\t\tName:              \"My first connector\",\n\t\tUid:               new(\"unique-identifier\"),\n\t\tLogo:              new(\"https://example.com/logo.png\"),\n\t\tDescription:       new(\"Example connector description\"),\n\t\tKind:              new(CONNECTORKIND_CUSTOM),\n\t\tInstructions:      new(\"Markdown-formatted instructions\"),\n\t\tAllowedEventTypes: []string{\"user.signup\", \"user.deleted\"},\n\t\tTransformation:    \"function handler(webhook) { /* ... */ }\",\n\t\tFeatureFlags:      []string{},\n\t\tFeatureFlagsQuery: new(\"sample string\"),\n\t\tProductType:       new(CONNECTORPRODUCT_DISPATCH),\n\t},\n\tnil,\n)"
                     },
                     {
                         "lang": "Kotlin",
                         "label": "Kotlin",
-                        "source": "val response =\n    svix.connector.create(\n        ConnectorIn(\n            name = \"My first connector\",\n            uid = \"unique-identifier\",\n            logo = \"https://example.com/logo.png\",\n            description = \"Example connector description\",\n            kind = ConnectorKind.CUSTOM,\n            instructions = \"Markdown-formatted instructions\",\n            allowedEventTypes = setOf(\"user.signup\", \"user.deleted\"),\n            transformation = \"function handler(webhook) { /* ... */ }\",\n            featureFlags = setOf(),\n            productType = ConnectorProduct.DISPATCH,\n        )\n    )"
+                        "source": "val response =\n    svix.connector.create(\n        ConnectorIn(\n            name = \"My first connector\",\n            uid = \"unique-identifier\",\n            logo = \"https://example.com/logo.png\",\n            description = \"Example connector description\",\n            kind = ConnectorKind.CUSTOM,\n            instructions = \"Markdown-formatted instructions\",\n            allowedEventTypes = setOf(\"user.signup\", \"user.deleted\"),\n            transformation = \"function handler(webhook) { /* ... */ }\",\n            featureFlags = setOf(),\n            featureFlagsQuery = \"sample string\",\n            productType = ConnectorProduct.DISPATCH,\n        )\n    )"
                     },
                     {
                         "lang": "Java",
                         "label": "Java",
-                        "source": "var response = svix.getConnector()\n        .create(new ConnectorIn()\n            .name(\"My first connector\")\n            .uid(\"unique-identifier\")\n            .logo(URI.create(\"https://example.com/logo.png\"))\n            .description(\"Example connector description\")\n            .kind(ConnectorKind.CUSTOM)\n            .instructions(\"Markdown-formatted instructions\")\n            .allowedEventTypes(Set.of(\"user.signup\", \"user.deleted\"))\n            .transformation(\"function handler(webhook) { /* ... */ }\")\n            .featureFlags(Set.of())\n            .productType(ConnectorProduct.DISPATCH));"
+                        "source": "var response = svix.getConnector()\n        .create(new ConnectorIn()\n            .name(\"My first connector\")\n            .uid(\"unique-identifier\")\n            .logo(URI.create(\"https://example.com/logo.png\"))\n            .description(\"Example connector description\")\n            .kind(ConnectorKind.CUSTOM)\n            .instructions(\"Markdown-formatted instructions\")\n            .allowedEventTypes(Set.of(\"user.signup\", \"user.deleted\"))\n            .transformation(\"function handler(webhook) { /* ... */ }\")\n            .featureFlags(Set.of())\n            .featureFlagsQuery(\"sample string\")\n            .productType(ConnectorProduct.DISPATCH));"
                     },
                     {
                         "lang": "Ruby",
                         "label": "Ruby",
-                        "source": "response = svix\n  .connector\n  .create(\n    {\n      name: \"My first connector\",\n      uid: \"unique-identifier\",\n      logo: \"https://example.com/logo.png\",\n      description: \"Example connector description\",\n      kind: ConnectorKind::CUSTOM,\n      instructions: \"Markdown-formatted instructions\",\n      allowedEventTypes: [\"user.signup\", \"user.deleted\"],\n      transformation: \"function handler(webhook) { /* ... */ }\",\n      featureFlags: [],\n      productType: ConnectorProduct::DISPATCH\n    }\n  )"
+                        "source": "response = svix\n  .connector\n  .create(\n    {\n      name: \"My first connector\",\n      uid: \"unique-identifier\",\n      logo: \"https://example.com/logo.png\",\n      description: \"Example connector description\",\n      kind: ConnectorKind::CUSTOM,\n      instructions: \"Markdown-formatted instructions\",\n      allowedEventTypes: [\"user.signup\", \"user.deleted\"],\n      transformation: \"function handler(webhook) { /* ... */ }\",\n      featureFlags: [],\n      featureFlagsQuery: \"sample string\",\n      productType: ConnectorProduct::DISPATCH\n    }\n  )"
                     },
                     {
                         "lang": "Rust",
                         "label": "Rust",
-                        "source": "let response = svix\n    .connector()\n    .create(\n        ConnectorIn {\n            name: \"My first connector\".to_owned(),\n            uid: Some(\"unique-identifier\".to_owned()),\n            logo: Some(\"https://example.com/logo.png\".to_owned()),\n            description: Some(\"Example connector description\".to_owned()),\n            kind: Some(ConnectorKind::Custom),\n            instructions: Some(\"Markdown-formatted instructions\".to_owned()),\n            allowed_event_types: Some(\n                BTreeSet::from_iter([\n                    \"user.signup\".to_owned(),\n                    \"user.deleted\".to_owned(),\n                ]),\n            ),\n            transformation: \"function handler(webhook) { /* ... */ }\".to_owned(),\n            feature_flags: Some(BTreeSet::new()),\n            product_type: Some(ConnectorProduct::Dispatch),\n        },\n        None,\n    )\n    .await?;"
+                        "source": "let response = svix\n    .connector()\n    .create(\n        ConnectorIn {\n            name: \"My first connector\".to_owned(),\n            uid: Some(\"unique-identifier\".to_owned()),\n            logo: Some(\"https://example.com/logo.png\".to_owned()),\n            description: Some(\"Example connector description\".to_owned()),\n            kind: Some(ConnectorKind::Custom),\n            instructions: Some(\"Markdown-formatted instructions\".to_owned()),\n            allowed_event_types: Some(\n                BTreeSet::from_iter([\n                    \"user.signup\".to_owned(),\n                    \"user.deleted\".to_owned(),\n                ]),\n            ),\n            transformation: \"function handler(webhook) { /* ... */ }\".to_owned(),\n            feature_flags: Some(BTreeSet::new()),\n            feature_flags_query: Some(\"sample string\".to_owned()),\n            product_type: Some(ConnectorProduct::Dispatch),\n        },\n        None,\n    )\n    .await?;"
                     },
                     {
                         "lang": "C#",
                         "label": "C#",
-                        "source": "var response = svix.Connector.Create(\n    new ConnectorIn\n    {\n        Name = \"My first connector\",\n        Uid = \"unique-identifier\",\n        Logo = \"https://example.com/logo.png\",\n        Description = \"Example connector description\",\n        Kind = ConnectorKind.Custom,\n        Instructions = \"Markdown-formatted instructions\",\n        AllowedEventTypes = [\"user.signup\", \"user.deleted\"],\n        Transformation = \"function handler(webhook) { /* ... */ }\",\n        FeatureFlags = [],\n        ProductType = ConnectorProduct.Dispatch,\n    }\n);"
+                        "source": "var response = svix.Connector.Create(\n    new ConnectorIn\n    {\n        Name = \"My first connector\",\n        Uid = \"unique-identifier\",\n        Logo = \"https://example.com/logo.png\",\n        Description = \"Example connector description\",\n        Kind = ConnectorKind.Custom,\n        Instructions = \"Markdown-formatted instructions\",\n        AllowedEventTypes = [\"user.signup\", \"user.deleted\"],\n        Transformation = \"function handler(webhook) { /* ... */ }\",\n        FeatureFlags = [],\n        FeatureFlagsQuery = \"sample string\",\n        ProductType = ConnectorProduct.Dispatch,\n    }\n);"
                     },
                     {
                         "lang": "PHP",
                         "label": "PHP",
-                        "source": "$response = $svix->connector->create(\n    ConnectorIn::create(\n        name: \"My first connector\",\n        transformation: \"function handler(webhook) { /* ... */ }\"\n    )\n    ->withUid(\"unique-identifier\")\n    ->withLogo(\"https://example.com/logo.png\")\n    ->withDescription(\"Example connector description\")\n    ->withKind(ConnectorKind::CUSTOM)\n    ->withInstructions(\"Markdown-formatted instructions\")\n    ->withAllowedEventTypes([\"user.signup\",\"user.deleted\"])\n    ->withFeatureFlags([])\n    ->withProductType(ConnectorProduct::DISPATCH)\n);"
+                        "source": "$response = $svix->connector->create(\n    ConnectorIn::create(\n        name: \"My first connector\",\n        transformation: \"function handler(webhook) { /* ... */ }\"\n    )\n    ->withUid(\"unique-identifier\")\n    ->withLogo(\"https://example.com/logo.png\")\n    ->withDescription(\"Example connector description\")\n    ->withKind(ConnectorKind::CUSTOM)\n    ->withInstructions(\"Markdown-formatted instructions\")\n    ->withAllowedEventTypes([\"user.signup\",\"user.deleted\"])\n    ->withFeatureFlags([])\n    ->withFeatureFlagsQuery(\"sample string\")\n    ->withProductType(ConnectorProduct::DISPATCH)\n);"
                     },
                     {
                         "lang": "Shell",
                         "label": "CLI",
-                        "source": "svix connector create '{\n    \"name\": \"My first connector\",\n    \"uid\": \"unique-identifier\",\n    \"logo\": \"https://example.com/logo.png\",\n    \"description\": \"Example connector description\",\n    \"kind\": \"Custom\",\n    \"instructions\": \"Markdown-formatted instructions\",\n    \"allowedEventTypes\": [\n      \"user.signup\",\n      \"user.deleted\"\n    ],\n    \"transformation\": \"function handler(webhook) { /* ... */ }\",\n    \"featureFlags\": [],\n    \"productType\": \"Dispatch\"\n  }'"
+                        "source": "svix connector create '{\n    \"name\": \"My first connector\",\n    \"uid\": \"unique-identifier\",\n    \"logo\": \"https://example.com/logo.png\",\n    \"description\": \"Example connector description\",\n    \"kind\": \"Custom\",\n    \"instructions\": \"Markdown-formatted instructions\",\n    \"allowedEventTypes\": [\n      \"user.signup\",\n      \"user.deleted\"\n    ],\n    \"transformation\": \"function handler(webhook) { /* ... */ }\",\n    \"featureFlags\": [],\n    \"featureFlagsQuery\": \"sample string\",\n    \"productType\": \"Dispatch\"\n  }'"
                     },
                     {
                         "lang": "Shell",
                         "label": "cURL",
-                        "source": "curl -X 'POST' \\\n  'https://api.eu.svix.com/api/v1/connector' \\\n  -H 'Authorization: Bearer AUTH_TOKEN' \\\n  -H 'Accept: application/json' \\\n  -H 'Content-Type: application/json' \\\n  -d '{\n    \"name\": \"My first connector\",\n    \"uid\": \"unique-identifier\",\n    \"logo\": \"https://example.com/logo.png\",\n    \"description\": \"Example connector description\",\n    \"kind\": \"Custom\",\n    \"instructions\": \"Markdown-formatted instructions\",\n    \"allowedEventTypes\": [\n      \"user.signup\",\n      \"user.deleted\"\n    ],\n    \"transformation\": \"function handler(webhook) { /* ... */ }\",\n    \"featureFlags\": [],\n    \"productType\": \"Dispatch\"\n  }'"
+                        "source": "curl -X 'POST' \\\n  'https://api.eu.svix.com/api/v1/connector' \\\n  -H 'Authorization: Bearer AUTH_TOKEN' \\\n  -H 'Accept: application/json' \\\n  -H 'Content-Type: application/json' \\\n  -d '{\n    \"name\": \"My first connector\",\n    \"uid\": \"unique-identifier\",\n    \"logo\": \"https://example.com/logo.png\",\n    \"description\": \"Example connector description\",\n    \"kind\": \"Custom\",\n    \"instructions\": \"Markdown-formatted instructions\",\n    \"allowedEventTypes\": [\n      \"user.signup\",\n      \"user.deleted\"\n    ],\n    \"transformation\": \"function handler(webhook) { /* ... */ }\",\n    \"featureFlags\": [],\n    \"featureFlagsQuery\": \"sample string\",\n    \"productType\": \"Dispatch\"\n  }'"
                     }
                 ]
             }
@@ -40252,67 +41221,67 @@
                     {
                         "lang": "TypeScript",
                         "label": "JavaScript",
-                        "source": "const response = await svix.connector.upsert(\"connector_id\", {\n  name: \"My first connector\",\n  logo: \"https://example.com/logo.png\",\n  description: \"Example connector description\",\n  kind: ConnectorKind.Custom,\n  instructions: \"Markdown-formatted instructions\",\n  allowedEventTypes: [\"user.signup\", \"user.deleted\"],\n  transformation: \"function handler(webhook) { /* ... */ }\",\n  featureFlags: [\"cool-new-feature\"],\n});"
+                        "source": "const response = await svix.connector.upsert(\"connector_id\", {\n  name: \"My first connector\",\n  logo: \"https://example.com/logo.png\",\n  description: \"Example connector description\",\n  kind: ConnectorKind.Custom,\n  instructions: \"Markdown-formatted instructions\",\n  allowedEventTypes: [\"user.signup\", \"user.deleted\"],\n  transformation: \"function handler(webhook) { /* ... */ }\",\n  featureFlags: [\"cool-new-feature\"],\n  featureFlagsQuery: \"sample string\",\n});"
                     },
                     {
                         "lang": "TypeScript",
                         "label": "TypeScript",
-                        "source": "const response = await svix.connector.upsert(\"connector_id\", {\n  name: \"My first connector\",\n  logo: \"https://example.com/logo.png\",\n  description: \"Example connector description\",\n  kind: ConnectorKind.Custom,\n  instructions: \"Markdown-formatted instructions\",\n  allowedEventTypes: [\"user.signup\", \"user.deleted\"],\n  transformation: \"function handler(webhook) { /* ... */ }\",\n  featureFlags: [\"cool-new-feature\"],\n});"
+                        "source": "const response = await svix.connector.upsert(\"connector_id\", {\n  name: \"My first connector\",\n  logo: \"https://example.com/logo.png\",\n  description: \"Example connector description\",\n  kind: ConnectorKind.Custom,\n  instructions: \"Markdown-formatted instructions\",\n  allowedEventTypes: [\"user.signup\", \"user.deleted\"],\n  transformation: \"function handler(webhook) { /* ... */ }\",\n  featureFlags: [\"cool-new-feature\"],\n  featureFlagsQuery: \"sample string\",\n});"
                     },
                     {
                         "lang": "Python",
                         "label": "Python",
-                        "source": "response = svix.connector.upsert(\n    \"connector_id\",\n    ConnectorUpsertIn(\n        name=\"My first connector\",\n        logo=\"https://example.com/logo.png\",\n        description=\"Example connector description\",\n        kind=ConnectorKind.CUSTOM,\n        instructions=\"Markdown-formatted instructions\",\n        allowed_event_types=[\n            \"user.signup\",\n            \"user.deleted\",\n        ],\n        transformation=\"function handler(webhook) { /* ... */ }\",\n        feature_flags=[\n            \"cool-new-feature\",\n        ],\n    ),\n)"
+                        "source": "response = svix.connector.upsert(\n    \"connector_id\",\n    ConnectorUpsertIn(\n        name=\"My first connector\",\n        logo=\"https://example.com/logo.png\",\n        description=\"Example connector description\",\n        kind=ConnectorKind.CUSTOM,\n        instructions=\"Markdown-formatted instructions\",\n        allowed_event_types=[\n            \"user.signup\",\n            \"user.deleted\",\n        ],\n        transformation=\"function handler(webhook) { /* ... */ }\",\n        feature_flags=[\n            \"cool-new-feature\",\n        ],\n        feature_flags_query=\"sample string\",\n    ),\n)"
                     },
                     {
                         "lang": "Python",
                         "label": "Python (Async)",
-                        "source": "response = await svix.connector.upsert(\n    \"connector_id\",\n    ConnectorUpsertIn(\n        name=\"My first connector\",\n        logo=\"https://example.com/logo.png\",\n        description=\"Example connector description\",\n        kind=ConnectorKind.CUSTOM,\n        instructions=\"Markdown-formatted instructions\",\n        allowed_event_types=[\n            \"user.signup\",\n            \"user.deleted\",\n        ],\n        transformation=\"function handler(webhook) { /* ... */ }\",\n        feature_flags=[\n            \"cool-new-feature\",\n        ],\n    ),\n)"
+                        "source": "response = await svix.connector.upsert(\n    \"connector_id\",\n    ConnectorUpsertIn(\n        name=\"My first connector\",\n        logo=\"https://example.com/logo.png\",\n        description=\"Example connector description\",\n        kind=ConnectorKind.CUSTOM,\n        instructions=\"Markdown-formatted instructions\",\n        allowed_event_types=[\n            \"user.signup\",\n            \"user.deleted\",\n        ],\n        transformation=\"function handler(webhook) { /* ... */ }\",\n        feature_flags=[\n            \"cool-new-feature\",\n        ],\n        feature_flags_query=\"sample string\",\n    ),\n)"
                     },
                     {
                         "lang": "Go",
                         "label": "Go",
-                        "source": "response, err := svix.Connector.Upsert(\n\tctx,\n\t\"connector_id\",\n\tConnectorUpsertIn{\n\t\tName:              new(\"My first connector\"),\n\t\tLogo:              new(\"https://example.com/logo.png\"),\n\t\tDescription:       new(\"Example connector description\"),\n\t\tKind:              new(CONNECTORKIND_CUSTOM),\n\t\tInstructions:      new(\"Markdown-formatted instructions\"),\n\t\tAllowedEventTypes: []string{\"user.signup\", \"user.deleted\"},\n\t\tTransformation:    \"function handler(webhook) { /* ... */ }\",\n\t\tFeatureFlags:      []string{\"cool-new-feature\"},\n\t},\n)"
+                        "source": "response, err := svix.Connector.Upsert(\n\tctx,\n\t\"connector_id\",\n\tConnectorUpsertIn{\n\t\tName:              new(\"My first connector\"),\n\t\tLogo:              new(\"https://example.com/logo.png\"),\n\t\tDescription:       new(\"Example connector description\"),\n\t\tKind:              new(CONNECTORKIND_CUSTOM),\n\t\tInstructions:      new(\"Markdown-formatted instructions\"),\n\t\tAllowedEventTypes: []string{\"user.signup\", \"user.deleted\"},\n\t\tTransformation:    \"function handler(webhook) { /* ... */ }\",\n\t\tFeatureFlags:      []string{\"cool-new-feature\"},\n\t\tFeatureFlagsQuery: new(\"sample string\"),\n\t},\n)"
                     },
                     {
                         "lang": "Kotlin",
                         "label": "Kotlin",
-                        "source": "val response =\n    svix.connector.upsert(\n        \"connector_id\",\n        ConnectorUpsertIn(\n            name = \"My first connector\",\n            logo = \"https://example.com/logo.png\",\n            description = \"Example connector description\",\n            kind = ConnectorKind.CUSTOM,\n            instructions = \"Markdown-formatted instructions\",\n            allowedEventTypes = setOf(\"user.signup\", \"user.deleted\"),\n            transformation = \"function handler(webhook) { /* ... */ }\",\n            featureFlags = setOf(\"cool-new-feature\"),\n        ),\n    )"
+                        "source": "val response =\n    svix.connector.upsert(\n        \"connector_id\",\n        ConnectorUpsertIn(\n            name = \"My first connector\",\n            logo = \"https://example.com/logo.png\",\n            description = \"Example connector description\",\n            kind = ConnectorKind.CUSTOM,\n            instructions = \"Markdown-formatted instructions\",\n            allowedEventTypes = setOf(\"user.signup\", \"user.deleted\"),\n            transformation = \"function handler(webhook) { /* ... */ }\",\n            featureFlags = setOf(\"cool-new-feature\"),\n            featureFlagsQuery = \"sample string\",\n        ),\n    )"
                     },
                     {
                         "lang": "Java",
                         "label": "Java",
-                        "source": "var response = svix.getConnector()\n        .upsert(\n            \"connector_id\",\n            new ConnectorUpsertIn()\n                .name(\"My first connector\")\n                .logo(URI.create(\"https://example.com/logo.png\"))\n                .description(\"Example connector description\")\n                .kind(ConnectorKind.CUSTOM)\n                .instructions(\"Markdown-formatted instructions\")\n                .allowedEventTypes(Set.of(\"user.signup\", \"user.deleted\"))\n                .transformation(\"function handler(webhook) { /* ... */ }\")\n                .featureFlags(Set.of(\"cool-new-feature\")));"
+                        "source": "var response = svix.getConnector()\n        .upsert(\n            \"connector_id\",\n            new ConnectorUpsertIn()\n                .name(\"My first connector\")\n                .logo(URI.create(\"https://example.com/logo.png\"))\n                .description(\"Example connector description\")\n                .kind(ConnectorKind.CUSTOM)\n                .instructions(\"Markdown-formatted instructions\")\n                .allowedEventTypes(Set.of(\"user.signup\", \"user.deleted\"))\n                .transformation(\"function handler(webhook) { /* ... */ }\")\n                .featureFlags(Set.of(\"cool-new-feature\"))\n                .featureFlagsQuery(\"sample string\"));"
                     },
                     {
                         "lang": "Ruby",
                         "label": "Ruby",
-                        "source": "response = svix\n  .connector\n  .upsert(\n    \"connector_id\",\n    {\n      name: \"My first connector\",\n      logo: \"https://example.com/logo.png\",\n      description: \"Example connector description\",\n      kind: ConnectorKind::CUSTOM,\n      instructions: \"Markdown-formatted instructions\",\n      allowedEventTypes: [\"user.signup\", \"user.deleted\"],\n      transformation: \"function handler(webhook) { /* ... */ }\",\n      featureFlags: [\"cool-new-feature\"]\n    }\n  )"
+                        "source": "response = svix\n  .connector\n  .upsert(\n    \"connector_id\",\n    {\n      name: \"My first connector\",\n      logo: \"https://example.com/logo.png\",\n      description: \"Example connector description\",\n      kind: ConnectorKind::CUSTOM,\n      instructions: \"Markdown-formatted instructions\",\n      allowedEventTypes: [\"user.signup\", \"user.deleted\"],\n      transformation: \"function handler(webhook) { /* ... */ }\",\n      featureFlags: [\"cool-new-feature\"],\n      featureFlagsQuery: \"sample string\"\n    }\n  )"
                     },
                     {
                         "lang": "Rust",
                         "label": "Rust",
-                        "source": "let response = svix\n    .connector()\n    .upsert(\n        \"connector_id\".to_owned(),\n        ConnectorUpsertIn {\n            name: Some(\"My first connector\".to_owned()),\n            logo: Some(\"https://example.com/logo.png\".to_owned()),\n            description: Some(\"Example connector description\".to_owned()),\n            kind: Some(ConnectorKind::Custom),\n            instructions: Some(\"Markdown-formatted instructions\".to_owned()),\n            allowed_event_types: Some(\n                BTreeSet::from_iter([\n                    \"user.signup\".to_owned(),\n                    \"user.deleted\".to_owned(),\n                ]),\n            ),\n            transformation: \"function handler(webhook) { /* ... */ }\".to_owned(),\n            feature_flags: Some(BTreeSet::from_iter([\"cool-new-feature\".to_owned()])),\n        },\n    )\n    .await?;"
+                        "source": "let response = svix\n    .connector()\n    .upsert(\n        \"connector_id\".to_owned(),\n        ConnectorUpsertIn {\n            name: Some(\"My first connector\".to_owned()),\n            logo: Some(\"https://example.com/logo.png\".to_owned()),\n            description: Some(\"Example connector description\".to_owned()),\n            kind: Some(ConnectorKind::Custom),\n            instructions: Some(\"Markdown-formatted instructions\".to_owned()),\n            allowed_event_types: Some(\n                BTreeSet::from_iter([\n                    \"user.signup\".to_owned(),\n                    \"user.deleted\".to_owned(),\n                ]),\n            ),\n            transformation: \"function handler(webhook) { /* ... */ }\".to_owned(),\n            feature_flags: Some(\n                BTreeSet::from_iter([\"cool-new-feature\".to_owned()]),\n            ),\n            feature_flags_query: Some(\"sample string\".to_owned()),\n        },\n    )\n    .await?;"
                     },
                     {
                         "lang": "C#",
                         "label": "C#",
-                        "source": "var response = svix.Connector.Upsert(\n    \"connector_id\",\n    new ConnectorUpsertIn\n    {\n        Name = \"My first connector\",\n        Logo = \"https://example.com/logo.png\",\n        Description = \"Example connector description\",\n        Kind = ConnectorKind.Custom,\n        Instructions = \"Markdown-formatted instructions\",\n        AllowedEventTypes = [\"user.signup\", \"user.deleted\"],\n        Transformation = \"function handler(webhook) { /* ... */ }\",\n        FeatureFlags = [\"cool-new-feature\"],\n    }\n);"
+                        "source": "var response = svix.Connector.Upsert(\n    \"connector_id\",\n    new ConnectorUpsertIn\n    {\n        Name = \"My first connector\",\n        Logo = \"https://example.com/logo.png\",\n        Description = \"Example connector description\",\n        Kind = ConnectorKind.Custom,\n        Instructions = \"Markdown-formatted instructions\",\n        AllowedEventTypes = [\"user.signup\", \"user.deleted\"],\n        Transformation = \"function handler(webhook) { /* ... */ }\",\n        FeatureFlags = [\"cool-new-feature\"],\n        FeatureFlagsQuery = \"sample string\",\n    }\n);"
                     },
                     {
                         "lang": "PHP",
                         "label": "PHP",
-                        "source": "$response = $svix->connector->upsert(\n    \"connector_id\",\n    ConnectorUpsertIn::create(\n        transformation: \"function handler(webhook) { /* ... */ }\"\n    )\n    ->withName(\"My first connector\")\n    ->withLogo(\"https://example.com/logo.png\")\n    ->withDescription(\"Example connector description\")\n    ->withKind(ConnectorKind::CUSTOM)\n    ->withInstructions(\"Markdown-formatted instructions\")\n    ->withAllowedEventTypes([\"user.signup\",\"user.deleted\"])\n    ->withFeatureFlags([\"cool-new-feature\"])\n);"
+                        "source": "$response = $svix->connector->upsert(\n    \"connector_id\",\n    ConnectorUpsertIn::create(\n        transformation: \"function handler(webhook) { /* ... */ }\"\n    )\n    ->withName(\"My first connector\")\n    ->withLogo(\"https://example.com/logo.png\")\n    ->withDescription(\"Example connector description\")\n    ->withKind(ConnectorKind::CUSTOM)\n    ->withInstructions(\"Markdown-formatted instructions\")\n    ->withAllowedEventTypes([\"user.signup\",\"user.deleted\"])\n    ->withFeatureFlags([\"cool-new-feature\"])\n    ->withFeatureFlagsQuery(\"sample string\")\n);"
                     },
                     {
                         "lang": "Shell",
                         "label": "CLI",
-                        "source": "svix connector upsert \"connector_id\" '{\n    \"name\": \"My first connector\",\n    \"logo\": \"https://example.com/logo.png\",\n    \"description\": \"Example connector description\",\n    \"kind\": \"Custom\",\n    \"instructions\": \"Markdown-formatted instructions\",\n    \"allowedEventTypes\": [\n      \"user.signup\",\n      \"user.deleted\"\n    ],\n    \"transformation\": \"function handler(webhook) { /* ... */ }\",\n    \"featureFlags\": [\n      \"cool-new-feature\"\n    ]\n  }'"
+                        "source": "svix connector upsert \"connector_id\" '{\n    \"name\": \"My first connector\",\n    \"logo\": \"https://example.com/logo.png\",\n    \"description\": \"Example connector description\",\n    \"kind\": \"Custom\",\n    \"instructions\": \"Markdown-formatted instructions\",\n    \"allowedEventTypes\": [\n      \"user.signup\",\n      \"user.deleted\"\n    ],\n    \"transformation\": \"function handler(webhook) { /* ... */ }\",\n    \"featureFlags\": [\n      \"cool-new-feature\"\n    ],\n    \"featureFlagsQuery\": \"sample string\"\n  }'"
                     },
                     {
                         "lang": "Shell",
                         "label": "cURL",
-                        "source": "curl -X 'PUT' \\\n  'https://api.eu.svix.com/api/v1/connector/connector_id' \\\n  -H 'Authorization: Bearer AUTH_TOKEN' \\\n  -H 'Accept: application/json' \\\n  -H 'Content-Type: application/json' \\\n  -d '{\n    \"name\": \"My first connector\",\n    \"logo\": \"https://example.com/logo.png\",\n    \"description\": \"Example connector description\",\n    \"kind\": \"Custom\",\n    \"instructions\": \"Markdown-formatted instructions\",\n    \"allowedEventTypes\": [\n      \"user.signup\",\n      \"user.deleted\"\n    ],\n    \"transformation\": \"function handler(webhook) { /* ... */ }\",\n    \"featureFlags\": [\n      \"cool-new-feature\"\n    ]\n  }'"
+                        "source": "curl -X 'PUT' \\\n  'https://api.eu.svix.com/api/v1/connector/connector_id' \\\n  -H 'Authorization: Bearer AUTH_TOKEN' \\\n  -H 'Accept: application/json' \\\n  -H 'Content-Type: application/json' \\\n  -d '{\n    \"name\": \"My first connector\",\n    \"logo\": \"https://example.com/logo.png\",\n    \"description\": \"Example connector description\",\n    \"kind\": \"Custom\",\n    \"instructions\": \"Markdown-formatted instructions\",\n    \"allowedEventTypes\": [\n      \"user.signup\",\n      \"user.deleted\"\n    ],\n    \"transformation\": \"function handler(webhook) { /* ... */ }\",\n    \"featureFlags\": [\n      \"cool-new-feature\"\n    ],\n    \"featureFlagsQuery\": \"sample string\"\n  }'"
                     }
                 ]
             },
@@ -40613,67 +41582,67 @@
                     {
                         "lang": "TypeScript",
                         "label": "JavaScript",
-                        "source": "const response = await svix.connector.patch(\"connector_id\", {\n  name: \"sample string\",\n  logo: \"sample string\",\n  description: \"sample string\",\n  kind: ConnectorKind.Custom,\n  instructions: \"sample string\",\n  allowedEventTypes: [\"user.signup\", \"user.deleted\"],\n  transformation: \"sample string\",\n  featureFlags: [\"cool-new-feature\"],\n});"
+                        "source": "const response = await svix.connector.patch(\"connector_id\", {\n  name: \"sample string\",\n  logo: \"sample string\",\n  description: \"sample string\",\n  kind: ConnectorKind.Custom,\n  instructions: \"sample string\",\n  allowedEventTypes: [\"user.signup\", \"user.deleted\"],\n  transformation: \"sample string\",\n  featureFlags: [\"cool-new-feature\"],\n  featureFlagsQuery: \"sample string\",\n});"
                     },
                     {
                         "lang": "TypeScript",
                         "label": "TypeScript",
-                        "source": "const response = await svix.connector.patch(\"connector_id\", {\n  name: \"sample string\",\n  logo: \"sample string\",\n  description: \"sample string\",\n  kind: ConnectorKind.Custom,\n  instructions: \"sample string\",\n  allowedEventTypes: [\"user.signup\", \"user.deleted\"],\n  transformation: \"sample string\",\n  featureFlags: [\"cool-new-feature\"],\n});"
+                        "source": "const response = await svix.connector.patch(\"connector_id\", {\n  name: \"sample string\",\n  logo: \"sample string\",\n  description: \"sample string\",\n  kind: ConnectorKind.Custom,\n  instructions: \"sample string\",\n  allowedEventTypes: [\"user.signup\", \"user.deleted\"],\n  transformation: \"sample string\",\n  featureFlags: [\"cool-new-feature\"],\n  featureFlagsQuery: \"sample string\",\n});"
                     },
                     {
                         "lang": "Python",
                         "label": "Python",
-                        "source": "response = svix.connector.patch(\n    \"connector_id\",\n    ConnectorPatch(\n        name=\"sample string\",\n        logo=\"sample string\",\n        description=\"sample string\",\n        kind=ConnectorKind.CUSTOM,\n        instructions=\"sample string\",\n        allowed_event_types=[\n            \"user.signup\",\n            \"user.deleted\",\n        ],\n        transformation=\"sample string\",\n        feature_flags=[\n            \"cool-new-feature\",\n        ],\n    ),\n)"
+                        "source": "response = svix.connector.patch(\n    \"connector_id\",\n    ConnectorPatch(\n        name=\"sample string\",\n        logo=\"sample string\",\n        description=\"sample string\",\n        kind=ConnectorKind.CUSTOM,\n        instructions=\"sample string\",\n        allowed_event_types=[\n            \"user.signup\",\n            \"user.deleted\",\n        ],\n        transformation=\"sample string\",\n        feature_flags=[\n            \"cool-new-feature\",\n        ],\n        feature_flags_query=\"sample string\",\n    ),\n)"
                     },
                     {
                         "lang": "Python",
                         "label": "Python (Async)",
-                        "source": "response = await svix.connector.patch(\n    \"connector_id\",\n    ConnectorPatch(\n        name=\"sample string\",\n        logo=\"sample string\",\n        description=\"sample string\",\n        kind=ConnectorKind.CUSTOM,\n        instructions=\"sample string\",\n        allowed_event_types=[\n            \"user.signup\",\n            \"user.deleted\",\n        ],\n        transformation=\"sample string\",\n        feature_flags=[\n            \"cool-new-feature\",\n        ],\n    ),\n)"
+                        "source": "response = await svix.connector.patch(\n    \"connector_id\",\n    ConnectorPatch(\n        name=\"sample string\",\n        logo=\"sample string\",\n        description=\"sample string\",\n        kind=ConnectorKind.CUSTOM,\n        instructions=\"sample string\",\n        allowed_event_types=[\n            \"user.signup\",\n            \"user.deleted\",\n        ],\n        transformation=\"sample string\",\n        feature_flags=[\n            \"cool-new-feature\",\n        ],\n        feature_flags_query=\"sample string\",\n    ),\n)"
                     },
                     {
                         "lang": "Go",
                         "label": "Go",
-                        "source": "response, err := svix.Connector.Patch(\n\tctx,\n\t\"connector_id\",\n\tConnectorPatch{\n\t\tName:              new(\"sample string\"),\n\t\tLogo:              NewNullable(\"sample string\"),\n\t\tDescription:       new(\"sample string\"),\n\t\tKind:              new(CONNECTORKIND_CUSTOM),\n\t\tInstructions:      new(\"sample string\"),\n\t\tAllowedEventTypes: NewNullable([]string{\"user.signup\", \"user.deleted\"}),\n\t\tTransformation:    new(\"sample string\"),\n\t\tFeatureFlags:      NewNullable([]string{\"cool-new-feature\"}),\n\t},\n)"
+                        "source": "response, err := svix.Connector.Patch(\n\tctx,\n\t\"connector_id\",\n\tConnectorPatch{\n\t\tName:              new(\"sample string\"),\n\t\tLogo:              NewNullable(\"sample string\"),\n\t\tDescription:       new(\"sample string\"),\n\t\tKind:              new(CONNECTORKIND_CUSTOM),\n\t\tInstructions:      new(\"sample string\"),\n\t\tAllowedEventTypes: NewNullable([]string{\"user.signup\", \"user.deleted\"}),\n\t\tTransformation:    new(\"sample string\"),\n\t\tFeatureFlags:      NewNullable([]string{\"cool-new-feature\"}),\n\t\tFeatureFlagsQuery: NewNullable(\"sample string\"),\n\t},\n)"
                     },
                     {
                         "lang": "Kotlin",
                         "label": "Kotlin",
-                        "source": "val response =\n    svix.connector.patch(\n        \"connector_id\",\n        ConnectorPatch(\n            name = \"sample string\",\n            logo = MaybeUnset.Present(\"https://example.com/\"),\n            description = \"sample string\",\n            kind = ConnectorKind.CUSTOM,\n            instructions = \"sample string\",\n            allowedEventTypes = MaybeUnset.Present(setOf(\"user.signup\", \"user.deleted\")),\n            transformation = \"sample string\",\n            featureFlags = MaybeUnset.Present(setOf(\"cool-new-feature\")),\n        ),\n    )"
+                        "source": "val response =\n    svix.connector.patch(\n        \"connector_id\",\n        ConnectorPatch(\n            name = \"sample string\",\n            logo = MaybeUnset.Present(\"https://example.com/\"),\n            description = \"sample string\",\n            kind = ConnectorKind.CUSTOM,\n            instructions = \"sample string\",\n            allowedEventTypes = MaybeUnset.Present(setOf(\"user.signup\", \"user.deleted\")),\n            transformation = \"sample string\",\n            featureFlags = MaybeUnset.Present(setOf(\"cool-new-feature\")),\n            featureFlagsQuery = MaybeUnset.Present(\"sample string\"),\n        ),\n    )"
                     },
                     {
                         "lang": "Java",
                         "label": "Java",
-                        "source": "var response = svix.getConnector()\n        .patch(\n            \"connector_id\",\n            new ConnectorPatch()\n                .name(\"sample string\")\n                .logo(URI.create(\"https://example.com/\"))\n                .description(\"sample string\")\n                .kind(ConnectorKind.CUSTOM)\n                .instructions(\"sample string\")\n                .allowedEventTypes(Set.of(\"user.signup\", \"user.deleted\"))\n                .transformation(\"sample string\")\n                .featureFlags(Set.of(\"cool-new-feature\")));"
+                        "source": "var response = svix.getConnector()\n        .patch(\n            \"connector_id\",\n            new ConnectorPatch()\n                .name(\"sample string\")\n                .logo(URI.create(\"https://example.com/\"))\n                .description(\"sample string\")\n                .kind(ConnectorKind.CUSTOM)\n                .instructions(\"sample string\")\n                .allowedEventTypes(Set.of(\"user.signup\", \"user.deleted\"))\n                .transformation(\"sample string\")\n                .featureFlags(Set.of(\"cool-new-feature\"))\n                .featureFlagsQuery(\"sample string\"));"
                     },
                     {
                         "lang": "Ruby",
                         "label": "Ruby",
-                        "source": "response = svix\n  .connector\n  .patch(\n    \"connector_id\",\n    {\n      name: \"sample string\",\n      logo: \"sample string\",\n      description: \"sample string\",\n      kind: ConnectorKind::CUSTOM,\n      instructions: \"sample string\",\n      allowedEventTypes: [\"user.signup\", \"user.deleted\"],\n      transformation: \"sample string\",\n      featureFlags: [\"cool-new-feature\"]\n    }\n  )"
+                        "source": "response = svix\n  .connector\n  .patch(\n    \"connector_id\",\n    {\n      name: \"sample string\",\n      logo: \"sample string\",\n      description: \"sample string\",\n      kind: ConnectorKind::CUSTOM,\n      instructions: \"sample string\",\n      allowedEventTypes: [\"user.signup\", \"user.deleted\"],\n      transformation: \"sample string\",\n      featureFlags: [\"cool-new-feature\"],\n      featureFlagsQuery: \"sample string\"\n    }\n  )"
                     },
                     {
                         "lang": "Rust",
                         "label": "Rust",
-                        "source": "let response = svix\n    .connector()\n    .patch(\n        \"connector_id\".to_owned(),\n        ConnectorPatch {\n            name: Some(\"sample string\".to_owned()),\n            logo: js_option::JsOption::Some(\"sample string\".to_owned()),\n            description: Some(\"sample string\".to_owned()),\n            kind: Some(ConnectorKind::Custom),\n            instructions: Some(\"sample string\".to_owned()),\n            allowed_event_types: js_option::JsOption::Some(\n                BTreeSet::from_iter([\n                    \"user.signup\".to_owned(),\n                    \"user.deleted\".to_owned(),\n                ]),\n            ),\n            transformation: Some(\"sample string\".to_owned()),\n            feature_flags: js_option::JsOption::Some(\n                BTreeSet::from_iter([\"cool-new-feature\".to_owned()]),\n            ),\n        },\n    )\n    .await?;"
+                        "source": "let response = svix\n    .connector()\n    .patch(\n        \"connector_id\".to_owned(),\n        ConnectorPatch {\n            name: Some(\"sample string\".to_owned()),\n            logo: js_option::JsOption::Some(\"sample string\".to_owned()),\n            description: Some(\"sample string\".to_owned()),\n            kind: Some(ConnectorKind::Custom),\n            instructions: Some(\"sample string\".to_owned()),\n            allowed_event_types: js_option::JsOption::Some(\n                BTreeSet::from_iter([\n                    \"user.signup\".to_owned(),\n                    \"user.deleted\".to_owned(),\n                ]),\n            ),\n            transformation: Some(\"sample string\".to_owned()),\n            feature_flags: js_option::JsOption::Some(\n                BTreeSet::from_iter([\"cool-new-feature\".to_owned()]),\n            ),\n            feature_flags_query: js_option::JsOption::Some(\n                \"sample string\".to_owned(),\n            ),\n        },\n    )\n    .await?;"
                     },
                     {
                         "lang": "C#",
                         "label": "C#",
-                        "source": "var response = svix.Connector.Patch(\n    \"connector_id\",\n    new ConnectorPatch\n    {\n        Name = \"sample string\",\n        Logo = \"sample string\",\n        Description = \"sample string\",\n        Kind = ConnectorKind.Custom,\n        Instructions = \"sample string\",\n        AllowedEventTypes = MaybeUnset<List<string>?>.Set([\"user.signup\", \"user.deleted\"]),\n        Transformation = \"sample string\",\n        FeatureFlags = MaybeUnset<List<string>?>.Set([\"cool-new-feature\"]),\n    }\n);"
+                        "source": "var response = svix.Connector.Patch(\n    \"connector_id\",\n    new ConnectorPatch\n    {\n        Name = \"sample string\",\n        Logo = \"sample string\",\n        Description = \"sample string\",\n        Kind = ConnectorKind.Custom,\n        Instructions = \"sample string\",\n        AllowedEventTypes = MaybeUnset<List<string>?>.Set([\"user.signup\", \"user.deleted\"]),\n        Transformation = \"sample string\",\n        FeatureFlags = MaybeUnset<List<string>?>.Set([\"cool-new-feature\"]),\n        FeatureFlagsQuery = \"sample string\",\n    }\n);"
                     },
                     {
                         "lang": "PHP",
                         "label": "PHP",
-                        "source": "$response = $svix->connector->patch(\n    \"connector_id\",\n    ConnectorPatch::create()\n    ->withName(\"sample string\")\n    ->withLogo(\"sample string\")\n    ->withDescription(\"sample string\")\n    ->withKind(ConnectorKind::CUSTOM)\n    ->withInstructions(\"sample string\")\n    ->withAllowedEventTypes([\"user.signup\",\"user.deleted\"])\n    ->withTransformation(\"sample string\")\n    ->withFeatureFlags([\"cool-new-feature\"])\n);"
+                        "source": "$response = $svix->connector->patch(\n    \"connector_id\",\n    ConnectorPatch::create()\n    ->withName(\"sample string\")\n    ->withLogo(\"sample string\")\n    ->withDescription(\"sample string\")\n    ->withKind(ConnectorKind::CUSTOM)\n    ->withInstructions(\"sample string\")\n    ->withAllowedEventTypes([\"user.signup\",\"user.deleted\"])\n    ->withTransformation(\"sample string\")\n    ->withFeatureFlags([\"cool-new-feature\"])\n    ->withFeatureFlagsQuery(\"sample string\")\n);"
                     },
                     {
                         "lang": "Shell",
                         "label": "CLI",
-                        "source": "svix connector patch \"connector_id\" '{\n    \"name\": \"sample string\",\n    \"logo\": \"sample string\",\n    \"description\": \"sample string\",\n    \"kind\": \"Custom\",\n    \"instructions\": \"sample string\",\n    \"allowedEventTypes\": [\n      \"user.signup\",\n      \"user.deleted\"\n    ],\n    \"transformation\": \"sample string\",\n    \"featureFlags\": [\n      \"cool-new-feature\"\n    ]\n  }'"
+                        "source": "svix connector patch \"connector_id\" '{\n    \"name\": \"sample string\",\n    \"logo\": \"sample string\",\n    \"description\": \"sample string\",\n    \"kind\": \"Custom\",\n    \"instructions\": \"sample string\",\n    \"allowedEventTypes\": [\n      \"user.signup\",\n      \"user.deleted\"\n    ],\n    \"transformation\": \"sample string\",\n    \"featureFlags\": [\n      \"cool-new-feature\"\n    ],\n    \"featureFlagsQuery\": \"sample string\"\n  }'"
                     },
                     {
                         "lang": "Shell",
                         "label": "cURL",
-                        "source": "curl -X 'PATCH' \\\n  'https://api.eu.svix.com/api/v1/connector/connector_id' \\\n  -H 'Authorization: Bearer AUTH_TOKEN' \\\n  -H 'Accept: application/json' \\\n  -H 'Content-Type: application/json' \\\n  -d '{\n    \"name\": \"sample string\",\n    \"logo\": \"sample string\",\n    \"description\": \"sample string\",\n    \"kind\": \"Custom\",\n    \"instructions\": \"sample string\",\n    \"allowedEventTypes\": [\n      \"user.signup\",\n      \"user.deleted\"\n    ],\n    \"transformation\": \"sample string\",\n    \"featureFlags\": [\n      \"cool-new-feature\"\n    ]\n  }'"
+                        "source": "curl -X 'PATCH' \\\n  'https://api.eu.svix.com/api/v1/connector/connector_id' \\\n  -H 'Authorization: Bearer AUTH_TOKEN' \\\n  -H 'Accept: application/json' \\\n  -H 'Content-Type: application/json' \\\n  -d '{\n    \"name\": \"sample string\",\n    \"logo\": \"sample string\",\n    \"description\": \"sample string\",\n    \"kind\": \"Custom\",\n    \"instructions\": \"sample string\",\n    \"allowedEventTypes\": [\n      \"user.signup\",\n      \"user.deleted\"\n    ],\n    \"transformation\": \"sample string\",\n    \"featureFlags\": [\n      \"cool-new-feature\"\n    ],\n    \"featureFlagsQuery\": \"sample string\"\n  }'"
                     }
                 ]
             }
@@ -48606,13 +49575,13 @@
                     "descending"
                 ]
             },
-            "ListResponse_GlobalApiTokenCensoredOut_": {
+            "ListResponse_GlobalApiKeyCensoredOut_": {
                 "type": "object",
                 "properties": {
                     "data": {
                         "type": "array",
                         "items": {
-                            "$ref": "#/components/schemas/GlobalApiTokenCensoredOut"
+                            "$ref": "#/components/schemas/GlobalApiKeyCensoredOut"
                         }
                     },
                     "iterator": {
@@ -48637,26 +49606,34 @@
                     "iterator"
                 ]
             },
-            "GlobalApiTokenCensoredOut": {
+            "GlobalApiKeyCensoredOut": {
                 "type": "object",
                 "properties": {
                     "id": {
-                        "type": "string"
+                        "description": "The API key's ID.",
+                        "type": "string",
+                        "example": "key_1srOrx2ZWZBpBUvZwXKQmoEYga2"
                     },
                     "censoredToken": {
-                        "type": "string"
+                        "description": "A censored copy of the API key.",
+                        "type": "string",
+                        "example": "testsk_...QeUa.eu"
                     },
                     "name": {
+                        "description": "The API key's name.",
                         "type": [
                             "string",
                             "null"
-                        ]
+                        ],
+                        "example": "Production"
                     },
                     "createdAt": {
+                        "description": "When the API key was created.",
                         "type": "string",
                         "format": "date-time"
                     },
                     "expiresAt": {
+                        "description": "When the API key expires. Null means it does not expire.",
                         "type": [
                             "string",
                             "null"
@@ -48664,13 +49641,17 @@
                         "format": "date-time"
                     },
                     "scopes": {
+                        "description": "The scopes assigned to this API key. Each scope is a `resource:Action` pair, such as `message:Read`. Null means the key is unrestricted.",
                         "type": [
                             "array",
                             "null"
                         ],
                         "items": {
                             "type": "string"
-                        }
+                        },
+                        "example": [
+                            "message:Read"
+                        ]
                     }
                 },
                 "required": [
@@ -48705,22 +49686,30 @@
                 "type": "object",
                 "properties": {
                     "token": {
-                        "type": "string"
+                        "description": "The API key secret. This is only returned when the key is created.",
+                        "type": "string",
+                        "example": "testsk_2Y8qN3vL9pKxR4mT6wHcQeUa.eu"
                     },
                     "id": {
-                        "type": "string"
+                        "description": "The API key's ID.",
+                        "type": "string",
+                        "example": "key_1srOrx2ZWZBpBUvZwXKQmoEYga2"
                     },
                     "name": {
+                        "description": "The API key's name.",
                         "type": [
                             "string",
                             "null"
-                        ]
+                        ],
+                        "example": "Production"
                     },
                     "createdAt": {
+                        "description": "When the API key was created.",
                         "type": "string",
                         "format": "date-time"
                     },
                     "expiresAt": {
+                        "description": "When the API key expires. Null means it does not expire.",
                         "type": [
                             "string",
                             "null"
@@ -48728,13 +49717,17 @@
                         "format": "date-time"
                     },
                     "scopes": {
+                        "description": "The scopes assigned to this API key. Each scope is a `resource:Action` pair, such as `message:Read`. Null means the key is unrestricted.",
                         "type": [
                             "array",
                             "null"
                         ],
                         "items": {
                             "type": "string"
-                        }
+                        },
+                        "example": [
+                            "message:Read"
+                        ]
                     }
                 },
                 "required": [
@@ -48743,28 +49736,31 @@
                     "token"
                 ]
             },
-            "ApiTokenUpdate": {
+            "ApiKeyUpdate": {
                 "type": "object",
                 "properties": {
                     "name": {
+                        "description": "The API key's name.",
                         "type": "string",
-                        "maxLength": 512
+                        "maxLength": 512,
+                        "example": "Production"
                     }
                 },
                 "required": [
                     "name"
                 ]
             },
-            "ApiTokenExpireIn": {
+            "ApiKeyExpireIn": {
                 "type": "object",
                 "properties": {
                     "expiry": {
-                        "description": "How many seconds until the old key is expired.",
+                        "description": "How many seconds until the API key is expired. Set to 0 to expire it immediately.",
                         "type": "integer",
                         "format": "int32",
+                        "default": 0,
                         "minimum": 0,
                         "maximum": 259200,
-                        "default": 0
+                        "example": 60
                     }
                 }
             },
@@ -49081,26 +50077,34 @@
                     "id"
                 ]
             },
-            "ApiTokenCensoredOut": {
+            "ApiKeyCensoredOut": {
                 "type": "object",
                 "properties": {
                     "censoredToken": {
-                        "type": "string"
+                        "description": "A censored copy of the API key.",
+                        "type": "string",
+                        "example": "testsk_...QeUa.eu"
                     },
                     "id": {
-                        "type": "string"
+                        "description": "The API key's ID.",
+                        "type": "string",
+                        "example": "key_1srOrx2ZWZBpBUvZwXKQmoEYga2"
                     },
                     "name": {
+                        "description": "The API key's name.",
                         "type": [
                             "string",
                             "null"
-                        ]
+                        ],
+                        "example": "Production"
                     },
                     "createdAt": {
+                        "description": "When the API key was created.",
                         "type": "string",
                         "format": "date-time"
                     },
                     "expiresAt": {
+                        "description": "When the API key expires. Null means it does not expire.",
                         "type": [
                             "string",
                             "null"
@@ -49108,13 +50112,17 @@
                         "format": "date-time"
                     },
                     "scopes": {
+                        "description": "The scopes assigned to this API key. Each scope is a `resource:Action` pair, such as `message:Read`. Null means the key is unrestricted.",
                         "type": [
                             "array",
                             "null"
                         ],
                         "items": {
                             "type": "string"
-                        }
+                        },
+                        "example": [
+                            "message:Read"
+                        ]
                     }
                 },
                 "required": [
@@ -49123,17 +50131,20 @@
                     "id"
                 ]
             },
-            "ApiTokenPatch": {
+            "ApiKeyPatch": {
                 "type": "object",
                 "properties": {
                     "name": {
+                        "description": "The API key's name. Omit to leave the current name unchanged.",
                         "type": [
                             "string",
                             "null"
                         ],
-                        "maxLength": 512
+                        "maxLength": 512,
+                        "example": "Production"
                     },
                     "scopes": {
+                        "description": "Limits what the API key can do. Each entry is a `resource:Action` scope, such as `message:Read`. Set to null to make the key unrestricted. Omit to leave the current scopes unchanged.",
                         "type": [
                             "array",
                             "null"
@@ -49141,17 +50152,20 @@
                         "items": {
                             "type": "string"
                         },
-                        "minItems": 1
+                        "minItems": 1,
+                        "example": [
+                            "message:Read"
+                        ]
                     }
                 }
             },
-            "ListResponse_ApiTokenCensoredOut_": {
+            "ListResponse_ApiKeyCensoredOut_": {
                 "type": "object",
                 "properties": {
                     "data": {
                         "type": "array",
                         "items": {
-                            "$ref": "#/components/schemas/ApiTokenCensoredOut"
+                            "$ref": "#/components/schemas/ApiKeyCensoredOut"
                         }
                     },
                     "iterator": {
@@ -49176,14 +50190,17 @@
                     "iterator"
                 ]
             },
-            "ApiTokenIn": {
+            "ApiKeyIn": {
                 "type": "object",
                 "properties": {
                     "name": {
+                        "description": "The API key's name.",
                         "type": "string",
-                        "maxLength": 512
+                        "maxLength": 512,
+                        "example": "Production"
                     },
                     "scopes": {
+                        "description": "Limits what the API key can do. Each entry is a `resource:Action` scope, such as `message:Read`. Omit this field or set it to null for unrestricted access.",
                         "type": [
                             "array",
                             "null"
@@ -49191,11 +50208,68 @@
                         "items": {
                             "type": "string"
                         },
-                        "minItems": 1
+                        "minItems": 1,
+                        "example": [
+                            "message:Read"
+                        ]
                     }
                 },
                 "required": [
                     "name"
+                ]
+            },
+            "ApiKeyOut": {
+                "type": "object",
+                "properties": {
+                    "token": {
+                        "description": "The API key secret. This is only returned when the key is created.",
+                        "type": "string",
+                        "example": "testsk_2Y8qN3vL9pKxR4mT6wHcQeUa.eu"
+                    },
+                    "id": {
+                        "description": "The API key's ID.",
+                        "type": "string",
+                        "example": "key_1srOrx2ZWZBpBUvZwXKQmoEYga2"
+                    },
+                    "name": {
+                        "description": "The API key's name.",
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "example": "Production"
+                    },
+                    "createdAt": {
+                        "description": "When the API key was created.",
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "expiresAt": {
+                        "description": "When the API key expires. Null means it does not expire.",
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    },
+                    "scopes": {
+                        "description": "The scopes assigned to this API key. Each scope is a `resource:Action` pair, such as `message:Read`. Null means the key is unrestricted.",
+                        "type": [
+                            "array",
+                            "null"
+                        ],
+                        "items": {
+                            "type": "string"
+                        },
+                        "example": [
+                            "message:Read"
+                        ]
+                    }
+                },
+                "required": [
+                    "createdAt",
+                    "id",
+                    "token"
                 ]
             },
             "StreamPortalAccessIn": {
@@ -50419,6 +51493,196 @@
                     }
                 }
             },
+            "McpEventsPollUnsubscribeIn": {
+                "type": "object",
+                "properties": {
+                    "name": {
+                        "description": "The event that the polls were made for.",
+                        "type": "string",
+                        "maxLength": 256,
+                        "pattern": "^[a-zA-Z0-9\\-_.]+$",
+                        "example": "user.signup"
+                    },
+                    "arguments": {
+                        "description": "The filter arguments that the polls were made with.",
+                        "type": "object",
+                        "additionalProperties": true,
+                        "default": {}
+                    },
+                    "subscriber": {
+                        "description": "The `subscriber` that the polls were made with. Omit it if the polls\ndidn't have one.",
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "minLength": 1,
+                        "maxLength": 256
+                    }
+                },
+                "required": [
+                    "name"
+                ]
+            },
+            "McpEventsPollIn": {
+                "type": "object",
+                "properties": {
+                    "name": {
+                        "description": "The event to poll. It must be an existing event type.",
+                        "type": "string",
+                        "maxLength": 256,
+                        "pattern": "^[a-zA-Z0-9\\-_.]+$",
+                        "example": "user.signup"
+                    },
+                    "arguments": {
+                        "description": "The filter arguments of the `events/poll` request, as described by the\nevent's `inputSchema`. Together with `name` and `subscriber` they\nidentify the subscription.\n\nThey're stored in the polling endpoint's `mcpEventArguments` metadata,\nbut aren't used to filter messages; use `channels` for that.",
+                        "type": "object",
+                        "additionalProperties": true,
+                        "default": {}
+                    },
+                    "cursor": {
+                        "description": "The `cursor` of the previous poll's response. Omit it or set it to\n`null` on the first poll.\n\nWithout a cursor, the poll returns no events. The cursor of its response\nstarts with the next event. Send the cursor of each response in the next poll.\nIf a response is lost, poll again with the previous cursor to get the\nsame events.\n\nIf Svix didn't return the cursor for this subscription, the poll starts\nwith the next event and sets `truncated` in the response. Such a cursor\nis, for example, a cursor of a deleted subscription.",
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "minLength": 1,
+                        "maxLength": 128
+                    },
+                    "maxAgeMs": {
+                        "description": "Only return events that are at most this old, in milliseconds. The age\nof a scheduled message starts at its `deliverAt`. This has no effect\nwithout a cursor.",
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "format": "uint64",
+                        "minimum": 0
+                    },
+                    "maxEvents": {
+                        "description": "The maximum number of events to return. The default is 50.",
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "format": "uint16",
+                        "minimum": 1,
+                        "maximum": 250
+                    },
+                    "subscriber": {
+                        "description": "Identifies the subscriber, for example the principal of the MCP client.\nSubscribers that poll the same event with the same arguments each get\nall events.",
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "minLength": 1,
+                        "maxLength": 256
+                    },
+                    "ttlMs": {
+                        "description": "How long the subscription lasts after the last poll, in milliseconds.\nOmit for the default of 7 days, or set to `null` for a subscription that\nnever expires. Svix doesn't keep events for a subscription that\nexpired.\n\nA poll never makes the lifetime of a subscription shorter. If polls send\ndifferent values, the subscription lasts until the latest expiry. After\na poll sends `null`, only an unsubscribe ends the subscription.",
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "format": "uint64",
+                        "minimum": 0
+                    },
+                    "channels": {
+                        "description": "Only return messages with one of these channels, for example ones\nderived from `arguments`. Omit to return all messages of the event\ntype.\n\nThe channels of a subscription can't change. Each poll of a\nsubscription must send the channels of its first poll.",
+                        "type": [
+                            "array",
+                            "null"
+                        ],
+                        "uniqueItems": true,
+                        "items": {
+                            "type": "string",
+                            "maxLength": 128,
+                            "pattern": "^[a-zA-Z0-9\\-_.:+]+$",
+                            "example": "project_1337"
+                        },
+                        "minItems": 1,
+                        "maxItems": 10
+                    }
+                },
+                "required": [
+                    "name"
+                ]
+            },
+            "McpEventsPollOut": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "description": "The subscription's ID, which is also the UID of its polling endpoint.",
+                        "type": "string",
+                        "maxLength": 256,
+                        "minLength": 1,
+                        "pattern": "^[a-zA-Z0-9\\-_.]+$",
+                        "example": "unique-identifier"
+                    },
+                    "events": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/McpEventOccurrenceOut"
+                        }
+                    },
+                    "cursor": {
+                        "description": "Send this as `cursor` in the next poll. It can be different from the\nrequest's cursor, also if the response has no events.",
+                        "type": "string"
+                    },
+                    "truncated": {
+                        "description": "Whether Svix skipped events after the request's cursor. The causes are:\n`maxAgeMs`, an expired or deleted subscription, an event whose payload\nwas deleted, or events that Svix no longer keeps. If Svix can't know\nwhether it skipped events, this is also `true`.",
+                        "type": "boolean"
+                    },
+                    "hasMore": {
+                        "description": "Whether more events are available now. If `true`, poll again at once.",
+                        "type": "boolean"
+                    },
+                    "nextPollMs": {
+                        "description": "How long to wait before the next poll, in milliseconds, if `hasMore`\nis `false`.",
+                        "type": "integer",
+                        "format": "uint64",
+                        "minimum": 0
+                    }
+                },
+                "required": [
+                    "cursor",
+                    "events",
+                    "hasMore",
+                    "id",
+                    "nextPollMs",
+                    "truncated"
+                ]
+            },
+            "McpEventOccurrenceOut": {
+                "description": "An event, in the format of an MCP Events `EventOccurrence`.",
+                "type": "object",
+                "properties": {
+                    "eventId": {
+                        "description": "The `eventId` of the message, or the message's ID if it has none.",
+                        "type": "string"
+                    },
+                    "name": {
+                        "description": "The event type's name",
+                        "type": "string",
+                        "maxLength": 256,
+                        "pattern": "^[a-zA-Z0-9\\-_.]+$",
+                        "example": "user.signup"
+                    },
+                    "timestamp": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "data": {
+                        "description": "The payload of the message.",
+                        "type": "object",
+                        "additionalProperties": true
+                    }
+                },
+                "required": [
+                    "data",
+                    "eventId",
+                    "name",
+                    "timestamp"
+                ]
+            },
             "CancelMsgsIn": {
                 "type": "object",
                 "properties": {
@@ -51610,7 +52874,7 @@
                             "null"
                         ],
                         "maxLength": 256,
-                        "pattern": "^[a-zA-Z0-9\\-_.]+$",
+                        "pattern": "^[a-zA-Z0-9\\-_. ]+$",
                         "example": "user"
                     },
                     "featureFlags": {
@@ -51726,7 +52990,7 @@
                             "null"
                         ],
                         "maxLength": 256,
-                        "pattern": "^[a-zA-Z0-9\\-_.]+$",
+                        "pattern": "^[a-zA-Z0-9\\-_. ]+$",
                         "example": "user"
                     },
                     "featureFlags": {
@@ -51807,6 +53071,24 @@
                     "data",
                     "done",
                     "iterator"
+                ]
+            },
+            "ExportEventTypeJsonOut": {
+                "type": "object",
+                "properties": {
+                    "openapiSchema": {
+                        "description": "The OpenAPI 3.x schema",
+                        "type": "object",
+                        "additionalProperties": true
+                    },
+                    "truncated": {
+                        "description": "Was this result truncated due to the limit",
+                        "type": "boolean"
+                    }
+                },
+                "required": [
+                    "openapiSchema",
+                    "truncated"
                 ]
             },
             "EventTypeImportOpenApiIn": {
@@ -51971,7 +53253,7 @@
                             "null"
                         ],
                         "maxLength": 256,
-                        "pattern": "^[a-zA-Z0-9\\-_.]+$",
+                        "pattern": "^[a-zA-Z0-9\\-_. ]+$",
                         "example": "user"
                     },
                     "featureFlags": {
@@ -52094,7 +53376,7 @@
                             "null"
                         ],
                         "maxLength": 256,
-                        "pattern": "^[a-zA-Z0-9\\-_.]+$",
+                        "pattern": "^[a-zA-Z0-9\\-_. ]+$",
                         "example": "user",
                         "default": null
                     }
@@ -52189,7 +53471,7 @@
                             "null"
                         ],
                         "maxLength": 256,
-                        "pattern": "^[a-zA-Z0-9\\-_.]+$",
+                        "pattern": "^[a-zA-Z0-9\\-_. ]+$",
                         "example": "user"
                     }
                 }
@@ -53064,6 +54346,15 @@
                             "pattern": "^[a-zA-Z0-9\\-_.]+$"
                         },
                         "default": null
+                    },
+                    "featureFlagsQuery": {
+                        "description": "Array value filter for feature flags.\n\nMutually exclusive with `feature_flags`. See [docs] for the filter syntax.\n\n[docs]: https://docs.svix.com/array-value-filters",
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 256,
+                        "pattern": "^[a-zA-Z0-9\\-_.\"(), ]+$"
                     },
                     "productType": {
                         "default": null,
@@ -57827,6 +59118,13 @@
                             "string",
                             "null"
                         ]
+                    },
+                    "endpointUrl": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "uri"
                     }
                 },
                 "required": [
@@ -59135,6 +60433,15 @@
                             "cool-new-feature"
                         ]
                     },
+                    "featureFlagsQuery": {
+                        "description": "Array value filter for feature flags.\n\nMutually exclusive with `feature_flags`. See [docs] for the filter syntax.\n\n[docs]: https://docs.svix.com/array-value-filters",
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 256,
+                        "pattern": "^[a-zA-Z0-9\\-_.\"(), ]+$"
+                    },
                     "deprecated": {
                         "type": "boolean",
                         "default": false
@@ -59192,6 +60499,15 @@
                         "example": [
                             "cool-new-feature"
                         ]
+                    },
+                    "featureFlagsQuery": {
+                        "description": "Array value filter for feature flags.\n\nMutually exclusive with `feature_flags`. See [docs] for the filter syntax.\n\n[docs]: https://docs.svix.com/array-value-filters",
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 256,
+                        "pattern": "^[a-zA-Z0-9\\-_.\"(), ]+$"
                     }
                 },
                 "required": [
@@ -59257,6 +60573,15 @@
                         "example": [
                             "cool-new-feature"
                         ]
+                    },
+                    "featureFlagsQuery": {
+                        "description": "Array value filter for feature flags.\n\nMutually exclusive with `feature_flags`. See [docs] for the filter syntax.\n\n[docs]: https://docs.svix.com/array-value-filters",
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 256,
+                        "pattern": "^[a-zA-Z0-9\\-_.\"(), ]+$"
                     },
                     "deprecated": {
                         "type": "boolean"
@@ -62654,6 +63979,15 @@
                         "example": [
                             "cool-new-feature"
                         ]
+                    },
+                    "featureFlagsQuery": {
+                        "description": "Array value filter for feature flags.\n\nMutually exclusive with `feature_flags`. See [docs] for the filter syntax.\n\n[docs]: https://docs.svix.com/array-value-filters",
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 256,
+                        "pattern": "^[a-zA-Z0-9\\-_.\"(), ]+$"
                     }
                 },
                 "required": [
@@ -62723,6 +64057,15 @@
                         "example": [
                             "cool-new-feature"
                         ]
+                    },
+                    "featureFlagsQuery": {
+                        "description": "Array value filter for feature flags.\n\nMutually exclusive with `feature_flags`. See [docs] for the filter syntax.\n\n[docs]: https://docs.svix.com/array-value-filters",
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 256,
+                        "pattern": "^[a-zA-Z0-9\\-_.\"(), ]+$"
                     }
                 }
             },
@@ -66199,6 +67542,10 @@
             "description": "Easily give your users access to our pre-built management UI."
         },
         {
+            "name": "API Key",
+            "description": "API keys are used to authenticate requests to the Svix API. API Key endpoints can only be used from the Svix dashboard or with a Management API Key."
+        },
+        {
             "name": "Health",
             "description": "Health checks for the API."
         },
@@ -66289,6 +67636,12 @@
             "tags": [
                 "Webhook",
                 "Webhook Endpoint"
+            ]
+        },
+        {
+            "name": "Management",
+            "tags": [
+                "API Key"
             ]
         },
         {

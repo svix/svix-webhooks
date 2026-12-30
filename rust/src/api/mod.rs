@@ -24,6 +24,9 @@ mod ingest_endpoint;
 mod ingest_endpoint_transformation;
 mod ingest_source;
 mod integration;
+mod management;
+mod management_authentication;
+mod management_authentication_api_key;
 mod message;
 mod message_attempt;
 mod message_poller;
@@ -64,13 +67,14 @@ pub use self::{
         EndpointReplayMissingOptions, EndpointRotateSecretOptions, EndpointSendExampleOptions,
     },
     endpoint_mcp_events::{
-        EndpointMcpEvents, EndpointMcpEventsSubscribeOptions, EndpointMcpEventsUnsubscribeOptions,
+        EndpointMcpEvents, EndpointMcpEventsPollOptions, EndpointMcpEventsPollUnsubscribeOptions,
+        EndpointMcpEventsSubscribeOptions, EndpointMcpEventsUnsubscribeOptions,
     },
     endpoint_transformation::EndpointTransformation,
     environment::{Environment, EnvironmentExportOptions, EnvironmentImportOptions},
     event_type::{
-        EventType, EventTypeCreateOptions, EventTypeDeleteOptions, EventTypeImportOpenapiOptions,
-        EventTypeListOptions,
+        EventType, EventTypeCreateOptions, EventTypeDeleteOptions,
+        EventTypeExportOpenapiJsonOptions, EventTypeImportOpenapiOptions, EventTypeListOptions,
     },
     health::Health,
     ingest::Ingest,
@@ -88,6 +92,12 @@ pub use self::{
     },
     integration::{
         Integration, IntegrationCreateOptions, IntegrationListOptions, IntegrationRotateKeyOptions,
+    },
+    management::Management,
+    management_authentication::ManagementAuthentication,
+    management_authentication_api_key::{
+        ManagementAuthenticationApiKey, ManagementAuthenticationApiKeyCreateOptions,
+        ManagementAuthenticationApiKeyExpireOptions, ManagementAuthenticationApiKeyListOptions,
     },
     message::{
         Message, MessageBulkExpungeContentOptions, MessageCreateBatchOptions, MessageCreateOptions,
@@ -159,6 +169,9 @@ impl Svix {
     }
     pub fn integration(&self) -> Integration<'_> {
         Integration::new(&self.cfg)
+    }
+    pub fn management(&self) -> Management<'_> {
+        Management::new(&self.cfg)
     }
     pub fn message(&self) -> Message<'_> {
         Message::new(&self.cfg)

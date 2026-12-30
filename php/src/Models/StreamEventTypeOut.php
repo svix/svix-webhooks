@@ -10,8 +10,13 @@ class StreamEventTypeOut implements \JsonSerializable
     private array $setFields = [];
 
     /**
-     * @param string            $name         The event type's name
+     * @param string            $name              The event type's name
      * @param list<string>|null $featureFlags
+     * @param string|null       $featureFlagsQuery Array value filter for feature flags.
+     *
+     * Mutually exclusive with `feature_flags`. See [docs] for the filter syntax.
+     *
+     * [docs]: https://docs.svix.com/array-value-filters
      */
     private function __construct(
         public readonly string $name,
@@ -21,6 +26,7 @@ class StreamEventTypeOut implements \JsonSerializable
         public readonly bool $archived,
         public readonly ?string $description = null,
         public readonly ?array $featureFlags = null,
+        public readonly ?string $featureFlagsQuery = null,
         array $setFields = [],
     ) {
         $this->setFields = $setFields;
@@ -44,6 +50,7 @@ class StreamEventTypeOut implements \JsonSerializable
             deprecated: $deprecated,
             archived: $archived,
             featureFlags: null,
+            featureFlagsQuery: null,
             setFields: ['name' => true, 'createdAt' => true, 'updatedAt' => true, 'deprecated' => true, 'archived' => true]
         );
     }
@@ -61,6 +68,7 @@ class StreamEventTypeOut implements \JsonSerializable
             deprecated: $this->deprecated,
             archived: $this->archived,
             featureFlags: $this->featureFlags,
+            featureFlagsQuery: $this->featureFlagsQuery,
             setFields: $setFields
         );
     }
@@ -78,6 +86,25 @@ class StreamEventTypeOut implements \JsonSerializable
             deprecated: $this->deprecated,
             archived: $this->archived,
             featureFlags: $featureFlags,
+            featureFlagsQuery: $this->featureFlagsQuery,
+            setFields: $setFields
+        );
+    }
+
+    public function withFeatureFlagsQuery(?string $featureFlagsQuery): self
+    {
+        $setFields = $this->setFields;
+        $setFields['featureFlagsQuery'] = true;
+
+        return new self(
+            name: $this->name,
+            description: $this->description,
+            createdAt: $this->createdAt,
+            updatedAt: $this->updatedAt,
+            deprecated: $this->deprecated,
+            archived: $this->archived,
+            featureFlags: $this->featureFlags,
+            featureFlagsQuery: $featureFlagsQuery,
             setFields: $setFields
         );
     }
@@ -97,6 +124,9 @@ class StreamEventTypeOut implements \JsonSerializable
         if (isset($this->setFields['featureFlags'])) {
             $data['featureFlags'] = $this->featureFlags;
         }
+        if (isset($this->setFields['featureFlagsQuery'])) {
+            $data['featureFlagsQuery'] = $this->featureFlagsQuery;
+        }
 
         return \Svix\Utils::newStdClassIfArrayIsEmpty($data);
     }
@@ -113,7 +143,8 @@ class StreamEventTypeOut implements \JsonSerializable
             updatedAt: \Svix\Utils::deserializeDt($data, 'updatedAt', true, 'StreamEventTypeOut'),
             deprecated: \Svix\Utils::deserializeBool($data, 'deprecated', true, 'StreamEventTypeOut'),
             archived: \Svix\Utils::deserializeBool($data, 'archived', true, 'StreamEventTypeOut'),
-            featureFlags: \Svix\Utils::getValFromJson($data, 'featureFlags', false, 'StreamEventTypeOut')
+            featureFlags: \Svix\Utils::getValFromJson($data, 'featureFlags', false, 'StreamEventTypeOut'),
+            featureFlagsQuery: \Svix\Utils::deserializeString($data, 'featureFlagsQuery', false, 'StreamEventTypeOut')
         );
     }
 

@@ -1,4 +1,8 @@
 // this file is @generated
+
+#![allow(unknown_lints)]
+#![allow(clippy::large_unopt_stack_frames)]
+
 use clap::{Args, Subcommand};
 use svix::api::Svix;
 #[allow(unused_imports)]
@@ -156,11 +160,10 @@ pub struct EndpointArgs {
     pub command: EndpointCommands,
 }
 
-#[allow(clippy::large_enum_variant)]
 #[derive(Subcommand)]
 pub enum EndpointCommands {
-    McpEvents(EndpointMcpEventsArgs),
-    Transformation(EndpointTransformationArgs),
+    McpEvents(Box<EndpointMcpEventsArgs>),
+    Transformation(Box<EndpointTransformationArgs>),
     /// List the application's endpoints.
     #[command(help_template = concat!(
             "{about-with-newline}\n",
@@ -194,7 +197,7 @@ pub enum EndpointCommands {
     List {
         app_id: String,
         #[clap(flatten)]
-        options: EndpointListOptions,
+        options: Box<EndpointListOptions>,
     },
     /// Create a new endpoint for the application.
     ///
@@ -243,7 +246,7 @@ pub enum EndpointCommands {
         app_id: String,
         endpoint_in: crate::json::JsonOf<EndpointIn>,
         #[clap(flatten)]
-        options: EndpointCreateOptions,
+        options: Box<EndpointCreateOptions>,
     },
     /// Get an endpoint.
     #[command(help_template = concat!(
@@ -413,7 +416,7 @@ pub enum EndpointCommands {
         id: String,
         endpoint_secret_rotate_in: Option<crate::json::JsonOf<EndpointSecretRotateIn>>,
         #[clap(flatten)]
-        options: EndpointRotateSecretOptions,
+        options: Box<EndpointRotateSecretOptions>,
     },
     /// Get the additional headers to be sent with the webhook.
     #[command(help_template = concat!(
@@ -519,7 +522,7 @@ pub enum EndpointCommands {
         id: String,
         replay_in: crate::json::JsonOf<ReplayIn>,
         #[clap(flatten)]
-        options: EndpointReplayMissingOptions,
+        options: Box<EndpointReplayMissingOptions>,
     },
     /// Bulk replay messages sent to the endpoint.
     ///
@@ -566,7 +569,7 @@ pub enum EndpointCommands {
         id: String,
         bulk_replay_in: crate::json::JsonOf<BulkReplayIn>,
         #[clap(flatten)]
-        options: EndpointBulkReplayOptions,
+        options: Box<EndpointBulkReplayOptions>,
     },
     /// Get endpoint OAuth status and configuration.
     ///
@@ -718,7 +721,7 @@ pub enum EndpointCommands {
         app_id: String,
         id: String,
         #[clap(flatten)]
-        options: EndpointGetStatsOptions,
+        options: Box<EndpointGetStatsOptions>,
     },
     /// Get basic statistics about attempted deliveries for the endpoint.
     ///
@@ -741,7 +744,7 @@ pub enum EndpointCommands {
         app_id: String,
         id: String,
         #[clap(flatten)]
-        options: EndpointGetAttemptStatsOptions,
+        options: Box<EndpointGetAttemptStatsOptions>,
     },
     /// Resend all failed messages since a given time.
     ///
@@ -782,7 +785,7 @@ pub enum EndpointCommands {
         id: String,
         recover_in: crate::json::JsonOf<RecoverIn>,
         #[clap(flatten)]
-        options: EndpointRecoverOptions,
+        options: Box<EndpointRecoverOptions>,
     },
     /// Send an example message for an event.
     #[command(help_template = concat!(
@@ -818,7 +821,7 @@ pub enum EndpointCommands {
         id: String,
         event_example_in: crate::json::JsonOf<EventExampleIn>,
         #[clap(flatten)]
-        options: EndpointSendExampleOptions,
+        options: Box<EndpointSendExampleOptions>,
     },
     /// This operation was renamed to `set-transformation`.
     #[command(help_template = concat!(
@@ -855,7 +858,10 @@ impl EndpointCommands {
                 args.command.exec(client, color_mode).await?;
             }
             Self::List { app_id, options } => {
-                let resp = client.endpoint().list(app_id, Some(options.into())).await?;
+                let resp = client
+                    .endpoint()
+                    .list(app_id, Some((*options).into()))
+                    .await?;
                 crate::json::print_json_output(&resp, color_mode)?;
             }
             Self::Create {
@@ -865,7 +871,7 @@ impl EndpointCommands {
             } => {
                 let resp = client
                     .endpoint()
-                    .create(app_id, endpoint_in.into_inner(), Some(options.into()))
+                    .create(app_id, endpoint_in.into_inner(), Some((*options).into()))
                     .await?;
                 crate::json::print_json_output(&resp, color_mode)?;
             }
@@ -914,7 +920,7 @@ impl EndpointCommands {
                         app_id,
                         id,
                         endpoint_secret_rotate_in.unwrap_or_default().into_inner(),
-                        Some(options.into()),
+                        Some((*options).into()),
                     )
                     .await?;
                 crate::json::print_json_output(&resp, color_mode)?;
@@ -951,7 +957,7 @@ impl EndpointCommands {
             } => {
                 let resp = client
                     .endpoint()
-                    .replay_missing(app_id, id, replay_in.into_inner(), Some(options.into()))
+                    .replay_missing(app_id, id, replay_in.into_inner(), Some((*options).into()))
                     .await?;
                 crate::json::print_json_output(&resp, color_mode)?;
             }
@@ -967,7 +973,7 @@ impl EndpointCommands {
                         app_id,
                         id,
                         bulk_replay_in.into_inner(),
-                        Some(options.into()),
+                        Some((*options).into()),
                     )
                     .await?;
                 crate::json::print_json_output(&resp, color_mode)?;
@@ -1013,7 +1019,7 @@ impl EndpointCommands {
             } => {
                 let resp = client
                     .endpoint()
-                    .get_stats(app_id, id, Some(options.into()))
+                    .get_stats(app_id, id, Some((*options).into()))
                     .await?;
                 crate::json::print_json_output(&resp, color_mode)?;
             }
@@ -1024,7 +1030,7 @@ impl EndpointCommands {
             } => {
                 let resp = client
                     .endpoint()
-                    .get_attempt_stats(app_id, id, Some(options.into()))
+                    .get_attempt_stats(app_id, id, Some((*options).into()))
                     .await?;
                 crate::json::print_json_output(&resp, color_mode)?;
             }
@@ -1036,7 +1042,7 @@ impl EndpointCommands {
             } => {
                 let resp = client
                     .endpoint()
-                    .recover(app_id, id, recover_in.into_inner(), Some(options.into()))
+                    .recover(app_id, id, recover_in.into_inner(), Some((*options).into()))
                     .await?;
                 crate::json::print_json_output(&resp, color_mode)?;
             }
@@ -1052,7 +1058,7 @@ impl EndpointCommands {
                         app_id,
                         id,
                         event_example_in.into_inner(),
-                        Some(options.into()),
+                        Some((*options).into()),
                     )
                     .await?;
                 crate::json::print_json_output(&resp, color_mode)?;

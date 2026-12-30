@@ -12,6 +12,7 @@ use Svix\Models\EventTypeIn;
 use Svix\Models\EventTypeOut;
 use Svix\Models\EventTypePatch;
 use Svix\Models\EventTypeUpsertIn;
+use Svix\Models\ExportEventTypeJsonOut;
 use Svix\Models\ListResponseEventTypeOut;
 use Svix\Request\SvixHttpClient;
 
@@ -61,6 +62,22 @@ class EventType
         $res = $this->client->send($request);
 
         return EventTypeOut::fromJson($res);
+    }
+
+    /**
+     * Exports an OpenAPI specification for event types, suitable for passing to a code
+     * generator.
+     *
+     * @throws ApiException
+     */
+    public function exportOpenapiJson(
+        EventTypeExportOpenapiJsonOptions $options = new EventTypeExportOpenapiJsonOptions(),
+    ): ExportEventTypeJsonOut {
+        $request = $this->client->newReq('GET', '/api/v1/event-type/export/openapi.json');
+        $request->setQueryParam('limit', $options->limit);
+        $res = $this->client->send($request);
+
+        return ExportEventTypeJsonOut::fromJson($res);
     }
 
     /**

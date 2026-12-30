@@ -1,4 +1,8 @@
 // this file is @generated
+
+#![allow(unknown_lints)]
+#![allow(clippy::large_unopt_stack_frames)]
+
 use clap::{Args, Subcommand};
 use svix::api::Svix;
 #[allow(unused_imports)]
@@ -72,7 +76,6 @@ pub struct ApplicationArgs {
     pub command: ApplicationCommands,
 }
 
-#[allow(clippy::large_enum_variant)]
 #[derive(Subcommand)]
 pub enum ApplicationCommands {
     /// List of all the organization's applications.
@@ -101,7 +104,7 @@ pub enum ApplicationCommands {
 }\n")]
     List {
         #[clap(flatten)]
-        options: ApplicationListOptions,
+        options: Box<ApplicationListOptions>,
     },
     /// Create a new application.
     #[command(help_template = concat!(
@@ -131,7 +134,7 @@ pub enum ApplicationCommands {
     Create {
         application_in: crate::json::JsonOf<ApplicationIn>,
         #[clap(flatten)]
-        options: ApplicationCreateOptions,
+        options: Box<ApplicationCreateOptions>,
     },
     /// Get an application.
     #[command(help_template = concat!(
@@ -231,7 +234,7 @@ impl ApplicationCommands {
     ) -> anyhow::Result<()> {
         match self {
             Self::List { options } => {
-                let resp = client.application().list(Some(options.into())).await?;
+                let resp = client.application().list(Some((*options).into())).await?;
                 crate::json::print_json_output(&resp, color_mode)?;
             }
             Self::Create {
@@ -240,7 +243,7 @@ impl ApplicationCommands {
             } => {
                 let resp = client
                     .application()
-                    .create(application_in.into_inner(), Some(options.into()))
+                    .create(application_in.into_inner(), Some((*options).into()))
                     .await?;
                 crate::json::print_json_output(&resp, color_mode)?;
             }

@@ -11,6 +11,7 @@ import { EventType } from "./api/eventType";
 import { Health } from "./api/health";
 import { Ingest } from "./api/ingest";
 import { Integration } from "./api/integration";
+import { Management } from "./api/management";
 import { Message } from "./api/message";
 import { MessageAttempt } from "./api/messageAttempt";
 import { OperationalWebhook } from "./api/operationalWebhook";
@@ -52,7 +53,7 @@ export type SvixOptions = {
   },
   {
     /** The number of times the client will retry if a server-side error,
-     *  HTTP 423 (Locked), or a timeout is received.
+     *  HTTP 408 (Request Timeout), HTTP 423 (Locked), or a timeout is received.
      *  Default: 2
      */
     numRetries?: number;
@@ -112,6 +113,10 @@ export class Svix {
 
   public get integration() {
     return new Integration(this.requestCtx);
+  }
+
+  public get management() {
+    return new Management(this.requestCtx);
   }
 
   public get message() {

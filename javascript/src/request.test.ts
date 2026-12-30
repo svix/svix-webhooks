@@ -216,6 +216,34 @@ test("HTTP 423 Locked is retried and a later success is returned", async () => {
   assert.deepEqual(retryCounts, [null, "1"]);
 });
 
+test("HTTP 408 Request Timeout is retried and a later success is returned", async () => {
+  let calls = 0;
+  const retryCounts: Array<string | null> = [];
+  const svx = new Svix("token", {
+    serverUrl: "https://api.example.com",
+    retryScheduleInMs: [0],
+    fetch: async (_input, init) => {
+      calls += 1;
+      retryCounts.push(new Headers(init?.headers).get("svix-retry-count"));
+      if (calls === 1) {
+        return new Response(
+          JSON.stringify({
+            code: "REQUEST_TIMEOUT",
+            detail: "You were too slow",
+          }),
+          { status: 408 }
+        );
+      }
+      return new Response('{"data":[],"iterator":null,"done":true}');
+    },
+  });
+
+  const result = await svx.application.list();
+  assert.deepEqual(result.data, []);
+  assert.equal(calls, 2);
+  assert.deepEqual(retryCounts, [null, "1"]);
+});
+
 test("HTTP 409 Conflict is not retried", async () => {
   let calls = 0;
   const errorBody = JSON.stringify({

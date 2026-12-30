@@ -9,8 +9,9 @@ module Svix
     attr_accessor :access_key_id
     attr_accessor :role_arn
     attr_accessor :external_id
+    attr_accessor :endpoint_url
 
-    ALL_FIELD ||= ["topic_arn", "region", "access_key_id", "role_arn", "external_id"].freeze
+    ALL_FIELD ||= ["topic_arn", "region", "access_key_id", "role_arn", "external_id", "endpoint_url"].freeze
     private_constant :ALL_FIELD
 
     def initialize(attributes = {})
@@ -36,6 +37,7 @@ module Svix
       attrs["access_key_id"] = attributes["accessKeyId"]
       attrs["role_arn"] = attributes["roleArn"]
       attrs["external_id"] = attributes["externalId"]
+      attrs["endpoint_url"] = attributes["endpointUrl"]
       new(attrs)
     end
 
@@ -46,6 +48,7 @@ module Svix
       out["accessKeyId"] = Svix::serialize_primitive(@access_key_id) unless @access_key_id.nil?
       out["roleArn"] = Svix::serialize_primitive(@role_arn) unless @role_arn.nil?
       out["externalId"] = Svix::serialize_primitive(@external_id) unless @external_id.nil?
+      out["endpointUrl"] = Svix::serialize_primitive(@endpoint_url) unless @endpoint_url.nil?
       out
     end
 

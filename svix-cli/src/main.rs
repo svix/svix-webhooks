@@ -10,9 +10,9 @@ use self::{
             application::ApplicationArgs, authentication::AuthenticationArgs,
             autoconfig_subscription::AutoconfigSubscriptionArgs, destination::DestinationArgs,
             endpoint::EndpointArgs, environment::EnvironmentArgs, event_type::EventTypeArgs,
-            ingest::IngestArgs, integration::IntegrationArgs, message::MessageArgs,
-            message_attempt::MessageAttemptArgs, operational_webhook::OperationalWebhookArgs,
-            streaming::StreamingArgs,
+            ingest::IngestArgs, integration::IntegrationArgs, management::ManagementArgs,
+            message::MessageArgs, message_attempt::MessageAttemptArgs,
+            operational_webhook::OperationalWebhookArgs, streaming::StreamingArgs,
         },
         listen::ListenArgs,
         open::OpenArgs,
@@ -104,6 +104,8 @@ enum RootCommands {
     Listen(ListenArgs),
     /// Interactively configure your Svix API credentials
     Login,
+    /// List, create & modify API keys
+    Management(ManagementArgs),
     /// List & create messages
     Message(MessageArgs),
     /// List, lookup & resend message attempts
@@ -183,6 +185,10 @@ async fn main() -> Result<()> {
             args.command.exec(&client, color_mode).await?;
         }
         RootCommands::Environment(args) => {
+            let client = get_client(&cfg?)?;
+            args.command.exec(&client, color_mode).await?;
+        }
+        RootCommands::Management(args) => {
             let client = get_client(&cfg?)?;
             args.command.exec(&client, color_mode).await?;
         }

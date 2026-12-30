@@ -1,4 +1,8 @@
 // this file is @generated
+
+#![allow(unknown_lints)]
+#![allow(clippy::large_unopt_stack_frames)]
+
 use clap::{Args, Subcommand};
 use svix::api::Svix;
 #[allow(unused_imports)]
@@ -52,7 +56,6 @@ pub struct StreamingEventsArgs {
     pub command: StreamingEventsCommands,
 }
 
-#[allow(clippy::large_enum_variant)]
 #[derive(Subcommand)]
 pub enum StreamingEventsCommands {
     /// Iterate over a stream of events.
@@ -80,7 +83,7 @@ pub enum StreamingEventsCommands {
         stream_id: String,
         sink_id: String,
         #[clap(flatten)]
-        options: StreamingEventsGetOptions,
+        options: Box<StreamingEventsGetOptions>,
     },
     /// Creates events on the Stream.
     #[command(help_template = concat!(
@@ -106,7 +109,7 @@ pub enum StreamingEventsCommands {
         stream_id: String,
         create_stream_events_in: crate::json::JsonOf<CreateStreamEventsIn>,
         #[clap(flatten)]
-        options: StreamingEventsCreateOptions,
+        options: Box<StreamingEventsCreateOptions>,
     },
 }
 
@@ -125,7 +128,7 @@ impl StreamingEventsCommands {
                 let resp = client
                     .streaming()
                     .events()
-                    .get(stream_id, sink_id, Some(options.into()))
+                    .get(stream_id, sink_id, Some((*options).into()))
                     .await?;
                 crate::json::print_json_output(&resp, color_mode)?;
             }
@@ -140,7 +143,7 @@ impl StreamingEventsCommands {
                     .create(
                         stream_id,
                         create_stream_events_in.into_inner(),
-                        Some(options.into()),
+                        Some((*options).into()),
                     )
                     .await?;
                 crate::json::print_json_output(&resp, color_mode)?;

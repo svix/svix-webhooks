@@ -5,7 +5,7 @@
 
 # Using https://github.com/LukeMathWalker/cargo-chef for better layer caching
 
-FROM cgr.dev/chainguard/wolfi-base@sha256:37b0731176b66bf79b928f00b7f0c650d18c633a862ac6b131eef58d2072e709 AS base
+FROM cgr.dev/chainguard/wolfi-base@sha256:0832f44406b8c9adac5783a829e2cae1daa7a7f32f56e61135f13151995385fc AS base
 SHELL ["/bin/sh", "-eux", "-o", "pipefail", "-c"]
 
 RUN <<EOF
@@ -30,7 +30,7 @@ RUN --mount=target=/var/cache/apk,type=cache,sharing=locked <<EOF
         make~4 \
         openssl-4.0-dev~4.0 \
         rust~1.100.1 \
-        zlib-dev~1.3 \
+        zlib-dev~1.4 \
         zstd-dev~1.6
 EOF
 

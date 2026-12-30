@@ -12,6 +12,11 @@ class ConnectorUpsertIn implements \JsonSerializable
     /**
      * @param list<string>|null $allowedEventTypes
      * @param list<string>|null $featureFlags
+     * @param string|null       $featureFlagsQuery Array value filter for feature flags.
+     *
+     * Mutually exclusive with `feature_flags`. See [docs] for the filter syntax.
+     *
+     * [docs]: https://docs.svix.com/array-value-filters
      */
     private function __construct(
         public readonly string $transformation,
@@ -22,6 +27,7 @@ class ConnectorUpsertIn implements \JsonSerializable
         public readonly ?string $instructions = null,
         public readonly ?array $allowedEventTypes = null,
         public readonly ?array $featureFlags = null,
+        public readonly ?string $featureFlagsQuery = null,
         array $setFields = [],
     ) {
         $this->setFields = $setFields;
@@ -42,6 +48,7 @@ class ConnectorUpsertIn implements \JsonSerializable
             allowedEventTypes: null,
             transformation: $transformation,
             featureFlags: null,
+            featureFlagsQuery: null,
             setFields: ['transformation' => true]
         );
     }
@@ -60,6 +67,7 @@ class ConnectorUpsertIn implements \JsonSerializable
             allowedEventTypes: $this->allowedEventTypes,
             transformation: $this->transformation,
             featureFlags: $this->featureFlags,
+            featureFlagsQuery: $this->featureFlagsQuery,
             setFields: $setFields
         );
     }
@@ -78,6 +86,7 @@ class ConnectorUpsertIn implements \JsonSerializable
             allowedEventTypes: $this->allowedEventTypes,
             transformation: $this->transformation,
             featureFlags: $this->featureFlags,
+            featureFlagsQuery: $this->featureFlagsQuery,
             setFields: $setFields
         );
     }
@@ -96,6 +105,7 @@ class ConnectorUpsertIn implements \JsonSerializable
             allowedEventTypes: $this->allowedEventTypes,
             transformation: $this->transformation,
             featureFlags: $this->featureFlags,
+            featureFlagsQuery: $this->featureFlagsQuery,
             setFields: $setFields
         );
     }
@@ -114,6 +124,7 @@ class ConnectorUpsertIn implements \JsonSerializable
             allowedEventTypes: $this->allowedEventTypes,
             transformation: $this->transformation,
             featureFlags: $this->featureFlags,
+            featureFlagsQuery: $this->featureFlagsQuery,
             setFields: $setFields
         );
     }
@@ -132,6 +143,7 @@ class ConnectorUpsertIn implements \JsonSerializable
             allowedEventTypes: $this->allowedEventTypes,
             transformation: $this->transformation,
             featureFlags: $this->featureFlags,
+            featureFlagsQuery: $this->featureFlagsQuery,
             setFields: $setFields
         );
     }
@@ -150,6 +162,7 @@ class ConnectorUpsertIn implements \JsonSerializable
             allowedEventTypes: $allowedEventTypes,
             transformation: $this->transformation,
             featureFlags: $this->featureFlags,
+            featureFlagsQuery: $this->featureFlagsQuery,
             setFields: $setFields
         );
     }
@@ -168,6 +181,26 @@ class ConnectorUpsertIn implements \JsonSerializable
             allowedEventTypes: $this->allowedEventTypes,
             transformation: $this->transformation,
             featureFlags: $featureFlags,
+            featureFlagsQuery: $this->featureFlagsQuery,
+            setFields: $setFields
+        );
+    }
+
+    public function withFeatureFlagsQuery(?string $featureFlagsQuery): self
+    {
+        $setFields = $this->setFields;
+        $setFields['featureFlagsQuery'] = true;
+
+        return new self(
+            name: $this->name,
+            logo: $this->logo,
+            description: $this->description,
+            kind: $this->kind,
+            instructions: $this->instructions,
+            allowedEventTypes: $this->allowedEventTypes,
+            transformation: $this->transformation,
+            featureFlags: $this->featureFlags,
+            featureFlagsQuery: $featureFlagsQuery,
             setFields: $setFields
         );
     }
@@ -198,6 +231,9 @@ class ConnectorUpsertIn implements \JsonSerializable
         if (isset($this->setFields['featureFlags'])) {
             $data['featureFlags'] = $this->featureFlags;
         }
+        if (isset($this->setFields['featureFlagsQuery'])) {
+            $data['featureFlagsQuery'] = $this->featureFlagsQuery;
+        }
 
         return \Svix\Utils::newStdClassIfArrayIsEmpty($data);
     }
@@ -215,7 +251,8 @@ class ConnectorUpsertIn implements \JsonSerializable
             instructions: \Svix\Utils::deserializeString($data, 'instructions', false, 'ConnectorUpsertIn'),
             allowedEventTypes: \Svix\Utils::getValFromJson($data, 'allowedEventTypes', false, 'ConnectorUpsertIn'),
             transformation: \Svix\Utils::deserializeString($data, 'transformation', true, 'ConnectorUpsertIn'),
-            featureFlags: \Svix\Utils::getValFromJson($data, 'featureFlags', false, 'ConnectorUpsertIn')
+            featureFlags: \Svix\Utils::getValFromJson($data, 'featureFlags', false, 'ConnectorUpsertIn'),
+            featureFlagsQuery: \Svix\Utils::deserializeString($data, 'featureFlagsQuery', false, 'ConnectorUpsertIn')
         );
     }
 

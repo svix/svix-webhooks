@@ -14,6 +14,12 @@ module Svix
     attr_accessor :allowed_event_types
     attr_accessor :transformation
     attr_accessor :feature_flags
+    # Array value filter for feature flags.
+    #
+    # Mutually exclusive with `feature_flags`. See [docs] for the filter syntax.
+    #
+    # [docs]: https://docs.svix.com/array-value-filters
+    attr_accessor :feature_flags_query
     attr_accessor :product_type
 
     ALL_FIELD ||= [
@@ -26,6 +32,7 @@ module Svix
       "allowed_event_types",
       "transformation",
       "feature_flags",
+      "feature_flags_query",
       "product_type"
     ].freeze
     private_constant :ALL_FIELD
@@ -57,6 +64,7 @@ module Svix
       attrs["allowed_event_types"] = attributes["allowedEventTypes"]
       attrs["transformation"] = attributes["transformation"]
       attrs["feature_flags"] = attributes["featureFlags"]
+      attrs["feature_flags_query"] = attributes["featureFlagsQuery"]
       if attributes["productType"]
         attrs["product_type"] = Svix::ConnectorProduct.deserialize(attributes["productType"])
       end
@@ -75,6 +83,7 @@ module Svix
       out["allowedEventTypes"] = Svix::serialize_primitive(@allowed_event_types) unless @allowed_event_types.nil?
       out["transformation"] = Svix::serialize_primitive(@transformation) unless @transformation.nil?
       out["featureFlags"] = Svix::serialize_primitive(@feature_flags) unless @feature_flags.nil?
+      out["featureFlagsQuery"] = Svix::serialize_primitive(@feature_flags_query) unless @feature_flags_query.nil?
       out["productType"] = Svix::serialize_schema_ref(@product_type) unless @product_type.nil?
       out
     end

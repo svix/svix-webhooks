@@ -91,7 +91,7 @@ RSpec.describe Svix::Client do
       )
 
       expect(ep.channels.to_set).to(eq(%w[ch0 ch1].to_set))
-      expect(ep.event_types).to(be_nil)
+      expect(ep.event_types).to be_nil
 
       ep_patched = @test_client.endpoint.patch(
         app.id,
