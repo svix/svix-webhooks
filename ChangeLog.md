@@ -6,6 +6,7 @@ The Svix Server changelog has moved to [server/ChangeLog.md](./server/ChangeLog.
 The Svix Bridge changelog has moved to [bridge/ChangeLog.md](./bridge/ChangeLog.md).
 
 ## Unreleased
+* Libs/Java: Fix the `Svix` constructor writing the token region URL into the caller's `SvixOptions`, which made clients reusing it send requests to the first token's region
 
 ## Version 2.12.0
 * **Note for Svix Server OSS users:** Upgrade the server to v1.107.1 before you upgrade to this version of the SDKs
