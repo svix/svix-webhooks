@@ -58,13 +58,22 @@ internal constructor(
         return HttpUrl.Builder().scheme(baseUrl.scheme).host(baseUrl.host).port(baseUrl.port)
     }
 
+    /** Puts the path of the configured server URL, if it has one, before the API path. */
+    private fun withBasePath(url: HttpUrl): HttpUrl {
+        val basePath = baseUrl.encodedPath
+        if (basePath == "/") {
+            return url
+        }
+        return url.newBuilder().encodedPath(basePath + url.encodedPath).build()
+    }
+
     internal suspend inline fun <reified Req, reified Res> executeRequest(
         method: String,
         url: HttpUrl,
         headers: Headers? = null,
         reqBody: Req? = null,
     ): Res {
-        val reqBuilder = Request.Builder().url(url)
+        val reqBuilder = Request.Builder().url(withBasePath(url))
         if (reqBody != null) {
             reqBuilder.method(
                 method,
