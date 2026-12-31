@@ -81,14 +81,12 @@ impl CacheBehavior for MemoryCache {
     async fn set_raw_if_not_exists(&self, key: &[u8], value: &[u8], ttl: Duration) -> Result<bool> {
         let mut lock = self.map.write().await;
 
-        // TODO: use HashMap::try_insert when stable
-        // https://github.com/rust-lang/rust/issues/82766
-        if !lock.contains_key(key) {
-            lock.insert(key.to_owned(), ValueWrapper::new(value.to_owned(), ttl));
-            return Ok(true);
+        if lock.get(key).is_some_and(check_is_expired) {
+            return Ok(false);
         }
 
-        Ok(false)
+        lock.insert(key.to_owned(), ValueWrapper::new(value.to_owned(), ttl));
+        Ok(true)
     }
 
     async fn delete<T: CacheKey>(&self, key: &T) -> Result<()> {
@@ -258,6 +256,31 @@ mod tests {
                 .unwrap()
         );
         assert_eq!(cache.get(&key).await.unwrap(), Some(TestValA(1)));
+
+        assert!(cache.delete(&key).await.is_ok());
+    }
+
+    #[tokio::test]
+    async fn test_cache_nx_after_expiry() {
+        let cache = new();
+        let key = TestKeyA::new("nx_expiry_test_key".to_owned());
+
+        assert!(
+            cache
+                .set_if_not_exists(&key, &TestValA(1), Duration::from_secs(1),)
+                .await
+                .unwrap()
+        );
+        tokio::time::sleep(std::time::Duration::from_millis(1200)).await;
+        assert_eq!(cache.get::<TestValA>(&key).await.unwrap(), None);
+
+        assert!(
+            cache
+                .set_if_not_exists(&key, &TestValA(2), Duration::from_secs(30),)
+                .await
+                .unwrap()
+        );
+        assert_eq!(cache.get(&key).await.unwrap(), Some(TestValA(2)));
 
         assert!(cache.delete(&key).await.is_ok());
     }
