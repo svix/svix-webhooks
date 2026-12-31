@@ -15,8 +15,6 @@ use sea_orm::{DbErr, TransactionError};
 use serde::Serialize;
 use serde_json::json;
 
-use crate::core::webhook_http_client;
-
 mod db_err_utils;
 
 /// A short-hand version of a [`std::result::Result`] that defaults to Svix'es [Error].
@@ -436,16 +434,6 @@ impl IntoResponse for HttpError {
 impl From<ErrorType> for Error {
     fn from(typ: ErrorType) -> Self {
         Self { trace: vec![], typ }
-    }
-}
-
-// FIXME - delete
-impl From<crate::core::webhook_http_client::Error> for Error {
-    fn from(err: webhook_http_client::Error) -> Error {
-        match err {
-            webhook_http_client::Error::TimedOut => Self::timeout(err),
-            _ => Error::generic(err),
-        }
     }
 }
 

@@ -44,7 +44,7 @@ use crate::{
         webhook_http_client::{Error as WebhookClientError, RequestBuilder, WebhookClient},
     },
     db::models::{endpoint, message, messageattempt, messagecontent, messagedestination},
-    error::{Error, ErrorType, HttpError, Result},
+    error::{Error, Result},
     queue::{MessageTask, QueueTask, TaskQueueConsumer, TaskQueueProducer},
     v1::utils::get_unix_timestamp,
 };
@@ -257,7 +257,7 @@ struct WorkerContext<'a> {
 
 struct FailedDispatch {
     attempt: messageattempt::ActiveModel,
-    err: Error,
+    err: WebhookClientError,
     retry_after: Option<DateTime<Utc>>,
 }
 
@@ -404,7 +404,7 @@ async fn make_http_call(
                     let retry_after = retry_after(&res.headers, Utc::now());
                     Ok(CompletedDispatch::Failed(FailedDispatch {
                         attempt,
-                        err: Error::generic(err),
+                        err,
                         retry_after,
                     }))
                 }
@@ -423,7 +423,7 @@ async fn make_http_call(
                     response_duration_ms: Set(duration_ms),
                     ..attempt
                 },
-                err: err.into(),
+                err,
                 retry_after: None,
             }))
         }
@@ -535,15 +535,15 @@ fn limit_retry_delay(base: Duration, retry_after: Duration) -> Duration {
 
 fn calculate_retry_delay(
     duration: Duration,
-    err: &Error,
+    err: &WebhookClientError,
     retry_after: Option<DateTime<Utc>>,
 ) -> Duration {
-    let duration = if matches!(err.typ, ErrorType::Timeout(_))
-        || matches!(err.typ, ErrorType::Http(HttpError { status, .. }) if status == StatusCode::TOO_MANY_REQUESTS)
-    {
-        std::cmp::max(duration, Duration::from_secs(OVERLOAD_PENALTY_SECS))
-    } else {
-        duration
+    let duration = match err {
+        WebhookClientError::TimedOut
+        | WebhookClientError::FailureStatus(StatusCode::TOO_MANY_REQUESTS) => {
+            std::cmp::max(duration, Duration::from_secs(OVERLOAD_PENALTY_SECS))
+        }
+        _ => duration,
     };
 
     let duration = if let Some(retry_after) = retry_after {
@@ -1177,7 +1177,7 @@ pub async fn queue_handler(
 
 #[cfg(test)]
 mod tests {
-    use std::collections::HashMap;
+    use std::{collections::HashMap, sync::Arc, time::Duration};
 
     use assert_matches::assert_matches;
     use base64::{Engine, engine::general_purpose::STANDARD};
@@ -1185,14 +1185,25 @@ mod tests {
     use chrono::{DateTime, TimeDelta, Utc};
     use ed25519_compact::Signature;
     use http::HeaderMap;
+    use wiremock::{Mock, MockServer, ResponseTemplate, matchers::any};
 
     use super::{
-        CasePreservingHeaderMap, SVIX_SIGNATURE, bytes_to_string, generate_msg_headers,
-        retry_after, sign_msg,
+        CasePreservingHeaderMap, CompletedDispatch, DispatchContext, JITTER_DELTA,
+        OVERLOAD_PENALTY_SECS, PendingDispatch, SVIX_SIGNATURE, bytes_to_string,
+        calculate_retry_delay, generate_msg_headers, make_http_call, retry_after, sign_msg,
     };
-    use crate::core::{
-        cryptography::{AsymmetricKey, Encryption},
-        types::{BaseId, EndpointHeaders, EndpointSecret, EndpointSecretInternal, MessageId},
+    use crate::{
+        core::{
+            cryptography::{AsymmetricKey, Encryption},
+            message_app::CreateMessageEndpoint,
+            types::{
+                ApplicationId, BaseId, EndpointHeaders, EndpointId, EndpointSecret,
+                EndpointSecretInternal, MessageAttemptTriggerType, MessageId, OrganizationId,
+            },
+            webhook_http_client::WebhookClient,
+        },
+        db::models::endpoint,
+        queue::MessageTask,
     };
 
     // [`generate_msg_headers`] tests
@@ -1465,5 +1476,112 @@ mod tests {
         // and we handle no header at all, obvs
         headers.clear();
         assert_matches!(retry_after(&headers, now), None);
+    }
+
+    /// Returns the delay before the next attempt when an endpoint with a scheduled delay of 5
+    /// seconds answers with the given response.
+    async fn retry_delay_for(response: ResponseTemplate) -> Duration {
+        let server = MockServer::start().await;
+        Mock::given(any())
+            .respond_with(response)
+            .mount(&server)
+            .await;
+
+        let app_id = ApplicationId::new(None, None);
+        let now: DateTime<Utc> = Utc::now();
+        let endp: CreateMessageEndpoint = endpoint::Model {
+            id: EndpointId::new(None, None),
+            created_at: now.into(),
+            updated_at: now.into(),
+            app_id: app_id.clone(),
+            description: String::new(),
+            rate_limit: None,
+            url: server.uri(),
+            version: 1,
+            disabled: false,
+            first_failure_at: None,
+            key: EndpointSecretInternal::generate_symmetric(&Encryption::new_noop()).unwrap(),
+            event_types_ids: None,
+            uid: None,
+            old_keys: None,
+            deleted: false,
+            channels: None,
+            headers: None,
+        }
+        .try_into()
+        .unwrap();
+        let org_id = OrganizationId::new(None, None);
+        let msg_task = MessageTask {
+            msg_id: MessageId::new(None, None),
+            app_id: app_id.clone(),
+            endpoint_id: endp.id.clone(),
+            trigger_type: MessageAttemptTriggerType::Scheduled,
+            attempt_count: 0,
+        };
+
+        let localhost = Arc::new(vec!["127.0.0.1/32".parse().unwrap()]);
+        let completed = make_http_call(
+            DispatchContext {
+                msg_task: &msg_task,
+                payload: "{}",
+                endp: &endp,
+                org_id: &org_id,
+                app_id: &app_id,
+                app_uid: None,
+                msg_uid: None,
+                db_attempt_number: 0,
+            },
+            PendingDispatch {
+                method: http::Method::POST,
+                url: endp.url.clone(),
+                headers: CasePreservingHeaderMap::new(),
+                payload: "{}".to_owned(),
+                request_timeout: Duration::from_secs(1),
+                created_at: now,
+            },
+            &WebhookClient::new(Some(localhost), None, false, None),
+        )
+        .await
+        .unwrap();
+
+        match completed {
+            CompletedDispatch::Failed(failed) => {
+                calculate_retry_delay(Duration::from_secs(5), &failed.err, failed.retry_after)
+            }
+            CompletedDispatch::Successful(_) => panic!("expected a failed dispatch"),
+        }
+    }
+
+    #[tokio::test]
+    async fn test_retry_delay_overload_penalty() {
+        let with_jitter = |secs| {
+            let delay = Duration::from_secs(secs);
+            delay.mul_f32(1.0 - JITTER_DELTA)..=delay.mul_f32(1.0 + JITTER_DELTA)
+        };
+
+        let delay = retry_delay_for(ResponseTemplate::new(500)).await;
+        assert!(with_jitter(5).contains(&delay), "500: {delay:?}");
+
+        let timed_out = ResponseTemplate::new(200).set_delay(Duration::from_secs(3));
+        let delay = retry_delay_for(timed_out).await;
+        assert!(
+            with_jitter(OVERLOAD_PENALTY_SECS).contains(&delay),
+            "timeout: {delay:?}"
+        );
+
+        let delay = retry_delay_for(ResponseTemplate::new(429)).await;
+        assert!(
+            with_jitter(OVERLOAD_PENALTY_SECS).contains(&delay),
+            "429: {delay:?}"
+        );
+    }
+
+    #[tokio::test]
+    async fn test_retry_delay_too_many_requests_with_retry_after() {
+        let response = ResponseTemplate::new(429).insert_header("retry-after", "120");
+        let delay = retry_delay_for(response).await;
+        // Slightly less than 120 seconds are left by the time the delay is calculated
+        assert!(delay > Duration::from_secs(95), "{delay:?}");
+        assert!(delay <= Duration::from_secs(144), "{delay:?}");
     }
 }
