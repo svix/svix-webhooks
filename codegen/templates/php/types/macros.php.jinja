@@ -1,14 +1,15 @@
-{% macro field_from_json(field_name, type, field_required, struct_name) -%}
+{% macro field_from_json(field_name, type, field_required, field_nullable, struct_name) -%}
+    {%- set nullable_arg = ", nullable: true" if field_required and field_nullable else "" -%}
     {%- if type.is_string() -%}
-        \Svix\Utils::deserializeString($data, "{{ field_name }}", {{ field_required }}, "{{ struct_name }}")
+        \Svix\Utils::deserializeString($data, "{{ field_name }}", {{ field_required }}, "{{ struct_name }}"{{ nullable_arg }})
     {%- elif type.is_datetime() -%}
         \Svix\Utils::deserializeDt($data, "{{ field_name }}", {{ field_required }}, "{{ struct_name }}")
     {%- elif type.is_int_or_uint() -%}
-        \Svix\Utils::deserializeInt($data, "{{ field_name }}", {{ field_required }}, "{{ struct_name }}")
+        \Svix\Utils::deserializeInt($data, "{{ field_name }}", {{ field_required }}, "{{ struct_name }}"{{ nullable_arg }})
     {%- elif type.is_bool() -%}
-        \Svix\Utils::deserializeBool($data, "{{ field_name }}", {{ field_required }}, "{{ struct_name }}")
+        \Svix\Utils::deserializeBool($data, "{{ field_name }}", {{ field_required }}, "{{ struct_name }}"{{ nullable_arg }})
     {%- elif type.is_schema_ref() -%}
-        \Svix\Utils::deserializeObject($data, "{{ field_name }}", {{ field_required }}, "{{ struct_name }}", [{{ type.to_php() | to_upper_camel_case }}::class, 'fromMixed'])
+        \Svix\Utils::deserializeObject($data, "{{ field_name }}", {{ field_required }}, "{{ struct_name }}", [{{ type.to_php() | to_upper_camel_case }}::class, 'fromMixed']{{ nullable_arg }})
     {%- elif type.is_list() and type.inner_type().is_schema_ref() -%}
         \Svix\Utils::deserializeObjectArray($data, "{{ field_name }}", true, "{{ struct_name }}", [{{ type.inner_type().to_php() | to_upper_camel_case }}::class, 'fromMixed'])
     {%- else -%}

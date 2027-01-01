@@ -34,12 +34,12 @@ class Utils
     }
 
 
-    // Get a string from a json obj, return null if $required is false and key exists but is null
-    public static function deserializeString(mixed $data, string $key, bool $required, string $structName): ?string
+    // Get a string from a json obj, return null if the value is null and $required is false or $nullable is true
+    public static function deserializeString(mixed $data, string $key, bool $required, string $structName, bool $nullable = false): ?string
     {
         $val = Utils::getValFromJson($data, $key, $required, $structName);
         if ($val === null) {
-            if ($required) {
+            if ($required && !$nullable) {
                 throw new \InvalidArgumentException("Required field '$key' on '{$structName}' is missing or null");
             } else {
                 return null;
@@ -64,11 +64,11 @@ class Utils
         return new \DateTimeImmutable($val);
     }
 
-    public static function deserializeInt(mixed $data, string $key, bool $required, string $structName): ?int
+    public static function deserializeInt(mixed $data, string $key, bool $required, string $structName, bool $nullable = false): ?int
     {
         $val = Utils::getValFromJson($data, $key, $required, $structName);
         if ($val === null) {
-            if ($required) {
+            if ($required && !$nullable) {
                 throw new \InvalidArgumentException("Required field '$key' on '{$structName}' is missing or null");
             } else {
                 return null;
@@ -82,11 +82,11 @@ class Utils
         return $val;
     }
 
-    public static function deserializeBool(mixed $data, string $key, bool $required, string $structName): ?bool
+    public static function deserializeBool(mixed $data, string $key, bool $required, string $structName, bool $nullable = false): ?bool
     {
         $val = Utils::getValFromJson($data, $key, $required, $structName);
         if ($val === null) {
-            if ($required) {
+            if ($required && !$nullable) {
                 throw new \InvalidArgumentException("Required field '$key' on '{$structName}' is missing or null");
             } else {
                 return null;
@@ -114,11 +114,11 @@ class Utils
         return $parsedData;
     }
 
-    public static function deserializeObject(mixed $data, string $key, bool $required, string $structName, callable $fromMixed): ?object
+    public static function deserializeObject(mixed $data, string $key, bool $required, string $structName, callable $fromMixed, bool $nullable = false): ?object
     {
         $val = Utils::getValFromJson($data, $key, $required, $structName);
         if ($val === null) {
-            if ($required) {
+            if ($required && !$nullable) {
                 throw new \InvalidArgumentException("Required field '$key' on '{$structName}' is missing or null");
             } else {
                 return null;

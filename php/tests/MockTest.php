@@ -239,6 +239,46 @@ class MockTest extends TestCase
         $this->assertEquals('limit=10&order=descending', $query);
     }
 
+    public function testEmptyListResponseOutWithNullIteratorDeserializesCorrectly(): void
+    {
+        $this->mockHandler->append(new Response(200, [], '{"data":[],"iterator":null,"prevIterator":null,"done":true}'));
+
+        $svx = new \Svix\Svix("super_secret", httpClient: $this->httpClient);
+
+        $response = $svx->application->list();
+
+        $this->assertInstanceOf(ListResponseApplicationOut::class, $response);
+        $this->assertSame([], $response->data);
+        $this->assertNull($response->iterator);
+        $this->assertNull($response->prevIterator);
+        $this->assertTrue($response->done);
+    }
+
+    public function testListResponseOutWithoutIteratorThrows(): void
+    {
+        $this->expectException(\InvalidArgumentException::class);
+        $this->expectExceptionMessage('missing required field `iterator`');
+
+        ListResponseApplicationOut::fromJson('{"data":[],"done":true}');
+    }
+
+    public function testListResponseOutWithNullDoneThrows(): void
+    {
+        $this->expectException(\InvalidArgumentException::class);
+        $this->expectExceptionMessage("Required field 'done'");
+
+        ListResponseApplicationOut::fromJson('{"data":[],"iterator":null,"done":null}');
+    }
+
+    public function testEnvironmentOutWithNullSettingsDeserializesCorrectly(): void
+    {
+        $env = \Svix\Models\EnvironmentOut::fromJson(
+            '{"createdAt":"2025-08-27T17:43:50Z","eventTypes":[],"settings":null,"connectors":[]}'
+        );
+
+        $this->assertNull($env->settings);
+    }
+
     public function testListResponseOutDeserializesCorrectly(): void
     {
         $this->mockHandler->append(new Response(200, [], ListResAppOut));
