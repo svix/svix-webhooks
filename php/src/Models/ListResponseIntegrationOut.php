@@ -14,7 +14,7 @@ class ListResponseIntegrationOut implements \JsonSerializable
      */
     private function __construct(
         public readonly array $data,
-        public readonly string $iterator,
+        public readonly ?string $iterator,
         public readonly bool $done,
         public readonly ?string $prevIterator = null,
         array $setFields = [],
@@ -27,7 +27,7 @@ class ListResponseIntegrationOut implements \JsonSerializable
      */
     public static function create(
         array $data,
-        string $iterator,
+        ?string $iterator,
         bool $done,
     ): self {
         return new self(
@@ -73,7 +73,7 @@ class ListResponseIntegrationOut implements \JsonSerializable
     {
         return new self(
             data: \Svix\Utils::deserializeObjectArray($data, 'data', true, 'ListResponseIntegrationOut', [IntegrationOut::class, 'fromMixed']),
-            iterator: \Svix\Utils::deserializeString($data, 'iterator', true, 'ListResponseIntegrationOut'),
+            iterator: \Svix\Utils::deserializeString($data, 'iterator', true, 'ListResponseIntegrationOut', nullable: true),
             prevIterator: \Svix\Utils::deserializeString($data, 'prevIterator', false, 'ListResponseIntegrationOut'),
             done: \Svix\Utils::deserializeBool($data, 'done', true, 'ListResponseIntegrationOut')
         );

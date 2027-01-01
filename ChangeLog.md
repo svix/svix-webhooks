@@ -6,6 +6,7 @@ The Svix Server changelog has moved to [server/ChangeLog.md](./server/ChangeLog.
 The Svix Bridge changelog has moved to [bridge/ChangeLog.md](./bridge/ChangeLog.md).
 
 ## Unreleased
+* Libs/PHP: Accept `null` for required fields that are nullable, such as the `iterator` of an empty list, instead of throwing
 * Libs/Java: Fix the `Svix` constructor writing the token region URL into the caller's `SvixOptions`, which made clients reusing it send requests to the first token's region
 
 ## Version 2.12.0

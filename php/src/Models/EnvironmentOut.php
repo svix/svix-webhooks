@@ -16,7 +16,7 @@ class EnvironmentOut implements \JsonSerializable
     private function __construct(
         public readonly \DateTimeImmutable $createdAt,
         public readonly array $eventTypes,
-        public readonly array $settings,
+        public readonly ?array $settings,
         public readonly array $connectors,
         public readonly ?int $version = null,
         array $setFields = [],
@@ -30,7 +30,7 @@ class EnvironmentOut implements \JsonSerializable
     public static function create(
         \DateTimeImmutable $createdAt,
         array $eventTypes,
-        array $settings,
+        ?array $settings,
         array $connectors,
     ): self {
         return new self(

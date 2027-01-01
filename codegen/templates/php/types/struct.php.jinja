@@ -12,7 +12,7 @@ class {{ type.name | to_upper_camel_case }} implements \JsonSerializable
     {# doc comment -#}
     /**
     {% for field in type.fields -%}
-        {%- set optional_prefix -%}{% if not field.required %}|null{% endif %}{%- endset -%}
+        {%- set optional_prefix -%}{% if not field.required or field.nullable %}|null{% endif %}{%- endset -%}
 
      * @param {{ field.type.to_phpdoc() }}{{ optional_prefix }} ${{ field.name | to_lower_camel_case }} {{ field.description | to_doc_comment(style="php_field") }}
     {% endfor -%}
@@ -22,7 +22,7 @@ class {{ type.name | to_upper_camel_case }} implements \JsonSerializable
         {# first loop required fields -#}
         {% for field in type.fields -%}
             {% if field.required -%}
-        public readonly {{ field.type.to_php() }} ${{ field.name | to_lower_camel_case }},
+        public readonly {% if field.nullable %}?{% endif %}{{ field.type.to_php() }} ${{ field.name | to_lower_camel_case }},
             {% endif -%}
         {% endfor -%}
         {# second loop un-required fields -#}
@@ -42,7 +42,7 @@ class {{ type.name | to_upper_camel_case }} implements \JsonSerializable
     public static function create(
         {% for field in type.fields -%}
             {% if field.required -%}
-        {{ field.type.to_php() }} ${{ field.name | to_lower_camel_case }},
+        {% if field.nullable %}?{% endif %}{{ field.type.to_php() }} ${{ field.name | to_lower_camel_case }},
             {% endif -%}
         {% endfor -%}
     ): self
@@ -138,7 +138,7 @@ class {{ type.name | to_upper_camel_case }} implements \JsonSerializable
     {
         return new self(
             {% for field in type.fields -%}
-                {{ field.name | to_lower_camel_case }}: {{ field_from_json(field.name, field.type, field.required, type_name) }}
+                {{ field.name | to_lower_camel_case }}: {{ field_from_json(field.name, field.type, field.required, field.nullable, type_name) }}
                 {%- if not loop.last %},{% endif %}
             {% endfor -%}
         );
