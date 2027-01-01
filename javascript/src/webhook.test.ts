@@ -166,6 +166,26 @@ test("new timestamp fails", () => {
   }, WebhookVerificationError);
 });
 
+test("verifyIgnoringTimestamp accepts out of tolerance timestamps", () => {
+  const wh = new Webhook("MfKQ9r8GKYqrTwjUPD8ILPZIo2LaLaSw");
+
+  const oldPayload = new TestPayload(Date.now() - tolerance_in_ms - 1000);
+  wh.verifyIgnoringTimestamp(oldPayload.payload, oldPayload.header);
+
+  const newPayload = new TestPayload(Date.now() + tolerance_in_ms + 1000);
+  wh.verifyIgnoringTimestamp(newPayload.payload, newPayload.header);
+});
+
+test("verifyIgnoringTimestamp rejects timestamp mismatched with signature", () => {
+  const wh = new Webhook("MfKQ9r8GKYqrTwjUPD8ILPZIo2LaLaSw");
+  const testPayload = new TestPayload();
+  testPayload.header["svix-timestamp"] = (testPayload.timestamp + 1).toString();
+
+  assert.throws(() => {
+    wh.verifyIgnoringTimestamp(testPayload.payload, testPayload.header);
+  }, WebhookVerificationError);
+});
+
 test("multi sig payload is valid", () => {
   const wh = new Webhook("MfKQ9r8GKYqrTwjUPD8ILPZIo2LaLaSw");
 
