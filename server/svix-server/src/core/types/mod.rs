@@ -1206,25 +1206,14 @@ fn validate_header_key(original_name: &str, errors: &mut ValidationErrors) {
     })
 }
 
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Default, JsonSchema)]
+// Deserializing doesn't validate: headers stored in the database may have been accepted under older,
+// looser rules, and have to stay readable.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, Default, JsonSchema)]
 #[schemars(transparent)]
 pub struct EndpointHeaders(pub HashMap<String, String>);
 json_wrapper!(EndpointHeaders);
 
 const HEADER_MAX_LENGTH: usize = 4096;
-
-impl<'de> Deserialize<'de> for EndpointHeaders {
-    fn deserialize<D>(deserializer: D) -> Result<Self, D::Error>
-    where
-        D: serde::Deserializer<'de>,
-    {
-        let headers: HashMap<String, String> = HashMap::deserialize(deserializer)?;
-
-        validate_header_map(&headers).map_err(serde::de::Error::custom)?;
-
-        Ok(EndpointHeaders(headers))
-    }
-}
 
 pub fn validate_header_map(headers: &HashMap<String, String>) -> Result<(), ValidationErrors> {
     let mut errors = ValidationErrors::new();
@@ -1257,8 +1246,8 @@ pub fn validate_header_map(headers: &HashMap<String, String>) -> Result<(), Vali
     }
 }
 
-impl EndpointHeaders {
-    pub fn validate(&self) -> Result<(), ValidationErrors> {
+impl Validate for EndpointHeaders {
+    fn validate(&self) -> Result<(), ValidationErrors> {
         validate_header_map(&self.0)
     }
 }
@@ -1584,6 +1573,14 @@ mod tests {
         let hdr_map = HashMap::from([("X-Amz-".to_string(), "true".to_owned())]);
         let endpoint_headers = EndpointHeaders(hdr_map);
         assert!(validate_header_map(&endpoint_headers.0).is_err());
+    }
+
+    #[test]
+    fn test_endpoint_headers_deserialization_does_not_validate() {
+        // Headers that are already stored must stay readable when the rules get stricter.
+        let endpoint_headers: EndpointHeaders =
+            serde_json::from_value(serde_json::json!({ "webhook-id": "1" })).unwrap();
+        assert!(endpoint_headers.validate().is_err());
     }
 
     #[test]

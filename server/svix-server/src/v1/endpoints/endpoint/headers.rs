@@ -5,6 +5,7 @@ use axum::{
 };
 use sea_orm::ActiveModelTrait;
 use svix_server_derive::aide_annotate;
+use validator::Validate;
 
 use super::{EndpointHeadersIn, EndpointHeadersOut, EndpointHeadersPatchIn};
 use crate::{
