@@ -2297,6 +2297,65 @@ async fn test_endpoint_headers_sending() {
     }
 }
 
+/// Headers that were stored before their name became a forbidden key must not break the endpoint
+#[tokio::test]
+async fn test_legacy_endpoint_headers() {
+    let cfg = get_default_test_config();
+    let (client, _jh) = start_svix_server_with_cfg(&cfg).await;
+
+    let db = Arc::new(cfg);
+    let db = svix_server::db::init_db(&db).await;
+
+    let app_id = create_test_app(&client, "app1").await.unwrap().id;
+
+    let mut receiver = TestReceiver::start(StatusCode::OK);
+
+    let endp = create_test_endpoint(&client, &app_id, &receiver.endpoint)
+        .await
+        .unwrap();
+    let headers_url = format!("api/v1/app/{app_id}/endpoint/{}/headers/", endp.id);
+
+    // Set the value directly in the database, the API rejects it
+    let legacy_headers = json!({ "webhook-id": "1", "x-test": "2" });
+    db.execute_raw(Statement::from_sql_and_values(
+        DatabaseBackend::Postgres,
+        "UPDATE endpoint SET headers = $1 WHERE id = $2",
+        vec![legacy_headers.clone().into(), endp.id.clone().into()],
+    ))
+    .await
+    .unwrap();
+
+    get_endpoint(&client, &app_id, &endp.id).await.unwrap();
+
+    let recvd_headers: EndpointHeadersOut = client.get(&headers_url, StatusCode::OK).await.unwrap();
+    assert_eq!(json!(recvd_headers.headers), legacy_headers);
+
+    create_test_message(&client, &app_id, json!({ "test": "data1" }))
+        .await
+        .unwrap();
+    let last_headers = receiver.header_recv.recv().await.unwrap();
+    assert_eq!(last_headers["x-test"], "2");
+
+    // The rules still apply to new values
+    let _: IgnoredAny = client
+        .put(
+            &headers_url,
+            json!({ "headers": legacy_headers }),
+            StatusCode::UNPROCESSABLE_ENTITY,
+        )
+        .await
+        .unwrap();
+
+    client
+        .put_without_response(
+            &headers_url,
+            json!({ "headers": { "x-test": "2" } }),
+            StatusCode::NO_CONTENT,
+        )
+        .await
+        .unwrap();
+}
+
 #[tokio::test]
 async fn test_endpoint_header_key_capitalization() {
     let (client, _jk) = start_svix_server().await;

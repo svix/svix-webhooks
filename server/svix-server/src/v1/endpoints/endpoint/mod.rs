@@ -671,6 +671,7 @@ fn endpoint_headers_example() -> HashMap<&'static str, &'static str> {
 #[derive(Clone, Debug, PartialEq, Eq, Validate, Deserialize, Serialize, JsonSchema)]
 #[serde(rename_all = "camelCase")]
 pub struct EndpointHeadersIn {
+    #[validate(nested)]
     #[schemars(example = "endpoint_headers_example")]
     pub headers: EndpointHeaders,
 }
@@ -1070,7 +1071,9 @@ mod tests {
     use serde_json::json;
     use validator::Validate;
 
-    use super::{EndpointHeadersOut, EndpointHeadersPatchIn, EndpointIn, validate_url};
+    use super::{
+        EndpointHeadersIn, EndpointHeadersOut, EndpointHeadersPatchIn, EndpointIn, validate_url,
+    };
     use crate::core::types::EndpointHeaders;
 
     const URL_VALID: &str = "https://www.example.com";
@@ -1173,6 +1176,17 @@ mod tests {
             headers_out.sensitive,
             HashSet::from(["authorization".to_string(), "X-Auth-Token".to_string()])
         );
+    }
+
+    #[test]
+    fn test_endpoint_headers_in_validation() {
+        let invalid: EndpointHeadersIn =
+            serde_json::from_value(json!({ "headers": { "webhook-id": "1" } })).unwrap();
+        assert!(invalid.validate().is_err());
+
+        let valid: EndpointHeadersIn =
+            serde_json::from_value(json!({ "headers": { "x-valid": "1" } })).unwrap();
+        valid.validate().unwrap();
     }
 
     #[test]

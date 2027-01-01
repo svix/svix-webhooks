@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+* Fix a panic when loading endpoints whose stored headers are no longer allowed (for example `webhook-id`, which is forbidden since v1.107.0). It broke message creation and delivery for the whole application
 
 ## Version 1.107.1
 * Add `tags` and `deliverAt` to `MessageOut`, `groupName` and `descriptionTranslations` to `EventTypeOut`, and `msg` to `MessageAttemptOut` for cloud API parity (Svix Server OSS never sets them for now)
