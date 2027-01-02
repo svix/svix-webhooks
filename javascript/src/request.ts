@@ -104,6 +104,9 @@ export function createSvixRequestContext(
     if (Number.isNaN(options.numRetries)) {
       throw new TypeError("numRetries must not be NaN");
     }
+    if (!Number.isFinite(options.numRetries)) {
+      throw new TypeError("numRetries must be finite");
+    }
     return {
       baseUrl,
       token,
